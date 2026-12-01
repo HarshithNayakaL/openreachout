@@ -1,0 +1,128 @@
+# Reachwork
+
+A small Rust website for **lead research → curated lists → personal email drafts → export or open in your email app**.
+
+One Axum process, a local SQLite database, a dependency-free browser interface. No mailbox connection or sending engine.
+
+## Run
+
+Requires Rust 1.98 or newer. Run from this directory so the web assets and database paths resolve correctly.
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env to add your own keys. Leaving them empty is supported.
+cargo run --locked
+```
+
+Open [Reachwork](http://127.0.0.1:3000). No Docker, Node installation, separate worker, or database service is required.
+
+For an optimized build:
+
+```powershell
+cargo build --release --locked
+.\target\release\reachwork.exe
+```
+
+The application deliberately binds only to loopback and uses a single local owner workspace. This is a complete **local application**, not an authenticated public SaaS deployment. Keep it on your computer; public hosting and multi-user account management are outside this specification.
+
+## Credentials
+
+| Setting | Purpose |
+| --- | --- |
+| `TREG_TOKEN` | Organization-scoped Treg token for hosted people search and business-email finding. |
+| `TREG_ORG` | Optional organization slug if an identity token requires it. |
+| `OPENAI_API_KEY` | OpenAI Responses API drafting. |
+| `OPENAI_MODEL` | Structured-output-capable model; defaults to `gpt-4.1-mini`. Your account must have access. |
+| `LOOKUP_BUDGET_USD` | Initial total Treg budget for a new database. Subsequent edits are stored in Settings. |
+
+Keys are read on server startup, never accepted from the browser, never returned by APIs, and never added to prompts. Restart after changing `.env`. The Settings screen reports **configured**, which is not a claim that authentication has been tested.
+
+No Gmail, Outlook, SMTP, IMAP, or OAuth credentials are requested. Compose links use the user's own existing email application and sign-in state.
+
+## Main workflow
+
+1. Describe your audience and choose 1–50 leads.
+2. Review the suggested industry, geography, roles, company type, full brief, and spending ceiling. Requirement interpretation is a transparent local heuristic; unspecified fields stay editable and the entire brief is retained. Confirm before any research call.
+3. Discover with Treg, optionally qualify with Gemini Decision 1, and review results. Paid email enrichment is a separate confirmed shortlist action. The provider may return fewer leads than requested.
+4. Select the leads you want, edit their details, remove irrelevant records, and save/rename the list.
+5. Enter your offer, value proposition, tone, CTA, and sign-off. Generate drafts for selected leads. Existing drafts are preserved; regenerate individual drafts explicitly.
+6. Edit and save each subject/body. Export selected records and saved drafts as CSV, copy subject/body, or open a compose link. **Nothing is marked as sent.**
+
+Saving a changed address resets verification to unknown. A confidence score alone is never treated as verification. User-edited context is user-supplied data, not independently checked evidence.
+
+## Demo without keys
+
+Live mode is the default. Choose **Settings → Labeled demo**, or **Try the demo** on the landing page. Then run the same workflow. The demo returns at most six fictional people at reserved `.example` domains, does not pretend they match arbitrary criteria, and produces deterministic template drafts. It makes no provider calls. Every list/draft retains its original mode even after switching back to live.
+
+Demo and live are never silently substituted for each other. Missing keys in live mode produce an actionable setup message.
+
+The saved “SaaS founders — walkthrough” list, if present, is the labeled demo list created during browser acceptance testing.
+
+## Spending and duplicate requests
+
+- Confirm a **per-search maximum**; the server also enforces a configurable total Treg research budget for this database.
+- Public catalog metadata is consulted for an estimate when available. The routed people-search price varies, so an exact quote is often unavailable. The UI distinguishes a spending ceiling from an estimate.
+- Every Treg call receives `X-Treg-Route-Max-Cost`, backend customer attribution, strict-filter settings, and a stable `Idempotency-Key`.
+- Discovery and shortlist enrichment use separate confirmed reservations. Available remaining budget is sent to each subsequent lookup within an enrichment action.
+- Provider cost receipts and call IDs are saved. Interrupted/uncertain operations retain their reservation; refresh does not restart them. Resume uses the existing Treg request keys.
+- AI calls use structured output with provider-specific formats and `store:false`. Their responses and token usage are saved. Uncertain model calls are **not automatically retried**, since duplicate billing protection is not assumed for that API.
+- AI provider billing is separate from the Treg ceiling; token counts are not presented as dollar invoices. Configure account-level OpenAI project budgets if desired.
+
+The app serializes its provider work and records durable operations. Run **one server process per database**. A restart marks interrupted work for review. There is no automatic recurring research or sending.
+
+## Compose links and copy fallback
+
+- Gmail: web compose URL with encoded `to`, `su`, and `body`.
+- Outlook: Outlook on the web compose deeplink with encoded `to`, `subject`, and `body`.
+- Default email app: RFC 6068 `mailto:` URI, UTF-8 encoding, CRLF body line endings.
+
+Web compose links depend on the provider's current behavior, browser popup policy, and sign-in state; they are not mailbox API integrations. URLs longer than a conservative 1,800 characters are disabled. Missing recipients also disable compose links. Subject/body copy always remains available; denied clipboard access opens a selectable-text fallback. Unsaved draft edits disable compose links until saved.
+
+## Provider restrictions
+
+The integration uses Treg's hosted HTTP API. No Treg source code is copied. Current contracts are documented in [Treg's product integration guide](https://treg.to/integrate.md), [public catalog](https://treg.to/catalog/endpoints/treg.people.search), and [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses).
+
+Treg supplies routed upstream results and may be unable to apply some filters; the app requests strict filters and surfaces incomplete results and missing fields. Email finding is optional within the research budget and does not automatically verify a mailbox. Source links and match evidence are shown only when returned. Review Treg's and the serving provider's customer-facing use, retention, redistribution, and outreach terms for your intended use; paid API access does not itself establish permission to contact someone. No conversion or deliverability guarantees are made.
+
+## Storage and checks
+
+Data is saved in `data/reachwork-v2.db`. Stop the application before copying this file for backup or restoring it. The earlier prototype's `data/reachwork.db`, if present, is left untouched and is not opened. Removing a lead is a soft removal from lists and exports. Provider receipts, snapshots, and saved model responses remain in the local database for request recovery.
+
+```powershell
+cargo fmt --all --check
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
+node --check web/app.js
+cargo build --release --locked
+```
+
+JavaScript syntax checking uses Node only as an optional development check. It is not a runtime requirement.
+
+See [acceptance results](docs/ACCEPTANCE.md) and [architecture](docs/ARCHITECTURE.md).
+
+## Choose your AI provider
+
+In **Settings → Your defaults → AI provider for email drafts**, select OpenAI, Gemini, Claude, or an OpenAI-compatible service, then save. Only the selected provider receives a drafting request; the app does not fall back to another paid provider automatically.
+
+| Provider | Server environment |
+| --- | --- |
+| OpenAI | `OPENAI_API_KEY`, `OPENAI_MODEL` (Responses API) |
+| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` (set a model available to your account) |
+| Claude | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (default `claude-sonnet-4-6`) |
+| Other / local | `AI_COMPATIBLE_BASE_URL`, `AI_COMPATIBLE_MODEL`, `AI_COMPATIBLE_API_KEY` |
+
+The compatible endpoint must implement **Chat Completions with JSON-schema response_format**. This can cover other hosted services and local runtimes that support that contract; it is not a promise of support for every proprietary AI API. Include the API base path, typically `/v1`, in the URL. Remote endpoints require HTTPS and a separate key. A loopback local endpoint may use HTTP and omit the key. Base URLs and keys are configured server-side only. Do not point an endpoint at a service you do not trust with the selected lead facts and your brief.
+
+Settings shows configuration presence, not a live authentication result. Configure the credentials/model, restart the app, select the provider, and save. API errors remain visible if a model is unavailable or does not support structured output. Unsupported output is not silently accepted or retried in a cheaper JSON mode.
+
+New operations save their provider/model selection. Settings changes do not redirect an already queued request. Drafts record which provider/model produced them; existing drafts and their edits stay intact. SQLite migration `002_ai_providers.sql` upgrades the previous database in place. Legacy operations default to their original OpenAI route. Reported token counts aggregate across AI providers; providers may tokenize differently and these counts are not invoices.
+
+Official contracts consulted: [Gemini content generation](https://ai.google.dev/api/generate-content), [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), and [Chat Completions structured output](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat). All provider adapters have local HTTP fixture coverage; no paid provider was live-tested for this change.
+
+## Qualified research and managed Agent context
+
+The approved extension is implemented in [Qualified research architecture and setup](docs/QUALIFIED_RESEARCH.md). It adds the actual Gemini Decisions API, explicit shortlist enrichment, a local time-limited email-lookup cache, Antigravity Agent background research, context review before drafting, provider receipts, and cancellation controls.
+
+Use `TREG_TOKEN` for discovery/enrichment and `GEMINI_API_KEY` for Decision 1 and managed Agent access. `GEMINI_MODEL` selects the separate generative drafting model. In Settings or the requirements review form, enable Decision 1 and choose its thresholds. Run discovery first; then confirm **Enrich selected emails** or **Research company context**. Context requires explicit review/approval before it can enter a draft.
+
+This adds no fake Decision scores or Agent replies to the demo. Live cloud tests require your own eligible provider accounts. Free-tier eligibility, rate limits, billing, and data handling are controlled by Google and Treg; neither a model score nor an Agent suggestion verifies an email address.
