@@ -1,0 +1,35 @@
+/* Lucide icon paths, ISC License (MIT for Feather portions). Copyright (c) Lucide Contributors.
+ * Local subset to avoid a CDN dependency. See THIRD_PARTY_LICENSES.md. */
+const paths={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2m3.45-6.89L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
+ settings:'<path d="m9.7 4.3.6-2.3h3.4l.6 2.3 2.2 1.3 2.3-.6 1.7 3-1.7 1.7v2.6l1.7 1.7-1.7 3-2.3-.6-2.2 1.3-.6 2.3h-3.4l-.6-2.3-2.2-1.3-2.3.6-1.7-3 1.7-1.7V9.7L3.5 8l1.7-3 2.3.6Z"/><circle cx="12" cy="11" r="3"/>',
+ arrow:'<path d="M7 17 17 7M7 7h10v10"/>',
+ right:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-7 5-5 5 5m-5-5v12"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-3 5 5 5-5m-5 5V3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ chevron:'<path d="m9 18 6-6-6-6"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ check:'<path d="m20 6-11 11-5-5"/>',
+ x:'<path d="m18 6-12 12M6 6l12 12"/>',
+ shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a18 18 0 0 1 0 20 18 18 0 0 1 0-20"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8m-8 4h6"/>',
+ pause:'<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>',
+ play:'<path d="m6 3 14 9-14 9z"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5M21 12H9"/>',
+ sparkles:'<path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ reply:'<path d="m9 10-5 5 5 5m-5-5h11a5 5 0 0 0 0-10h-3"/>',
+ folder:'<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.7 1.7m2.7 5.8a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+};
+export function icon(name,cls=''){return `<svg class="icon ${cls}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.file}</svg>`;}
