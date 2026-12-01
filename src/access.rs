@@ -102,6 +102,53 @@ pub async fn logout(session: Session) -> Result<Json<serde_json::Value>, ApiErro
     Ok(Json(json!({"authenticated":false})))
 }
 
+pub async fn require_access(
+    State(s): State<AppState>,
+    session: Session,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let path = request.uri().path();
+    let protected = (path == "/app" || path.starts_with("/app/"))
+        || (path.starts_with("/api/")
+            && !matches!(
+                path,
+                "/api/health" | "/api/access/status" | "/api/access/login" | "/api/access/logout"
+            ));
+    if !protected || s.config.access.local_preview {
+        return next.run(request).await;
+    }
+    match authenticated(&session).await {
+        Ok(true) => next.run(request).await,
+        Err(error) => error.into_response(),
+        Ok(false) if path == "/app" || path.starts_with("/app/") => {
+            let target = request
+                .uri()
+                .path_and_query()
+                .map(|p| p.as_str())
+                .unwrap_or("/app");
+            let query = url::form_urlencoded::Serializer::new(String::new())
+                .append_pair("next", target)
+                .finish();
+            axum::response::Redirect::to(&format!("/login?{query}")).into_response()
+        }
+        Ok(false) => ApiError(
+            if s.config.access.configured() {
+                StatusCode::UNAUTHORIZED
+            } else {
+                StatusCode::SERVICE_UNAVAILABLE
+            },
+            if s.config.access.configured() {
+                "Unlock the workspace to continue."
+            } else {
+                "Set ACCESS_PASSWORD on the server to unlock this workspace."
+            }
+            .into(),
+        )
+        .into_response(),
+    }
+}
+
 /// Server-only access configuration. Never serialize or log this value.
 pub struct AccessConfig {
     password_hash: Option<String>,

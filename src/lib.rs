@@ -71,6 +71,10 @@ pub fn router(state: AppState) -> Router {
         .nest_service("/assets", ServeDir::new("web"))
         .fallback_service(ServeFile::new("web/index.html"))
         .layer(DefaultBodyLimit::max(512 * 1024))
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            access::require_access,
+        ))
         .layer(sessions)
         .layer(middleware::from_fn_with_state(state.clone(), api::security))
         .with_state(state)

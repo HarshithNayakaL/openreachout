@@ -107,6 +107,7 @@ async fn setup(base: &str) -> (AppState, Client) {
     store::migrate(&db, 1000000).await.unwrap();
     store::migrate(&db, 1000000).await.unwrap();
     let config = Config {
+        access: reachwork::access::AccessConfig::new("", true, "http://127.0.0.1:3000").unwrap(),
         treg_key: "treg-fixture".into(),
         treg_base: base.into(),
         gemini_key: "gemini-fixture".into(),

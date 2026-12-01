@@ -76,6 +76,7 @@ async fn setup(base: Option<String>) -> (AppState, Client) {
     let db = store::connect("sqlite::memory:").await.unwrap();
     store::migrate(&db, 1_000_000).await.unwrap();
     let config = Config {
+        access: reachwork::access::AccessConfig::new("", true, "http://127.0.0.1:3000").unwrap(),
         treg_key: if base.is_some() { "fixture-token" } else { "" }.into(),
         treg_org: String::new(),
         openai_key: if base.is_some() {
