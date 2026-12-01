@@ -1,0 +1,75 @@
+{
+  "target": "/",
+  "status": "approved; hero built; implementation in progress",
+  "brand": "OpenReachOut",
+  "audience": "Founders and small B2B teams researching prospects and preparing personal email drafts",
+  "primary_action": "Start researching, linking to /app",
+  "sources": [
+    {
+      "file": "web/app.js",
+      "line": 31,
+      "finding": "Existing landing is composed in publicPage; workspace shares the same module."
+    },
+    {
+      "file": "web/index.html",
+      "line": 11,
+      "finding": "Shared stylesheet; new landing styles must be scoped."
+    },
+    {
+      "file": "web/icons.js",
+      "line": 1,
+      "finding": "Current icons are Lucide; use a separate Hugeicons landing subset."
+    }
+  ],
+  "preserve": [
+    "Rust/Axum static serving",
+    "Existing research and drafting APIs",
+    "Public requirements form",
+    "Password dialog before protected actions",
+    "Workspace routes and handlers"
+  ],
+  "introduce": [
+    "Landing-only markup and styles",
+    "OpenReachOut landing branding",
+    "Responsive feature compositions",
+    "Hugeicons stroke-rounded icons",
+    "Accessible motion with reduced-motion support"
+  ],
+  "references": [
+    "https://openbot.run/",
+    "https://www.lusha.com/",
+    "https://www.cognism.com/",
+    "https://www.clay.com/"
+  ],
+  "material": {
+    "real": [
+      "Treg discovery and shortlist enrichment",
+      "Gemini qualification",
+      "Provider-selectable AI drafting",
+      "CSV and email compose handoff"
+    ],
+    "absent": [
+      "Customer testimonials",
+      "Customer counts",
+      "Performance claims",
+      "A paid subscription offering"
+    ]
+  },
+  "proposed_files": [
+    "web/landing.js (new)",
+    "web/landing.css (new)",
+    "web/landing-icons.js (new)",
+    "web/assets/landing/* (new, as needed)",
+    "web/app.js (publicPage integration)",
+    "web/index.html (landing styles and metadata)",
+    "THIRD_PARTY_LICENSES.md (asset attribution, as needed)"
+  ],
+  "tools": {
+    "hallmark": "installed globally at C:/Users/Harsh/.agents/skills/hallmark",
+    "inspo": "available and consulted",
+    "hugeicons": "available; free stroke-rounded icons identified",
+    "21st.dev": "Explored through browser WebMCP search and grid catalog"
+  },
+  "scanned": "2026-12-01",
+  "direction": "Custom charcoal, coral and tinted feature surfaces approved by user"
+}

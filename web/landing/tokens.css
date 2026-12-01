@@ -1,0 +1,15 @@
+/* Hallmark landing tokens. Scoped names preserve the workspace system. */
+:root {
+  --rl-paper: #1c1e1c; --rl-paper-2: #252825; --rl-paper-3: #30342f;
+  --rl-ink: #f6f5ef; --rl-muted: #b8bdb3; --rl-rule: #41463e;
+  --rl-coral: #ff8d70; --rl-coral-hover: #ffa68e; --rl-coral-ink: #30231d;
+  --rl-light: #f3f3ed; --rl-dark: #242923; --rl-dim: #60695d; --rl-hairline: #d5d9cc;
+  --rl-lime: #e1eacb; --rl-lilac: #e4deed; --rl-peach: #f6d2bf; --rl-mint: #d6e5dc;
+  --rl-line-soft: #ffffff12; --rl-dark-soft: #24292314; --rl-shadow: #11180f24;
+  --rl-focus: #ffac84; --rl-focus-light: #83503e; --rl-error: #ffd1c7;
+  --rl-display: "Bricolage Grotesque", sans-serif; --rl-body: "DM Sans", sans-serif;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --rl-container: 1200px; --rl-gap: 24px; --rl-radius: 24px; --rl-pill: 999px;
+  --rl-ease: cubic-bezier(.2,.7,.2,1); --rl-duration: 220ms;
+}

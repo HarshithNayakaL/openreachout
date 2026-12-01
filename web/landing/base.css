@@ -1,0 +1,18 @@
+@font-face {font-family:"Bricolage Grotesque";src:url("./fonts/bricolage-0.woff2") format("woff2");font-weight:400 800;font-display:swap;}
+@font-face {font-family:"DM Sans";src:url("./fonts/dm-sans-0.woff2") format("woff2");font-weight:400 700;font-display:swap;}
+html,body{overflow-x:clip;}
+body:has(.reach-landing){background:var(--rl-paper);}
+.reach-landing,.reach-landing *,.reach-landing *::before,.reach-landing *::after{box-sizing:border-box;}
+.reach-landing{font-family:var(--rl-body);font-size:16px;line-height:1.55;color:var(--rl-ink);background:var(--rl-paper);font-synthesis:none;-webkit-font-smoothing:antialiased;}
+.reach-landing h1,.reach-landing h2,.reach-landing h3{font-family:var(--rl-display);font-weight:500;overflow-wrap:break-word;min-width:0;text-wrap:balance;}
+.reach-landing p{max-width:65ch;text-wrap:pretty;}
+.reach-landing button,.reach-landing input,.reach-landing textarea{font:inherit;}
+.reach-landing button,.reach-landing a,.reach-landing input,.reach-landing textarea,.reach-landing summary{touch-action:manipulation;}
+.reach-landing :focus-visible{outline:3px solid var(--rl-focus);outline-offset:5px;}
+.reach-landing ::selection{background:var(--rl-coral);color:var(--rl-coral-ink);}
+.reach-landing [hidden]{display:none!important;}
+.reach-landing .rl-icon{display:block;width:24px;height:24px;flex:none;}
+.reach-landing button:disabled{opacity:.55;cursor:not-allowed;}
+.reach-landing .rl-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:clip;white-space:nowrap;}
+.reach-landing a{color:inherit;}
+@media(prefers-reduced-motion:reduce){.reach-landing *,.reach-landing *::before,.reach-landing *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
