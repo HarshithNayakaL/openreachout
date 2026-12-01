@@ -1,4 +1,5 @@
 import {icon} from './icons.js';
+import {sections,connectSections} from './sections.js';
 
 const mark = '<svg class="rl-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M21 6H11a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V11" stroke="currentColor" stroke-width="3.5"/><path d="M15 17 26 6m-8 0h8v8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const brand = `<a class="rl-brand" href="/" aria-label="OpenReachOut home">${mark}<span>openreachout</span></a>`;
@@ -9,9 +10,8 @@ const briefs = {
   sales: 'Find heads of sales at software startups in the United States with teams of 20–100 people.'
 };
 
-export function renderLanding(app, {navigate}) {
-  document.title = 'OpenReachOut | Find leads worth reaching out to';
-  app.innerHTML = `<div class="reach-landing">
+export function landingMarkup() {
+  return `<div class="reach-landing">
     <a href="#landing-main" class="rl-skip">Skip to content</a>
     <header class="rl-nav rl-wrap">
       ${brand}
@@ -31,11 +31,17 @@ export function renderLanding(app, {navigate}) {
         <div class="rl-examples" aria-label="Audience examples"><span>Try an audience</span><button type="button" data-brief="founders">SaaS founders</button><button type="button" data-brief="agencies">Agency owners</button><button type="button" data-brief="sales">Sales leaders</button></div>
         <p class="rl-access-note">${icon('shield')} Review your brief first. Password before paid research.</p>
       </section>
-      <div id="landing-sections"></div>
+      ${sections()}
     </main>
     <footer class="rl-footer rl-wrap">${brand}<span>Find the people. Make the introduction.</span><a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer">GitHub ${icon('diagonal')}</a></footer>
   </div>`;
+}
+
+export function renderLanding(app, {navigate}) {
+  document.title = 'OpenReachOut | Better lead lists start with your words';
+  app.innerHTML = landingMarkup();
   const form = app.querySelector('#landing-research');
+  connectSections(app);
   app.querySelectorAll('[data-brief]').forEach(button => button.addEventListener('click', () => {
     form.elements.brief.value = briefs[button.dataset.brief];
     form.elements.brief.focus();

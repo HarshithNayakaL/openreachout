@@ -1,2 +1,5 @@
 vendor/
 screenshots/
+*-lint.json
+salt
+audit.html
