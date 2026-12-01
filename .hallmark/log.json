@@ -1,0 +1,29 @@
+[
+ {
+  "shape": "audience workbench",
+  "theme": "custom",
+  "axes": "dark/geometric-sans/warm",
+  "hero": "offset working audience form",
+  "nav": "wordmark, anchor links, workspace",
+  "footer": "compact utility",
+  "imagery": "working controls, labelled workflow diagrams, example introduction",
+  "photos": [],
+  "entry": "landing page",
+  "fingerprint": "asymmetric brief / alternating 7-5 grid / provider explorer / email handoff / native FAQ",
+  "sections": [
+   "audience form",
+   "workflow",
+   "research features",
+   "provider explorer",
+   "email handoff",
+   "questions",
+   "footer"
+  ],
+  "signature": "audience brief carries into the real workspace",
+  "waived": [],
+  "prompt": "OpenReachOut landing using Hallmark, Inspo, Hugeicons, 21st.dev and the supplied component references",
+  "verification": "static checks and CUA browser verification; headless rendering unavailable",
+  "date": "2026-12-01",
+  "mode": "build"
+ }
+]

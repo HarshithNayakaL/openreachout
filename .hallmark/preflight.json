@@ -1,6 +1,6 @@
 {
   "target": "/",
-  "status": "approved; hero built; implementation in progress",
+  "status": "built and browser verified",
   "brand": "OpenReachOut",
   "audience": "Founders and small B2B teams researching prospects and preparing personal email drafts",
   "primary_action": "Start researching, linking to /app",
@@ -56,13 +56,11 @@
     ]
   },
   "proposed_files": [
-    "web/landing.js (new)",
-    "web/landing.css (new)",
-    "web/landing-icons.js (new)",
-    "web/assets/landing/* (new, as needed)",
-    "web/app.js (publicPage integration)",
-    "web/index.html (landing styles and metadata)",
-    "THIRD_PARTY_LICENSES.md (asset attribution, as needed)"
+    "web/landing/*",
+    "web/app.js",
+    "web/index.html",
+    "THIRD_PARTY_LICENSES.md",
+    "docs/LANDING_PAGE.md"
   ],
   "tools": {
     "hallmark": "installed globally at C:/Users/Harsh/.agents/skills/hallmark",
