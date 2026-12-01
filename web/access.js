@@ -1,43 +1,24 @@
-// The session lives in an HttpOnly cookie. Never persist passwords in the browser.
-export function workspaceTarget(raw) {
-  try {
-    const url = new URL(raw || '/app', location.origin);
-    return url.origin === location.origin && (url.pathname === '/app' || url.pathname.startsWith('/app/'))
-      ? url.pathname + url.search : '/app';
-  } catch { return '/app'; }
-}
-
-export async function loginPage(app, api, navigate) {
-  document.title = 'Unlock workspace · Reachwork';
-  app.innerHTML = '<main class="not-found"><h1>Unlock workspace</h1><p id="access-message" role="status">Checking workspace access…</p><form id="unlock-form" hidden><div class="field"><label for="workspace-password">Workspace password</label><input id="workspace-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><div class="form-actions"><button class="btn primary" type="submit">Unlock</button></div></form><p><a href="/">Back to home</a></p></main>';
-  const message = app.querySelector('#access-message'), form = app.querySelector('form');
-  const target = workspaceTarget(new URLSearchParams(location.search).get('next'));
-  try {
-    const status = await api('/access/status');
-    if (!message.isConnected) return;
-    if (status.authenticated) { navigate(target); return; }
-    if (!status.configured) {
-      message.textContent = 'The workspace is locked. Its owner needs to set the server password during hosting.';
-      return;
-    }
-    message.textContent = 'Enter the password supplied by the workspace owner.';
-    form.hidden = false;
-    form.querySelector('input').focus();
+// Authentication is requested at the action, never as a page before the form.
+export function requestAccess(api, modal, closeModal, modalRoot, onCancel) {
+  return new Promise((resolve, reject) => {
+    modal('Password required', 'Enter the owner password to run research or use saved work.', `<form id="unlock-action"><div class="field"><label for="action-password">Password</label><input id="action-password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><p id="unlock-message" role="status"></p><div class="form-actions"><button class="btn" type="button" id="cancel-unlock">Cancel</button><button class="btn primary" type="submit">Continue</button></div></form>`);
+    onCancel(() => reject(Error('Action canceled. No provider request was started.')));
+    const form = modalRoot.querySelector('form'), input = form.querySelector('input'), message = form.querySelector('#unlock-message');
+    form.querySelector('#cancel-unlock').onclick = closeModal;
     form.onsubmit = async event => {
       event.preventDefault();
-      const button = form.querySelector('button'), input = form.querySelector('input');
+      const button = form.querySelector('[type=submit]');
       if (button.disabled) return;
       button.disabled = true;
-      message.textContent = 'Checking password…';
       try {
-        await api('/access/login', {password: input.value});
+        await api('/access/login', {password:input.value});
         input.value = '';
-        navigate(target);
-      } catch (error) {
-        input.value = '';
-        message.textContent = error.message;
-        input.focus();
-      } finally { button.disabled = false; }
+        onCancel(null);
+        closeModal();
+        resolve();
+      } catch (error) { input.value = ''; message.textContent = error.message; input.focus(); }
+      finally { button.disabled = false; }
     };
-  } catch (error) { message.textContent = error.message; }
+    input.focus();
+  });
 }

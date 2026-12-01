@@ -202,6 +202,22 @@ pub struct RequirementsInput {
     #[serde(default)]
     request_id: String,
 }
+/// Public, stateless preparation: no database writes or outbound provider requests.
+pub async fn preview_requirements(Json(input): Json<RequirementsInput>) -> Result<Json<Value>> {
+    if input.requirements.trim().len() < 10
+        || !domain::text_valid(&input.requirements, 4000)
+        || !(1..=50).contains(&input.desired_count)
+    {
+        return Err(bad(
+            "Describe your audience in 10–4,000 characters and choose 1–50 leads.",
+        ));
+    }
+    Ok(Json(
+        json!({"list":{"id":null,"requirements":input.requirements.trim(),
+        "criteria":domain::interpret(input.requirements.trim()),"desired_count":input.desired_count,
+        "mode":"live","state":"review"},"quote":null}),
+    ))
+}
 pub async fn interpret(
     State(s): State<AppState>,
     Json(input): Json<RequirementsInput>,

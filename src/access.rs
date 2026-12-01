@@ -36,7 +36,10 @@ pub async fn status(
 ) -> Result<Json<serde_json::Value>, ApiError> {
     Ok(Json(json!({"configured":s.config.access.configured(),
         "local_preview":s.config.access.local_preview,
-        "authenticated":s.config.access.local_preview || authenticated(&session).await?})))
+        "authenticated":s.config.access.local_preview || authenticated(&session).await?,
+        "preview":{"preview":true,"mode":"live","treg_configured":!s.config.treg_key.is_empty(),
+            "qualification_policy":{},"budget_micro":s.config.default_budget_micro,
+            "spent_micro":0,"reserved_micro":0,"saved_lists":0,"saved_drafts":0}})))
 }
 
 #[derive(Deserialize)]
@@ -109,29 +112,21 @@ pub async fn require_access(
     next: axum::middleware::Next,
 ) -> Response {
     let path = request.uri().path();
-    let protected = (path == "/app" || path.starts_with("/app/"))
-        || (path.starts_with("/api/")
-            && !matches!(
-                path,
-                "/api/health" | "/api/access/status" | "/api/access/login" | "/api/access/logout"
-            ));
+    let protected = path.starts_with("/api/")
+        && !matches!(
+            path,
+            "/api/health"
+                | "/api/access/status"
+                | "/api/access/login"
+                | "/api/access/logout"
+                | "/api/requirements/preview"
+        );
     if !protected || s.config.access.local_preview {
         return next.run(request).await;
     }
     match authenticated(&session).await {
         Ok(true) => next.run(request).await,
         Err(error) => error.into_response(),
-        Ok(false) if path == "/app" || path.starts_with("/app/") => {
-            let target = request
-                .uri()
-                .path_and_query()
-                .map(|p| p.as_str())
-                .unwrap_or("/app");
-            let query = url::form_urlencoded::Serializer::new(String::new())
-                .append_pair("next", target)
-                .finish();
-            axum::response::Redirect::to(&format!("/login?{query}")).into_response()
-        }
         Ok(false) => ApiError(
             if s.config.access.configured() {
                 StatusCode::UNAUTHORIZED

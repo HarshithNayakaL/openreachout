@@ -46,6 +46,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/settings", get(api::settings).put(api::save_settings))
         .route("/api/lists", get(api::lists))
         .route("/api/requirements", post(api::interpret))
+        .route("/api/requirements/preview", post(api::preview_requirements))
         .route("/api/lists/{id}", get(api::list_detail).put(api::save_list))
         .route("/api/lists/{id}/research", post(api::research))
         .route("/api/lists/{id}/enrich", post(workflows::enrich))

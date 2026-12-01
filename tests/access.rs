@@ -44,10 +44,9 @@ async fn unset_password_fails_closed_but_public_status_remains_available() {
         StatusCode::SERVICE_UNAVAILABLE
     );
     let (_, value, cookie) = request(&app, "GET", "/api/access/status", Value::Null, "").await;
-    assert_eq!(
-        value,
-        json!({"configured":false,"local_preview":false,"authenticated":false})
-    );
+    assert_eq!(value["configured"], false);
+    assert_eq!(value["authenticated"], false);
+    assert_eq!(value["preview"]["preview"], true);
     assert!(cookie.is_empty());
     assert_eq!(
         request(
@@ -70,10 +69,43 @@ async fn unset_password_fails_closed_but_public_status_remains_available() {
         )
         .await
         .unwrap();
-    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(!response.headers().contains_key("location"));
+}
+
+#[tokio::test]
+async fn requirements_can_be_prepared_anonymously_without_saving_or_calling_providers() {
+    let (state, app) = setup(PASSWORD, "http://127.0.0.1:3000").await;
+    let (status, value, _) = request(
+        &app,
+        "POST",
+        "/api/requirements/preview",
+        json!({"requirements":"SaaS founders in India","desired_count":10}),
+        "",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(value["list"]["requirements"], "SaaS founders in India");
+    assert_eq!(value["list"]["desired_count"], 10);
+    assert!(value["list"]["id"].is_null());
+    for table in ["lead_lists", "operations", "provider_calls"] {
+        let count: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
+            .fetch_one(&state.db)
+            .await
+            .unwrap();
+        assert_eq!(count, 0);
+    }
     assert_eq!(
-        response.headers()["location"],
-        "/login?next=%2Fapp%2Flists%2Fprivate%3Ftab%3Dleads"
+        request(
+            &app,
+            "POST",
+            "/api/requirements/preview",
+            json!({"requirements":"short","desired_count":100}),
+            ""
+        )
+        .await
+        .0,
+        StatusCode::BAD_REQUEST
     );
 }
 
