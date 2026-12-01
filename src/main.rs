@@ -8,6 +8,11 @@ async fn main() -> anyhow::Result<()> {
         .with_env_filter("reachwork=info")
         .init();
     let config = Config::from_env()?;
+    if config.access.local_preview {
+        tracing::warn!("Local preview is unlocked. Set ACCESS_PASSWORD before hosting.");
+    } else if !config.access.configured() {
+        tracing::info!("Workspace locked: ACCESS_PASSWORD has not been configured.");
+    }
     let address = std::env::var("BIND_ADDRESS")
         .unwrap_or_else(|_| "127.0.0.1:3000".into())
         .parse::<std::net::SocketAddr>()?;

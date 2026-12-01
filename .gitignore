@@ -1,5 +1,6 @@
 /target
 /.env
+/.dev.vars
 /data
 /test-results
 /node_modules
