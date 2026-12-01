@@ -1,3 +1,4 @@
+pub mod access;
 pub mod agent;
 pub mod ai;
 pub mod api;

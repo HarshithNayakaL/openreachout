@@ -7,6 +7,7 @@ use serde_json::Value;
 use sqlx::Row;
 
 pub struct Config {
+    pub access: crate::access::AccessConfig,
     pub treg_key: String,
     pub treg_org: String,
     pub openai_key: String,
@@ -36,6 +37,8 @@ pub const AI_PROVIDERS: [&str; 4] = ["openai", "gemini", "claude", "compatible"]
 impl Config {
     pub fn defaults() -> Self {
         Self {
+            access: crate::access::AccessConfig::new("", false, "http://127.0.0.1:3000")
+                .expect("valid default origin"),
             treg_key: String::new(),
             treg_org: String::new(),
             openai_key: String::new(),
@@ -110,12 +113,19 @@ impl Config {
                 && (0..=3600).contains(&cache_miss_ttl_seconds),
             "Cache TTL must be 0–86400 seconds; miss TTL must be 0–3600 seconds. Use 0 to disable retention."
         );
+        let origin = std::env::var("APP_ORIGIN").unwrap_or_else(|_| "http://127.0.0.1:3000".into());
+        let access = crate::access::AccessConfig::new(
+            &read("ACCESS_PASSWORD"),
+            read("ALLOW_UNAUTHENTICATED_LOCAL") == "true",
+            &origin,
+        )?;
         Ok(Self {
+            access,
             treg_key: read("TREG_TOKEN"),
             treg_org: read("TREG_ORG"),
             openai_key: read("OPENAI_API_KEY"),
             model: std::env::var("OPENAI_MODEL").unwrap_or_else(|_| "gpt-4.1-mini".into()),
-            origin: std::env::var("APP_ORIGIN").unwrap_or_else(|_| "http://127.0.0.1:3000".into()),
+            origin,
             default_budget_micro: (budget * 1e6).round() as i64,
             treg_base: "https://treg.to".into(),
             openai_base: "https://api.openai.com/v1".into(),
