@@ -27,7 +27,21 @@ pub struct AppState {
 }
 
 pub fn router(state: AppState) -> Router {
+    let sessions = tower_sessions::SessionManagerLayer::new(tower_sessions::MemoryStore::default())
+        .with_name("reachwork_session")
+        .with_http_only(true)
+        .with_same_site(tower_sessions::cookie::SameSite::Strict)
+        .with_secure(state.config.access.secure_cookie)
+        .with_expiry(tower_sessions::Expiry::OnInactivity(
+            time::Duration::seconds(access::SESSION_SECONDS),
+        ));
     Router::new()
+        .route("/api/access/status", get(access::status))
+        .route(
+            "/api/access/login",
+            post(access::login).layer(DefaultBodyLimit::max(2048)),
+        )
+        .route("/api/access/logout", post(access::logout))
         .route("/api/health", get(api::health))
         .route("/api/settings", get(api::settings).put(api::save_settings))
         .route("/api/lists", get(api::lists))
@@ -57,6 +71,7 @@ pub fn router(state: AppState) -> Router {
         .nest_service("/assets", ServeDir::new("web"))
         .fallback_service(ServeFile::new("web/index.html"))
         .layer(DefaultBodyLimit::max(512 * 1024))
+        .layer(sessions)
         .layer(middleware::from_fn_with_state(state.clone(), api::security))
         .with_state(state)
 }

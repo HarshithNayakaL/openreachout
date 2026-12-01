@@ -1,5 +1,106 @@
+use crate::{AppState, api::ApiError, store::now};
+use axum::{
+    Json,
+    extract::State,
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
+};
+use serde::Deserialize;
+use serde_json::json;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+use tower_sessions::Session;
+
+const SIGNED_IN: &str = "signed_in_at";
+pub const SESSION_SECONDS: i64 = 8 * 60 * 60;
+
+async fn authenticated(session: &Session) -> Result<bool, ApiError> {
+    let signed_in: Option<i64> = session.get(SIGNED_IN).await.map_err(session_error)?;
+    let valid = signed_in.is_some_and(|at| at <= now() && now() - at < SESSION_SECONDS);
+    if signed_in.is_some() && !valid {
+        session.flush().await.map_err(session_error)?;
+    }
+    Ok(valid)
+}
+
+fn session_error(_: tower_sessions::session::Error) -> ApiError {
+    ApiError(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Could not update the workspace session. Try again.".into(),
+    )
+}
+
+pub async fn status(
+    State(s): State<AppState>,
+    session: Session,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    Ok(Json(json!({"configured":s.config.access.configured(),
+        "local_preview":s.config.access.local_preview,
+        "authenticated":s.config.access.local_preview || authenticated(&session).await?})))
+}
+
+#[derive(Deserialize)]
+pub struct Login {
+    password: String,
+}
+
+pub async fn login(
+    State(s): State<AppState>,
+    session: Session,
+    Json(body): Json<Login>,
+) -> Result<Response, ApiError> {
+    let access = &s.config.access;
+    let Some(hash) = access.password_hash.clone() else {
+        return Err(ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Set ACCESS_PASSWORD on the server to unlock this workspace.".into(),
+        ));
+    };
+    if !access.allow_attempt() {
+        let mut response = ApiError(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Too many unlock attempts. Wait one minute and try again.".into(),
+        )
+        .into_response();
+        response
+            .headers_mut()
+            .insert(header::RETRY_AFTER, "60".parse().unwrap());
+        return Ok(response);
+    }
+    if body.password.len() > 128 || body.password.len() < 12 {
+        return Err(ApiError(
+            StatusCode::UNAUTHORIZED,
+            "Incorrect workspace password.".into(),
+        ));
+    }
+    let verified = tokio::task::spawn_blocking(move || {
+        password_auth::verify_password(body.password, &hash).is_ok()
+    })
+    .await
+    .map_err(|_| {
+        ApiError(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Could not check the password.".into(),
+        )
+    })?;
+    if !verified {
+        return Err(ApiError(
+            StatusCode::UNAUTHORIZED,
+            "Incorrect workspace password.".into(),
+        ));
+    }
+    session.cycle_id().await.map_err(session_error)?;
+    session
+        .insert(SIGNED_IN, now())
+        .await
+        .map_err(session_error)?;
+    Ok(Json(json!({"authenticated":true})).into_response())
+}
+
+pub async fn logout(session: Session) -> Result<Json<serde_json::Value>, ApiError> {
+    session.flush().await.map_err(session_error)?;
+    Ok(Json(json!({"authenticated":false})))
+}
 
 /// Server-only access configuration. Never serialize or log this value.
 pub struct AccessConfig {
