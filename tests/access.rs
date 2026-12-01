@@ -126,7 +126,14 @@ async fn login_keeps_origin_host_and_body_size_protections() {
                     .method("POST")
                     .uri("/api/access/login")
                     .header("content-type", "application/json")
-                    .header("x-reachwork-request", "1")
+                    .header(
+                        "x-reachwork-request",
+                        if key == "x-reachwork-request" {
+                            "0"
+                        } else {
+                            "1"
+                        },
+                    )
                     .header(key, value)
                     .body(Body::from(json!({"password":PASSWORD}).to_string()))
                     .unwrap(),

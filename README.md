@@ -11,6 +11,8 @@ Requires Rust 1.98 or newer. Run from this directory so the web assets and datab
 ```powershell
 Copy-Item .env.example .env
 # Edit .env to add your own keys. Leaving them empty is supported.
+# Set ACCESS_PASSWORD (12–128 bytes), or explicitly enable
+# ALLOW_UNAUTHENTICATED_LOCAL=true for loopback-only development.
 cargo run --locked
 ```
 
@@ -23,7 +25,17 @@ cargo build --release --locked
 .\target\release\reachwork.exe
 ```
 
-The application deliberately binds only to loopback and uses a single local owner workspace. This is a complete **local application**, not an authenticated public SaaS deployment. Keep it on your computer; public hosting and multi-user account management are outside this specification.
+The application deliberately binds only to loopback and uses a single owner workspace. A shared-password gate protects workspace pages, saved data, exports, settings, and all provider actions. Public hosting still requires runtime and persistence changes; there are no individual accounts.
+
+## Workspace password
+
+Set `ACCESS_PASSWORD` in the server environment to a password of 12–128 bytes. Leave it empty until hosting setup if preferred: the default is locked, and no provider operation or saved-data API can run anonymously. `/` and `/login` stay public. The password is hashed at startup and never returned to the browser or saved in SQLite. Do not add it to frontend configuration or commit `.env` / `.dev.vars`.
+
+For local testing before setting a password, explicitly set `ALLOW_UNAUTHENTICATED_LOCAL=true`. This only works with a loopback `APP_ORIGIN`; the interface shows a local-preview label. A configured password takes precedence. The existing local `.env` has this preview option enabled; the committed example defaults to false.
+
+Sessions use a random opaque HttpOnly, SameSite=Strict cookie, Secure when `APP_ORIGIN` uses HTTPS. They expire eight hours after login. **Lock workspace** revokes the session, including copied cookies. Logging in rotates its ID. Ten login attempts per minute are allowed across the single server, without trusting client-supplied IP headers. Login also enforces the existing Host, Origin, custom-header, and request-size checks.
+
+Restart after changing the password. Sessions are held in memory and every restart locks all browsers. Run one process; logout or password changes do not cancel provider work already authorized and started. For a future Workers deployment, enter the password and provider keys as server secrets, keep local preview disabled, and use a shared persistent session store with expiry cleanup and platform rate limiting. Workers/Wasm, D1, and task polling still need a separate implementation before deployment. This native SQLite server cannot be uploaded to Workers as-is.
 
 ## Credentials
 
