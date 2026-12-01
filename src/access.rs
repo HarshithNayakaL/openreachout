@@ -212,3 +212,22 @@ impl AccessConfig {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn absolute_expiry_and_future_timestamps_cannot_unlock_a_session() {
+        for timestamp in [now() - SESSION_SECONDS, now() + 100] {
+            let session = Session::new(
+                None,
+                std::sync::Arc::new(tower_sessions::MemoryStore::default()),
+                None,
+            );
+            session.insert(SIGNED_IN, timestamp).await.unwrap();
+            assert!(matches!(authenticated(&session).await, Ok(false)));
+            assert!(session.get::<i64>(SIGNED_IN).await.unwrap().is_none());
+        }
+    }
+}

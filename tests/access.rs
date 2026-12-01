@@ -11,6 +11,156 @@ use tower::ServiceExt;
 
 const PASSWORD: &str = "workspace-fixture-password";
 
+#[test]
+fn unsafe_origins_weak_passwords_and_remote_preview_are_rejected() {
+    for origin in [
+        "http://workspace.example",
+        "https://owner:secret@workspace.example",
+        "https://workspace.example/path",
+    ] {
+        assert!(AccessConfig::new(PASSWORD, false, origin).is_err());
+    }
+    assert!(AccessConfig::new("short", false, "https://workspace.example").is_err());
+    assert!(AccessConfig::new("", true, "https://workspace.example").is_err());
+    assert!(
+        AccessConfig::new("", true, "http://127.0.0.1:3000")
+            .unwrap()
+            .local_preview
+    );
+    assert!(
+        !AccessConfig::new(PASSWORD, true, "http://localhost:3000")
+            .unwrap()
+            .local_preview
+    );
+}
+
+#[tokio::test]
+async fn unset_password_fails_closed_but_public_status_remains_available() {
+    let (_, app) = setup("", "https://workspace.example").await;
+    assert_eq!(
+        request(&app, "GET", "/api/settings", Value::Null, "")
+            .await
+            .0,
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    let (_, value, cookie) = request(&app, "GET", "/api/access/status", Value::Null, "").await;
+    assert_eq!(
+        value,
+        json!({"configured":false,"local_preview":false,"authenticated":false})
+    );
+    assert!(cookie.is_empty());
+    assert_eq!(
+        request(
+            &app,
+            "POST",
+            "/api/access/login",
+            json!({"password":PASSWORD}),
+            ""
+        )
+        .await
+        .0,
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    let response = app
+        .oneshot(
+            Request::builder()
+                .uri("/app/lists/private?tab=leads")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(
+        response.headers()["location"],
+        "/login?next=%2Fapp%2Flists%2Fprivate%3Ftab%3Dleads"
+    );
+}
+
+#[tokio::test]
+async fn login_attempt_limit_covers_all_attempts_and_is_not_bypassed_by_headers() {
+    let (_, app) = setup(PASSWORD, "http://127.0.0.1:3000").await;
+    for _ in 0..10 {
+        assert_eq!(
+            request(
+                &app,
+                "POST",
+                "/api/access/login",
+                json!({"password":"bad"}),
+                ""
+            )
+            .await
+            .0,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/access/login")
+                .header("content-type", "application/json")
+                .header("x-reachwork-request", "1")
+                .header("x-forwarded-for", "203.0.113.123")
+                .body(Body::from(json!({"password":PASSWORD}).to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(response.headers()["retry-after"], "60");
+}
+
+#[tokio::test]
+async fn login_keeps_origin_host_and_body_size_protections() {
+    let (_, app) = setup(PASSWORD, "https://workspace.example").await;
+    for (key, value) in [
+        ("origin", "https://attacker.example"),
+        ("host", "attacker.example"),
+        ("x-reachwork-request", "0"),
+    ] {
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/access/login")
+                    .header("content-type", "application/json")
+                    .header("x-reachwork-request", "1")
+                    .header(key, value)
+                    .body(Body::from(json!({"password":PASSWORD}).to_string()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    }
+    assert_eq!(
+        request(
+            &app,
+            "POST",
+            "/api/access/login",
+            json!({"password":"x".repeat(4096)}),
+            ""
+        )
+        .await
+        .0,
+        StatusCode::PAYLOAD_TOO_LARGE
+    );
+    assert_eq!(
+        request(
+            &app,
+            "GET",
+            "/api/settings",
+            Value::Null,
+            "reachwork_session=forged"
+        )
+        .await
+        .0,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
 async fn setup(password: &str, origin: &str) -> (AppState, Router) {
     let db = store::connect("sqlite::memory:").await.unwrap();
     store::migrate(&db, 1_000_000).await.unwrap();
