@@ -60,6 +60,15 @@ export function renderLanding(app, {navigate}) {
   };
   app.querySelectorAll('.rl-links a').forEach(link => link.onclick = () => {
     menu.setAttribute('aria-expanded','false');
+    menu.setAttribute('aria-label','Open navigation');
     app.querySelector('.rl-nav').classList.remove('rl-menu-open');
+  });
+  app.querySelector('.reach-landing').addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
+      menu.setAttribute('aria-expanded','false');
+      menu.setAttribute('aria-label','Open navigation');
+      app.querySelector('.rl-nav').classList.remove('rl-menu-open');
+      menu.focus();
+    }
   });
 }

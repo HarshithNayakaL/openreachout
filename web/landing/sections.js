@@ -34,14 +34,14 @@ export const sections = () => `
         </div>
       </article>
       <article class="rl-feature rl-context">
-        <div><h3>Give your first line a reason.</h3><p>Review company research, add your offer, and draft from available facts.</p></div>
-        <div class="rl-draft-equation" aria-label="Your offer plus their context informs a personal draft"><span>Your offer</span><b aria-hidden="true">+</b><span>Their context</span><div>${icon('mail')} A personal first line.</div></div>
+        <div><h3>Introduce your offer with context.</h3><p>Turn reviewed facts and your offer into an editable draft.</p></div>
+        <figure class="rl-letter"><span class="rl-letter-subject">${icon('mail')} Research before the introduction</span><p>Hi there,</p><p>OpenReachOut brings your shortlist and email drafts together. Review the research, edit the wording, and send from your own inbox.</p><p>Would you like to see the workflow?</p><figcaption>Example introduction, not a sent message.</figcaption></figure>
       </article>
     </div>
   </div>
 </section>
 <section class="rl-models rl-wrap" aria-labelledby="models-title">
-  <div class="rl-model-copy"><h2 id="models-title">Your choice<br>of AI.</h2><p>Use Gemini, OpenAI, Claude, or a compatible model for drafting.</p><a class="rl-text-link" href="/app/settings">Choose in workspace settings ${icon('diagonal')}</a></div>
+  <div class="rl-model-copy"><h2 id="models-title">Your choice<br> of AI.</h2><p>Use Gemini, OpenAI, Claude, or a compatible model for drafting.</p><a class="rl-text-link" href="/app/settings">Choose in workspace settings ${icon('diagonal')}</a></div>
   <div class="rl-provider-explorer">
     <fieldset><legend>Explore drafting providers</legend><div class="rl-provider-options">${[['gemini','Gemini'],['openai','OpenAI'],['claude','Claude'],['compatible','Your model']].map(([id,label])=>`<label><input type="radio" name="provider-preview" value="${id}" ${id==='gemini'?'checked':''}><span>${label}${icon('check')}</span></label>`).join('')}</div></fieldset>
     <div class="rl-provider-detail" aria-live="polite"><span class="rl-provider-symbol" aria-hidden="true">${icon('sparkles')}</span><h3 id="provider-title">Draft with Gemini.</h3><p id="provider-description">Use your configured Gemini model to write an introduction from the facts you supply.</p><span class="rl-provider-note">Your drafts stay editable. You decide what to send.</span></div>
@@ -51,7 +51,7 @@ export const sections = () => `
   <div><h2 id="handoff-title">The last click<br>is yours.</h2><p>Export a CSV, copy your draft, or open a compose window. You review and send from your own email app.</p><a class="rl-text-link" href="/app/drafts">Open your drafts ${icon('diagonal')}</a></div>
   <div class="rl-delivery" aria-label="Take your reviewed drafts to Gmail, Outlook, your default email app, or CSV export"><div class="rl-delivery-source">${icon('mail')}<span>Your reviewed draft</span></div><div class="rl-delivery-path" aria-hidden="true"></div><ul><li>Gmail ${icon('diagonal')}</li><li>Outlook ${icon('diagonal')}</li><li>Your email app ${icon('diagonal')}</li><li>CSV export ${icon('download')}</li></ul><p>No mailbox connection. No automatic sending.</p></div>
 </div></section>
-<section class="rl-questions" id="questions" aria-labelledby="questions-title"><div class="rl-wrap rl-question-grid"><h2 id="questions-title">Before your<br>first search.</h2><div>
+<section class="rl-questions" id="questions" aria-labelledby="questions-title"><div class="rl-wrap rl-question-grid"><h2 id="questions-title">Before your<br> first search.</h2><div>
   <details><summary>When do I need the password? ${icon('arrow')}</summary><p>Enter and review your audience without it. The owner password is required before paid research and access to saved work.</p></details>
   <details><summary>Where do the leads come from? ${icon('arrow')}</summary><p>Treg provides live research results. You review the returned details and source evidence. Availability and completeness vary by provider.</p></details>
   <details><summary>Can I control the spending? ${icon('arrow')}</summary><p>Confirm a ceiling before discovery or enrichment. The workspace tracks Treg spending. AI provider billing is separate.</p></details>
