@@ -1,0 +1,6 @@
+/target
+/.env
+/data
+/test-results
+/node_modules
+
