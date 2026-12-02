@@ -1,0 +1,15 @@
+import React from 'react';
+import {HugeiconsIcon} from '@hugeicons/react';
+import Search01Icon from '@hugeicons/core-free-icons/Search01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
+import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
+import FilterIcon from '@hugeicons/core-free-icons/FilterIcon';
+import Shield01Icon from '@hugeicons/core-free-icons/Shield01Icon';
+import Folder01Icon from '@hugeicons/core-free-icons/Folder01Icon';
+import Settings01Icon from '@hugeicons/core-free-icons/Settings01Icon';
+import SparklesIcon from '@hugeicons/core-free-icons/SparklesIcon';
+import CheckIcon from '@hugeicons/core-free-icons/CheckIcon';
+import UsersIcon from '@hugeicons/core-free-icons/UsersIcon';
+const wrap=(data,name)=>{const Glyph=({className,...props})=><HugeiconsIcon icon={data} size={22} strokeWidth={1.5} className={className} aria-hidden="true" focusable="false" {...props}/>;Glyph.displayName=name;return Glyph;};
+export const Search=wrap(Search01Icon,'Search'),Arrow=wrap(ArrowRight01Icon,'Arrow'),External=wrap(ArrowUpRight01Icon,'External'),Mail=wrap(Mail01Icon,'Mail'),Filter=wrap(FilterIcon,'Filter'),Shield=wrap(Shield01Icon,'Shield'),Folder=wrap(Folder01Icon,'Folder'),Settings=wrap(Settings01Icon,'Settings'),Sparkles=wrap(SparklesIcon,'Sparkles'),Check=wrap(CheckIcon,'Check'),People=wrap(UsersIcon,'People');
