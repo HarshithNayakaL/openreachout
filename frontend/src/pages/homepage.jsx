@@ -6,6 +6,11 @@ import {BeamField} from '../ui/beam-field';
 import {AgentAvatar} from '../ui/agent-avatar';
 import {request} from '../legacy/controllers';
 import {Radar as RadarSpinner} from 'loading-dev';
+import {AgentCrew} from '../ui/agent-crew';
+import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
+import {ComposerLoader} from '../components/application/composer-loader/composer-loader';
+import {ThinkingOrb} from 'thinking-orbs';
+import '../components/application/boardui-agent.css';
 
 const FitRadar=lazy(()=>import('../components/charts/radar-chart'));
 const example='Founders of B2B software startups in India with teams of 10–50 people.';
@@ -13,11 +18,11 @@ const radarAxes=['Role','Industry','Location','Company size','Evidence'];
 const radarSeries=[{name:'Example lead',values:[5,4,5,3,4]},{name:'Your brief',values:[5,5,4,4,3]}];
 
 export function Homepage({navigate}){
-  const [query,setQuery]=useState(example),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [submitted,setSubmitted]=useState(''),[query,setQuery]=useState(example),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const start=()=>navigate('/app',{landingBrief:query});
   const extract=async()=>{
     if(busy)return;if(query.trim().length<10){setError('Describe an audience in at least 10 characters.');return;}
-    setBusy(true);setError('');
+    setBusy(true);setError('');setResult(null);setSubmitted(query);
     try{const data=await request('/requirements/preview',{requirements:query,desired_count:10});setResult(data.list.criteria);}catch(error){setError(error.message);}finally{setBusy(false);}
   };
   const appLink=event=>{event.preventDefault();start();};
@@ -56,12 +61,29 @@ export function Homepage({navigate}){
         </div></div></section>
 
       <section id="try" className="ora-section ora-try"><div className="ora-container ora-try-grid">
-        <div className="ora-heading"><span className="ora-kicker">Try it now</span><h2>See how your brief becomes search criteria.</h2><p>This runs the real interpreter on this server. No lookup happens and nothing is charged.</p></div>
-        <div className="ora-try-card">
-          <BeamField><Textarea label="Who do you want to reach?" value={query} onChange={value=>{setQuery(value);setResult(null);setError('');}} rows={3} maxLength={4000} isInvalid={!!error} hint={error||'Roles, industry, location and company size work best.'}/></BeamField>
-          <div className="ora-try-actions"><Button onClick={extract} disabled={busy} aria-busy={busy} trailingIcon={busy?undefined:Arrow}>{busy?<><RadarSpinner size={18}/>Reading your brief</>:'Show the criteria'}</Button>{result&&<Button variant="secondary" onClick={start}>Use this brief</Button>}</div>
-          {result&&<dl className="ora-criteria" aria-live="polite">{[['Roles',result.roles,UserSearch],['Industry',result.industry,Building],['Location',result.geography,Location],['Company type',result.company_type,Target]].map(([label,value,Icon])=><div key={label}><dt><Icon/>{label}</dt><dd className={value?'':'is-empty'}>{value||'Add during review'}</dd></div>)}</dl>}
+        <div className="ora-heading"><span className="ora-kicker">Try it now</span><h2>Brief the Finder. See what it will search for.</h2><p>This runs the real interpreter on this server. No lookup happens and nothing is charged.</p></div>
+        <div className="ora-chat">
+          <div className="ora-chat-log" aria-live="polite">
+            <div className="ora-msg is-agent"><AgentAvatar size={36} type="pebble"/><p>Hi, I’m the Finder. Tell me who you want to reach and I’ll turn it into search criteria you can edit.</p></div>
+            {submitted&&<div className="ora-msg is-user"><p>{submitted}</p></div>}
+            {busy&&<div className="ora-msg is-agent"><AgentAvatar size={36} type="pebble" state="working"/><AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/></div>}
+            {error&&<div className="ora-msg is-agent"><AgentAvatar size={36} type="pebble" state="sleeping"/><p>{error}</p></div>}
+            {result&&!busy&&<div className="ora-msg is-agent"><AgentAvatar size={36} type="pebble"/><div><p>Here’s what I’ll look for. Anything I couldn’t tell, you add during review.</p>
+              <dl className="ora-criteria">{[['Roles',result.roles,UserSearch],['Industry',result.industry,Building],['Location',result.geography,Location],['Company type',result.company_type,Target]].map(([label,value,Icon])=><div key={label}><dt><Icon/>{label}</dt><dd className={value?'':'is-empty'}>{value||'Add during review'}</dd></div>)}</dl>
+              <Button variant="secondary" onClick={start} trailingIcon={Arrow}>Use this brief in the app</Button></div></div>}
+          </div>
+          <form className="ora-chat-composer" onSubmit={event=>{event.preventDefault();extract();}}>
+            <ComposerLoader active={busy} colors={['#1F5E4B','#C8963E','#5E9A82','#1F5E4B']}>
+              <div className="ora-chat-input"><label className="sr-only" htmlFor="ora-try-brief">Who do you want to reach?</label><input id="ora-try-brief" value={query} maxLength={4000} onChange={event=>{setQuery(event.target.value);setError('');}} placeholder="Who do you want to reach?"/><button type="submit" disabled={busy} aria-label="Send brief"><Arrow/></button></div>
+            </ComposerLoader>
+          </form>
         </div></div></section>
+
+      <section className="ora-section ora-crew-section"><div className="ora-container">
+        <div className="ora-heading"><span className="ora-kicker">Your research crew</span><h2>Four agents. One job each. You approve every hand-off.</h2><p>Each agent maps to a real step. Nothing moves to the next one until you confirm it.</p></div>
+        <div className="ora-orb-row" aria-hidden="true">{[['searching','Search'],['solving','Score'],['connecting','Enrich'],['composing','Draft']].map(([state,label],index)=><React.Fragment key={state}>{index>0&&<span className="ora-orb-link"/>}<div className="ora-orb-step"><ThinkingOrb state={state} size={64} theme="light" color="#1F5E4B"/><span>{label}</span></div></React.Fragment>)}</div>
+        <AgentCrew/>
+      </div></section>
 
       <section id="control" className="ora-dark-band"><div className="ora-container">
         <div className="ora-heading is-inverse"><span className="ora-kicker">You stay in control</span><h2>Nothing is spent or sent without you.</h2></div>

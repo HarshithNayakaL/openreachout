@@ -34,3 +34,6 @@ React, React DOM, React Aria Components, Tailwind CSS, Hugeicons free stroke-rou
 - bot-avatars (MIT, Jakub Antalik), https://libraries.dev/bots: canvas research agent avatar.
 - Apache ECharts (Apache-2.0), styled after the EvilCharts static radar chart: example fit profile on the homepage.
 - Patterns reimplemented in original code, with no source copied: Spectrum UI Beam Search (`src/ui/beam-field.jsx`) and BoardUI Radio Card (`src/ui/radio-cards.jsx`).
+- BoardUI free registry items (https://www.boardui.com/r/*.json): Agent Thinking, Composer Loader, Command Palette, Kbd. Their animation rules were extracted from BoardUI globals.css into `src/components/application/boardui-agent.css`. `template-copy` is replaced by a local no-op shim.
+- Spectrum UI free registry items (https://ui.spectrumhq.in/r/*.json): Number Ticker, Text States (its CSS was moved to `text-states.css` for the CSP), Recent Activity. Dependencies: motion, lucide-react.
+- thinking-orbs (MIT, Jakub Antalik), https://libraries.dev/orbs: pipeline activity orbs.

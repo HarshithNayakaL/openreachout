@@ -14,10 +14,13 @@
     "bot-avatars": "^0.2.2",
     "echarts": "^6.1.0",
     "loading-dev": "^0.3.8",
+    "lucide-react": "^1.85.0",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-aria-components": "^1.22.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "thinking-orbs": "^0.3.2"
   },
   "devDependencies": {
     "@babel/parser": "^7.29.15",
