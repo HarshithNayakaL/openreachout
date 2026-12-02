@@ -19,10 +19,9 @@ import '../components/application/boardui-agent.css';
 
 const templates=[['SaaS founders','Founders of B2B SaaS startups in India with 10–50 people'],['Agency owners','Owners of independent marketing agencies in London serving B2B companies'],['Sales leaders','Heads of sales at US software startups with 20–100 people']];
 const leads=[['Aarav Mehta','Co-founder','Northwind Cloud','Found'],['Sara Iyer','CEO','Ledgerline','Found'],['Dev Kapoor','Founder','Fieldnote','Searching'],['Nisha Rao','Co-founder','Brightpath','Found']];
-const Kicker=({children,className='text-muted-foreground'})=><p className={`text-sm ${className}`}>[ {children} ]</p>;
+const Kicker=({children})=><p className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-1 text-xs font-semibold tracking-[0.08em] text-violet-700 uppercase shadow-[0_1px_2px_rgb(124_58_237/0.08)]"><span className="size-1.5 rounded-full bg-violet-500"/>{children}</p>;
 const Pill=({children,onClick,href})=>{const inner=<>{children}<span className="flex size-6 items-center justify-center rounded-full bg-white text-violet-700"><ArrowRight className="size-3.5"/></span></>;const cls='inline-flex h-12 items-center gap-3 rounded-full bg-violet-600 pl-6 pr-3 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_#7c3aed99] transition hover:bg-violet-700';return href?<a href={href} onClick={onClick} className={cls}>{inner}</a>:<button type="button" onClick={onClick} className={cls}>{inner}</button>;};
 
-const Step=({n,title})=><p className="flex items-center gap-2 text-sm font-medium"><span className="flex size-5 items-center justify-center rounded-full bg-violet-600 text-[11px] text-white">{n}</span>{title}</p>;
 
 export function Homepage({navigate}){
   const [query,setQuery]=useState(''),[submitted,setSubmitted]=useState(''),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -121,17 +120,18 @@ export function Homepage({navigate}){
 
         <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Agent workflow</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Plan it. Approve it.<br/><span className="text-muted-foreground">Watch it happen.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Edit the plan before anything runs, say yes to every paid step, then watch leads and emails arrive.</p></div>
-          <div className="mt-12 flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-4">
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
-              <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-none"><Step n="1" title="Review the plan"/><AgentPlan/></div>
-              <div className="order-3 flex min-w-0 flex-col gap-3 lg:order-none"><Step n="3" title="Leads arrive with evidence"/><ResearchProgress/></div>
-            </div>
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
-              <div className="order-2 flex min-w-0 flex-col gap-3 lg:order-none"><Step n="2" title="Approve the spend"/><ApprovalCard/></div>
-              <div className="order-4 flex min-w-0 flex-col gap-3 lg:order-none"><Step n="4" title="Emails, found in parallel"/><FanOutGrid/></div>
-              <div className="order-5 flex min-w-0 flex-col gap-3 lg:order-none"><Step n="5" title="Accept edits one by one"/><InlineDiff/></div>
-            </div>
-          </div>
+          <ol className="relative mx-auto mt-16 flex max-w-5xl flex-col gap-16 sm:gap-20">
+            <span aria-hidden="true" className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-violet-300 via-violet-200 to-transparent lg:left-1/2"/>
+            {[['Review the plan','Edit, reorder or remove steps before anything runs. You see the most each one can cost.',<AgentPlan/>],
+              ['Approve the spend','Every paid step waits for your yes, with the provider, ceiling and criteria in plain view.',<ApprovalCard/>],
+              ['Leads arrive with evidence','Sources are read first. Each lead keeps where it came from and how well it fits.',<ResearchProgress/>],
+              ['Emails, found in parallel','Lookups run side by side. Misses are never charged.',<FanOutGrid/>],
+              ['Accept edits one by one','Suggested changes show as edits. Keep what sounds like you.',<InlineDiff/>]].map(([title,text,demo],i)=><li key={title} className="relative grid grid-cols-1 gap-6 pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0">
+              <span className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white ring-4 ring-white lg:left-1/2 lg:-translate-x-1/2">{i+1}</span>
+              <div className={cn('lg:pt-1',i%2?'lg:order-2 lg:pl-6':'lg:pr-6 lg:text-right')}><h3 className="text-xl font-semibold tracking-tight">{title}</h3><p className={cn('mt-2 max-w-sm text-muted-foreground',i%2?'':'lg:ml-auto')}>{text}</p></div>
+              <div className={cn('min-w-0',i%2?'lg:order-1':'')}>{demo}</div>
+            </li>)}
+          </ol>
         </div></section>
 
         <section className="border-t bg-sky-50/60 px-5 py-20"><div className="mx-auto max-w-6xl">

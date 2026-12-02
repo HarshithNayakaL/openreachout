@@ -86,7 +86,7 @@ export function ApprovalCard({className=''}){
       <dt className="text-muted-foreground">Criteria</dt><dd className="flex flex-wrap gap-1">{['Founder, Co-founder','India','11–50 people','SaaS'].map(c=><span key={c} className="rounded-md bg-muted px-1.5 py-0.5">{c}</span>)}</dd>
     </dl>
     <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={always} onCheckedChange={v=>setAlways(!!v)} disabled/>Always allow <span className="text-[11px]">(paid steps always ask)</span></label>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={always} onCheckedChange={v=>setAlways(!!v)} disabled/>Always allow</label>
       <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">{hover?'Paused':`Expires in ${left}s`}</span>
       <button onClick={()=>setState('denied')} className="h-8 rounded-lg px-3 text-xs font-medium hover:bg-muted">Deny</button>
       <button onClick={()=>setState('approved')} className="h-8 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground">Approve $0.30</button>
