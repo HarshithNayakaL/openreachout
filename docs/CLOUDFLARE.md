@@ -27,19 +27,18 @@ Budget reservations, idempotency keys, saved provider receipts, no automatic ret
 
 ## One-time setup
 
-Build toolchain: Node 26.14.0 LTS (selected through `worker/.nvmrc`) and npm
-12.2.3 (selected through `packageManager`), Rust with the
-`wasm32-unknown-unknown` target, and `wasm-bindgen-cli` 0.2.130. The `.nvmrc`
-contains exactly `26.14.0` followed by an LF newline. There is no conflicting
-`.node-version` file. Keep any dashboard `NODE_VERSION` build override absent
-so the checked-in file selects the version.
+Build toolchain: Cloudflare's preinstalled, patched Node 24.22.1 and npm 12.2.3
+(selected through `packageManager`), Rust with the `wasm32-unknown-unknown`
+target, and `wasm-bindgen-cli` 0.2.130. Local Node 26.14.0 is also supported.
+There is no Node version override file. Keep a dashboard `NODE_VERSION` build
+override absent so CI can use its preinstalled version.
 
 Cloudflare previously failed while installing Node 26 selected through
 `.node-version`; removing that override produced a successful Git build on its
-preinstalled, patched Node 24.22.1. The `.nvmrc` selection is a separate hosted
-verification attempt requested for Node 26. Only a successful Cloudflare Git
-build confirms it works; local validation alone does not. Cloudflare documents
-both selector files, but does not promise they use different installer paths.
+preinstalled, patched Node 24.22.1. The requested `.nvmrc` attempt also failed
+at Node installation, before application code ran. It was removed to return
+to the verified build setup. Cloudflare documents both selector files, but
+does not promise they use different installer paths.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -87,22 +86,25 @@ npm run migrate:local
 npm run dev                       # http://localhost:8787
 ```
 
-## Launch now, add Treg later
+## Runtime setup and provider keys
 
 The homepage, audience-criteria preview, and dashboard can be hosted before you
-buy Treg credits. Leave `TREG_TOKEN` unset for this first launch. Live people
-search and email enrichment stay unavailable; Gemini does not replace the lead
-data provider. Adding a Gemini key alone does not create lead lists to draft from.
+buy Treg credits. You may add `TREG_TOKEN` now; adding a key does not buy credits.
+Live research remains behind the owner password and spending confirmation, and
+can consume any existing Treg balance when you authorize it. Gemini does not
+replace the lead-data provider or create a lead list merely by being configured.
 
 In **Workers & Pages > openreachout > Settings > Variables and Secrets**, add:
 
 | Name | Type | Value / purpose |
 | --- | --- | --- |
 | `ACCESS_PASSWORD` | Secret | Your workspace password, 12–128 UTF-8 bytes. |
-| `GEMINI_API_KEY` | Secret | Your key from Google AI Studio. |
-| `GEMINI_MODEL` | Text variable | The exact Gemini model ID available to your project for drafting. |
+| `AI_PROVIDER` | Text variable | `gemini` (or `openai`, `claude`, `compatible`). |
+| `AI_MODEL` | Text variable | `gemini-3.8-flash` for this Gemini setup. |
+| `AI_FALLBACK_MODEL` | Text variable | `gemini-3.5-flash-lite`. |
+| `AI_API_KEY` | Secret | Your key for the selected AI provider; Google AI Studio for Gemini. |
 | `APP_ORIGIN` | Text variable | Exact deployed HTTPS origin, without a trailing slash or path. |
-| `TREG_TOKEN` | Secret, later | Your Treg API token, once you want live searches. |
+| `TREG_TOKEN` | Secret | Your Treg API token. Credits can be added separately later. |
 | `TREG_ORG` | Secret, if needed | Organization ID required by your Treg account. |
 
 Select **Deploy** after saving the runtime settings. These are **runtime** values;
@@ -113,17 +115,32 @@ Worker secrets, never in `VITE_*` variables or the frontend bundle.
 For the initial drafting model, `gemini-3.8-flash` is listed with free-tier
 standard input/output usage in [Google's pricing](https://aistudio.google.com/docs/pricing#gemini-3.8-flash),
 subject to project availability and quota. The qualification step separately uses
-the hard-coded `gemini-decision-1` model; do not use that as `GEMINI_MODEL`, because
+the hard-coded `gemini-decision-1` model; do not use that as `AI_MODEL`, because
 it does not generate email drafts. Google lists Decision 1 input usage on the
 free tier too. Managed Antigravity model inference is billed at the selected
 model's standard rates; free sandbox compute during preview does not make all
 agent usage free.
 
-After unlocking the hosted app, open **Settings > Drafting**, select **Gemini**,
-and save. The existing database defaults to OpenAI, so merely adding the Gemini
-key does not select it. Qualification and managed agent access have separate
+`AI_PROVIDER` selects the active drafting provider and overrides the old saved
+provider choice; Settings shows it as managed in Cloudflare. For Gemini, the
+same `AI_API_KEY` also supplies qualification and agent authentication. Existing
+provider-specific key/model names remain supported for older installations.
+Qualification and managed agent access have separate
 Google availability and quota requirements; a configured key is not a successful
 live API test.
+
+Drafting tries 3.8 Flash first and switches to Flash-Lite only after an explicit
+HTTP 429 or 503 rejection. It does not switch after a network timeout, an unknown
+outcome, a refusal, malformed output, or authentication/configuration errors.
+The operation snapshots its authorized model pair. Each attempt has a separate
+persisted receipt, so resuming does not repeat an unresolved request or regenerate
+a completed fallback draft. The saved draft records the model that produced it.
+Fallback-enabled jobs process at most three drafts per alarm slice to allow for
+the extra provider/D1 calls within the Free plan's subrequest limit.
+
+Decision 1 qualification keeps its dedicated model/endpoint and does not silently
+substitute a text-generation model. The drafting fallback does not change Treg
+lookups or the owner-password gate.
 
 The app's research budget is a spending ceiling, not the Treg account balance.
 Buying credits at Treg later does not require redeploying the UI; adding/changing
@@ -149,7 +166,7 @@ command. If shared Rust rules change, rebuild and commit `worker/src/core` using
 the pinned Rust/Wasm toolchain before deploying; these artifact-based build
 commands deliberately do not rebuild Rust.
 
-`keep_vars` preserves dashboard-managed text variables such as `GEMINI_MODEL`
+`keep_vars` preserves dashboard-managed text variables such as `AI_MODEL`
 across deployments. `APP_ORIGIN` is also declared in Wrangler; keep that
 checked-in value aligned with the production URL. Use a local `.dev.vars`
 override for `http://localhost:8787` when developing afterward.
@@ -192,9 +209,29 @@ package was removed because the licensed font files are already self-hosted;
 the site does not need Geist's Next.js dependency chain. The React version is
 19.3.1 and the deployed app uses a browser-side React bundle, not React Server
 Components. Both npm projects support patched Node 24.22.1 and 26.14.0 with npm
-12.2.3. Workers Builds now selects Node 26.14.0 through `.nvmrc`; patched Node
-24.22.1 remains the previously verified fallback. Application and tool
-dependency patch levels are unchanged by this version-selector change.
+12.2.3. Workers Builds uses its preinstalled patched Node 24.22.1 after both
+Node 26 selector attempts failed. Application and tool dependency patch levels
+are unchanged by the build-runtime selection.
+
+## Environment-file and asset boundary
+
+Real `.env`/`.dev.vars` files are untracked and ignored, including nested and
+environment-specific variants. Blank `.example` templates remain tracked as
+documentation; they contain no API credentials. They are never public assets.
+The asset copier excludes all environment files, including examples, and the
+generated assets directory also carries `.assetsignore` exclusions. Public-looking
+symlinks and junctions are excluded so they cannot upload a private target.
+
+The original `OPENAI_MODEL` and `CLAUDE_MODEL` Cloudflare rows came from old
+Wrangler defaults, not from reading `.env.example`. They are no longer declared
+by this project. Existing rows may remain because `keep_vars` preserves dashboard
+settings; remove those unused rows in the dashboard. Use the provider/model/key
+bindings in the table above for the active AI connection.
+
+Checks for this configuration change: Worker typecheck, production frontend
+build, offline provider-routing/fallback tests, and an asset-copy regression
+test with dummy credential files and a private-target junction. Live provider
+availability still needs verification with the owner's configured API key.
 
 Rust dependencies and the Cargo lockfile were refreshed, including Reqwest 0.13.5,
 SQLx 0.9.1, Tower HTTP 0.7.1, Tokio 1.54.1, and serde_json 1.0.154. SQLx query

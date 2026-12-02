@@ -4,6 +4,7 @@
 // operation lock, so paid work runs one operation at a time and budget reservations stay consistent.
 import { DurableObject } from 'cloudflare:workers';
 import core from './core';
+import { withModelFallback, restoreDraftReceipt, ModelUnavailable, isAvailabilityRejection, type DraftResult } from './model-fallback';
 import { all, first, id, lead as leadJson, now, run, scalar } from './db';
 import { choice, config, configured, providerBase, providerHeaders, type AiChoice, type Config, type Env } from './env';
 
@@ -105,32 +106,38 @@ async function cachedEmailFind(x: Ctx, step: string, lead: Json, domain: string,
 }
 
 // ---------- AI drafting ----------
-async function aiDraft(x: Ctx, lead: Json, brief: Json, step: string, ai: AiChoice): Promise<{ subject: string; body: string }> {
-  const key = `rw-${x.op}-${step}`;
-  const saved = await first<Json>(x.db, 'SELECT state,response,provider FROM provider_calls WHERE request_key=?', key);
-  if (saved) {
-    if (saved.provider !== ai.provider) throw new Error('This operation belongs to a different provider. It will not be redirected or billed again.');
-    if (saved.state === 'completed') return core.parseDraft(ai.provider, JSON.parse(saved.response));
-    throw new Error("An earlier AI request for this draft has an unresolved outcome. It will not be automatically billed again. Review the original provider's usage before starting an explicit new regeneration.");
-  }
-  if (!configured(x.c, ai.provider)) throw new Error(`${core.aiLabel(ai.provider)} is not configured. Add its server API key and model as Worker secrets and select it in Settings.`);
-  const { path, body } = core.draftRequest(ai.provider, ai.model, lead, brief);
-  await run(x.db, "INSERT INTO provider_calls(id,operation_id,step,request_key,provider,state,created_at) VALUES(?,?,?,?,?,'running',?)", id(), x.op, step, key, ai.provider, now());
-  let response: Response;
-  try {
-    response = await fetch(`${providerBase(x.c, ai.provider)}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...providerHeaders(x.c, ai.provider) }, body: JSON.stringify(body) });
-  } catch {
-    throw new Error(`${core.aiLabel(ai.provider)} did not return a confirmed outcome. This request will not be automatically retried or redirected to another provider.`);
-  }
-  if (!response.ok) {
-    await run(x.db, "UPDATE provider_calls SET state='failed' WHERE request_key=?", key);
-    throw new Error(core.aiError(ai.provider, response.status));
-  }
-  const value = await boundedJson(response);
-  const draft = core.parseDraft(ai.provider, value);
-  const [input, output] = core.aiUsage(ai.provider, value);
-  await run(x.db, "UPDATE provider_calls SET state='completed',response=?,input_tokens=?,output_tokens=? WHERE request_key=?", JSON.stringify(value), input, output, key);
-  return draft;
+async function aiDraft(x: Ctx, lead: Json, brief: Json, step: string, ai: AiChoice): Promise<DraftResult> {
+  return withModelFallback(ai, async (model, index) => {
+    const attemptStep = index === 0 ? step : step + '-fallback-' + index;
+    const key = 'rw-' + x.op + '-' + attemptStep;
+    const saved = await first<{ state: string; response: string; provider: string }>(x.db, 'SELECT state,response,provider FROM provider_calls WHERE request_key=?', key);
+    if (saved) return restoreDraftReceipt(saved, ai.provider, model, core.parseDraft);
+    if (await isCanceled(x)) throw new Error('Drafting was canceled before starting this model request.');
+    if (!configured(x.c, ai.provider)) throw new Error(core.aiLabel(ai.provider) + ' is not configured. Set AI_PROVIDER, AI_MODEL and secret AI_API_KEY in Cloudflare.');
+    const { path, body } = core.draftRequest(ai.provider, model, lead, brief);
+    await run(x.db, "INSERT INTO provider_calls(id,operation_id,step,request_key,provider,state,created_at) VALUES(?,?,?,?,?,'running',?)", id(), x.op, attemptStep, key, ai.provider, now());
+    let response: Response;
+    try {
+      response = await fetch(providerBase(x.c, ai.provider) + path, {
+        method: 'POST', headers: { 'content-type': 'application/json', ...providerHeaders(x.c, ai.provider) },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(120000),
+      });
+    } catch {
+      throw new Error(core.aiLabel(ai.provider) + ' did not return a confirmed outcome. This request will not be retried or switched to a fallback automatically.');
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      await run(x.db, "UPDATE provider_calls SET state='failed',response=? WHERE request_key=?", JSON.stringify({ _reachwork_model: model, _reachwork_http_status: response.status }), key);
+      const explanation = model + ': ' + core.aiError(ai.provider, response.status);
+      if (isAvailabilityRejection(ai.provider, response.status)) throw new ModelUnavailable(response.status, explanation);
+      throw new Error(explanation);
+    }
+    const value = await boundedJson(response);
+    const draft = core.parseDraft(ai.provider, value);
+    const [input, output] = core.aiUsage(ai.provider, value);
+    await run(x.db, "UPDATE provider_calls SET state='completed',response=?,input_tokens=?,output_tokens=? WHERE request_key=?", JSON.stringify({ ...value, _reachwork_model: model }), input, output, key);
+    return { ...draft, model };
+  });
 }
 
 // ---------- Gemini Decision 1 ----------
@@ -138,7 +145,7 @@ async function qualify(x: Ctx, criteria: Json, leads: Json[], policy: Json): Pro
   if (!leads.length) return [];
   const invalid = core.validatePolicy(policy);
   if (invalid) throw new Error(invalid);
-  if (!x.c.geminiKey) throw new Error('Set GEMINI_API_KEY to use Gemini Decision 1. No scoring or paid email enrichment was performed.');
+  if (!x.c.geminiKey) throw new Error('Configure the Gemini API key to use Decision 1. No scoring or paid email enrichment was performed.');
   const key = `rw-${x.op}-qualification`;
   const saved = await first<Json>(x.db, 'SELECT state,response FROM provider_calls WHERE request_key=?', key);
   if (saved) {
@@ -175,7 +182,7 @@ async function cancelRemote(c: Config, interaction: string) {
   if (!response.ok) throw new Error('Google did not confirm cancellation. Check the original task before starting another.');
 }
 async function agentResearch(x: Ctx, step: string, lead: Json, maxTokens: number) {
-  if (!x.c.geminiKey) throw new Error('Set GEMINI_API_KEY to start Antigravity Agent research.');
+  if (!x.c.geminiKey) throw new Error('Configure the Gemini API key to start company research.');
   if (lead.website && !core.publicWebsite(lead.website)) throw new Error('Agent research accepts public company websites only; local, private, metadata, and reserved targets are rejected.');
   const key = `rw-${x.op}-${step}`;
   let interaction: string;
@@ -360,19 +367,20 @@ async function runDrafts(x: Ctx, mode: string, payload: Json) {
   const brief = payload.brief;
   const ai: AiChoice = payload.ai ?? { provider: 'openai', model: x.c.openaiModel };
   const provider = mode === 'demo' ? 'demo' : ai.provider;
-  const model = mode === 'demo' ? 'template' : ai.model;
   const leads: Json[] = payload.leads ?? [];
   if (!leads.length) throw new Error('No saved leads for drafting');
-  const start = x.progress, end = Math.min(leads.length, start + SLICE.drafts);
+  // A fallback can double provider I/O; keep each alarm below the Free plan subrequest limit.
+  const sliceSize = ai.fallbackModels?.length ? 3 : SLICE.drafts;
+  const start = x.progress, end = Math.min(leads.length, start + sliceSize);
   for (let index = start; index < end; index++) {
     if (await isCanceled(x)) return;
     const value = leads[index];
     const lead = core.leadFromJson(value);
-    const draft = mode === 'demo' ? core.demoDraft(lead, brief) : await aiDraft(x, lead, brief, `draft-${index}`, ai);
+    const draft = mode === 'demo' ? { ...core.demoDraft(lead, brief), model: 'template' } : await aiDraft(x, lead, brief, `draft-${index}`, ai);
     if (payload.target) {
-      await run(x.db, 'UPDATE drafts SET subject=?2,body=?3,brief=?4,version=version+1,updated_at=?5,last_operation=?6,ai_provider=?7,ai_model=?8 WHERE id=?1 AND last_operation<>?6', payload.target, draft.subject, draft.body, JSON.stringify(brief), now(), x.op, provider, model);
+      await run(x.db, 'UPDATE drafts SET subject=?2,body=?3,brief=?4,version=version+1,updated_at=?5,last_operation=?6,ai_provider=?7,ai_model=?8 WHERE id=?1 AND last_operation<>?6', payload.target, draft.subject, draft.body, JSON.stringify(brief), now(), x.op, provider, draft.model);
     } else {
-      await run(x.db, 'INSERT INTO drafts(id,lead_id,subject,body,brief,mode,created_at,updated_at,ai_provider,ai_model) VALUES(?1,?2,?3,?4,?5,?6,?7,?7,?8,?9) ON CONFLICT(lead_id) DO NOTHING', id(), value.id, draft.subject, draft.body, JSON.stringify(brief), mode, now(), provider, model);
+      await run(x.db, 'INSERT INTO drafts(id,lead_id,subject,body,brief,mode,created_at,updated_at,ai_provider,ai_model) VALUES(?1,?2,?3,?4,?5,?6,?7,?7,?8,?9) ON CONFLICT(lead_id) DO NOTHING', id(), value.id, draft.subject, draft.body, JSON.stringify(brief), mode, now(), provider, draft.model);
     }
     await run(x.db, 'UPDATE operations SET progress=? WHERE id=?', index + 1, x.op);
   }

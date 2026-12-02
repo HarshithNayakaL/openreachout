@@ -32,13 +32,11 @@
   "vars": {
     // Set to your deployed URL, e.g. https://openreachout.<account>.workers.dev
     "APP_ORIGIN": "https://openreachout.harshith29124.workers.dev",
-    "OPENAI_MODEL": "gpt-4.1-mini",
-    "CLAUDE_MODEL": "claude-sonnet-4-6",
     "LOOKUP_CACHE_TTL_SECONDS": "3600",
     "LOOKUP_CACHE_MISS_TTL_SECONDS": "300"
   }
-  // Secrets (never commit): ACCESS_PASSWORD, TREG_TOKEN, TREG_ORG, OPENAI_API_KEY,
-  // GEMINI_API_KEY, GEMINI_MODEL, ANTHROPIC_API_KEY, AI_COMPATIBLE_BASE_URL,
-  // AI_COMPATIBLE_MODEL, AI_COMPATIBLE_API_KEY. Set with `npx wrangler secret put NAME`,
-  // and for local dev in worker/.dev.vars.
+  // Set AI_PROVIDER, AI_MODEL and AI_FALLBACK_MODEL as dashboard runtime variables.
+  // Set ACCESS_PASSWORD, AI_API_KEY and TREG_TOKEN as Cloudflare runtime Secrets.
+  // TREG_ORG is optional for accounts that require an organization ID.
+  // Named provider bindings remain supported for existing configurations.
 }

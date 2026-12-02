@@ -2,7 +2,7 @@
 import core from './core';
 import { ApiError, bad, json, missing, readJson } from './http';
 import { LIST_SELECT, all, budgetUse, draft, first, id, lead, list, now, run, scalar } from './db';
-import { AI_PROVIDERS, choice, config, configured, type Env } from './env';
+import { AI_PROVIDERS, choice, config, configured, selectedProvider, type Env } from './env';
 import { cancelRemote, finishCancellation, markInterrupted, spawn } from './jobs';
 
 type Json = Record<string, any>;
@@ -25,8 +25,8 @@ export async function settings(env: Env) {
   try { qualification_policy = JSON.parse(r.qualification_policy); } catch { /* keep empty */ }
   return json({
     qualification_policy, decisions_configured: !!c.geminiKey, agent_configured: !!c.geminiKey, agent_id: 'antigravity-preview-09-2026',
-    ai_provider: r.ai_provider,
-    ai_providers: AI_PROVIDERS.map(p => ({ id: p, name: core.aiLabel(p), configured: configured(c, p), model: choice(c, p).model })),
+    ai_provider: selectedProvider(c, r.ai_provider), ai_provider_managed: !!c.aiProvider, hosting: 'cloudflare',
+    ai_providers: AI_PROVIDERS.map(p => { const ai = choice(c, p); return { id: p, name: core.aiLabel(p), configured: configured(c, p), model: ai.model, fallback_models: ai.fallbackModels ?? [] }; }),
     mode: r.mode, treg_configured: !!c.tregKey, openai_configured: !!c.openaiKey, model: c.openaiModel,
     budget_micro: Number(r.budget_micro), spent_micro: spent, reserved_micro: reserved,
     input_tokens: Number(tokens?.input_tokens ?? 0), output_tokens: Number(tokens?.output_tokens ?? 0),
@@ -37,6 +37,8 @@ export async function settings(env: Env) {
 
 export async function saveSettings(request: Request, env: Env) {
   const input = await readJson<Json>(request);
+  const managed = config(env).aiProvider;
+  if (managed && input.ai_provider != null && input.ai_provider !== managed) throw bad('The AI provider is managed by AI_PROVIDER in Cloudflare. Change it there.');
   if (input.ai_provider != null && !AI_PROVIDERS.includes(input.ai_provider)) throw bad('Choose a supported AI provider.');
   if (input.qualification_policy != null) {
     const invalid = core.validatePolicy(input.qualification_policy);
@@ -144,7 +146,7 @@ export async function research(request: Request, env: Env, cid: string) {
   policy = { ...core.defaultPolicy(), ...policy };
   const invalid = core.validatePolicy(policy);
   if (invalid) throw bad(invalid);
-  if (mode === 'live' && policy.enabled && !c.geminiKey) throw bad('Set GEMINI_API_KEY before enabling the Gemini Decision 1 gate. No Treg search was started.');
+  if (mode === 'live' && policy.enabled && !c.geminiKey) throw bad('Configure the Gemini API key before enabling the Decision 1 gate. No Treg search was started.');
   const { spent, reserved, budget } = await budgetUse(env.DB);
   if (mode === 'live' && spent + reserved + cap > budget) throw bad('This search would exceed the remaining research budget. Lower its ceiling or adjust Settings.');
   const criteria = { industry: '', geography: '', company_type: '', roles: '', additional: '', ...input.criteria };
@@ -176,7 +178,7 @@ async function startWorkflow(request: Request, env: Env, listId: string, kind: '
   const r = await first<Json>(env.DB, 'SELECT mode,research_policy FROM lead_lists WHERE id=?', listId);
   if (!r) throw missing();
   if (r.mode !== 'live') throw bad('External enrichment and Agent research require a live list. No demo result is substituted.');
-  if (kind === 'context' && !c.geminiKey) throw bad('Set GEMINI_API_KEY to use Antigravity Agent research.');
+  if (kind === 'context' && !c.geminiKey) throw bad('Configure the Gemini API key to use company research.');
   let policy: Json;
   try { policy = { ...core.defaultPolicy(), ...JSON.parse(r.research_policy) }; } catch { throw bad('Invalid saved qualification policy'); }
   const rows = await all<Json>(env.DB, 'SELECT * FROM leads WHERE list_id=? AND selected=1 AND removed=0 ORDER BY id', listId);
@@ -272,8 +274,10 @@ export async function removeLead(env: Env, lid: string) {
 // ---------- drafts ----------
 async function ensureAi(env: Env, mode: string) {
   if (mode === 'demo') return;
-  const selected = (await first<Json>(env.DB, "SELECT ai_provider FROM settings WHERE id='local'"))?.ai_provider;
-  if (!configured(config(env), selected)) throw bad(`${core.aiLabel(selected)} is not configured. Add its API key and model as Worker secrets and choose it in Settings.`);
+  const c = config(env);
+  const saved = (await first<Json>(env.DB, "SELECT ai_provider FROM settings WHERE id='local'"))?.ai_provider;
+  const selected = selectedProvider(c, saved);
+  if (!configured(c, selected)) throw bad(`${core.aiLabel(selected)} is not configured. Set AI_PROVIDER, AI_MODEL, and secret AI_API_KEY in Cloudflare.`);
 }
 function checkBrief(brief: Json) {
   const invalid = core.validateBrief({ product: '', value_proposition: '', tone: '', cta: '', sender: '', ...brief });
@@ -282,10 +286,12 @@ function checkBrief(brief: Json) {
 
 async function createDraftOperation(env: Env, listId: string, mode: string, ids: string[], brief: Json, fingerprintBase: string, target: string | null) {
   const c = config(env);
-  const selected = (await first<Json>(env.DB, "SELECT ai_provider FROM settings WHERE id='local'"))?.ai_provider;
+  const saved = (await first<Json>(env.DB, "SELECT ai_provider FROM settings WHERE id='local'"))?.ai_provider;
+  const selected = selectedProvider(c, saved);
   let ai;
   try { ai = choice(c, selected); } catch (error) { throw bad((error as Error).message); }
-  const fingerprint = `${fingerprintBase}:${ai.provider}:${ai.model}`;
+  const fallbackIdentity = ai.fallbackModels?.length ? ':' + ai.fallbackModels.join(',') : '';
+  const fingerprint = `${fingerprintBase}:${ai.provider}:${ai.model}${fallbackIdentity}`;
   const existing = await first<Json>(env.DB, 'SELECT id FROM operations WHERE fingerprint=?', fingerprint);
   if (existing) return json({ operation_id: existing.id, reused: true });
   // One query for every lead snapshot and its approved context (Free plan: 50 queries per invocation).

@@ -6,7 +6,8 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "check:security": "npm audit --audit-level=high",
-    "check:table": "node scripts/check-table-upgrade.mjs"
+    "check:table": "node scripts/check-table-upgrade.mjs",
+    "check:worker-ai": "node scripts/check-worker-ai.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

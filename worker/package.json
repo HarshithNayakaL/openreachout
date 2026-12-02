@@ -12,7 +12,8 @@
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "assets": "node scripts/assets.mjs",
-    "check:security": "npm audit --audit-level=high && npm audit --prefix ../frontend --audit-level=high"
+    "check:security": "npm audit --audit-level=high && npm audit --prefix ../frontend --audit-level=high",
+    "check:assets": "node --test scripts/public-assets.test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261201.1",
