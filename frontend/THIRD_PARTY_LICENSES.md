@@ -27,3 +27,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## Package dependencies
 
 React, React DOM, React Aria Components, Tailwind CSS, Hugeicons free stroke-rounded icons, Remix Icon, and build dependencies retain the licenses and notices distributed in their npm packages. The lockfile records exact versions. No paid Hugeicons styles or Affect UI Pro source are included.
+
+## 2026 UI overhaul additions
+
+- loading-dev (MIT), https://loading.dev: Radar spinner. Its CSS is extracted by `scripts/extract-loading-styles.mjs` into `src/components/loading/loading-dev.css` because the app CSP blocks injected style tags.
+- bot-avatars (MIT, Jakub Antalik), https://libraries.dev/bots: canvas research agent avatar.
+- Apache ECharts (Apache-2.0), styled after the EvilCharts static radar chart: example fit profile on the homepage.
+- Patterns reimplemented in original code, with no source copied: Spectrum UI Beam Search (`src/ui/beam-field.jsx`) and BoardUI Radio Card (`src/ui/radio-cards.jsx`).

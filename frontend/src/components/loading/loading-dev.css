@@ -1,0 +1,113 @@
+/* Extracted from loading-dev (MIT) by scripts/extract-loading-styles.mjs */
+
+.ld-radar {
+  width: var(--ld-size, 20px);
+  height: var(--ld-size, 20px);
+}
+
+
+.ld-radar-spin {
+  transform-origin: center;
+  animation: ld-radar-rotate var(--ld-duration, 1500ms) linear infinite;
+  animation-play-state: var(--ld-play-state, running);
+}
+
+.ld-radar-spin-ease-in-out {
+  animation-timing-function: ease-in-out;
+}
+
+.ld-radar-spin-stacked {
+  animation-name: ld-radar-rotate, ld-radar-rotate;
+  animation-timing-function: linear, ease-in-out;
+  animation-composition: add;
+}
+
+@keyframes ld-radar-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-radar,
+  .ld-radar * {
+    animation: none;
+  }
+}
+
+
+.ld-bouncing-dots {
+  width: var(--ld-size, 20px);
+  height: var(--ld-size, 20px);
+}
+
+.ld-bouncing-dots {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ld-size, 20px) * 0.2);
+  width: auto;
+}
+
+.ld-bouncing-dots-dot {
+  width: calc(var(--ld-size, 20px) * 0.25);
+  height: calc(var(--ld-size, 20px) * 0.25);
+  background: currentColor;
+  border-radius: 9999px;
+  animation: ld-bouncing-dots-bounce var(--ld-duration, 500ms) ease-in-out alternate infinite;
+  animation-play-state: var(--ld-play-state, running);
+  animation-delay: calc(var(--ld-duration, 500ms) * (var(--ld-step) - 3) / 3);
+}
+
+@keyframes ld-bouncing-dots-bounce {
+  from {
+    transform: translateY(28%);
+  }
+  to {
+    transform: translateY(-72%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-bouncing-dots,
+  .ld-bouncing-dots * {
+    animation: none;
+  }
+}
+
+
+.ld-arc {
+  width: var(--ld-size, 20px);
+  height: var(--ld-size, 20px);
+}
+
+
+.ld-arc-spin {
+  transform-origin: center;
+  animation: ld-arc-rotate var(--ld-duration, 800ms) linear infinite;
+  animation-play-state: var(--ld-play-state, running);
+}
+
+.ld-arc-spin-ease-in-out {
+  animation-timing-function: ease-in-out;
+}
+
+.ld-arc-spin-stacked {
+  animation-name: ld-arc-rotate, ld-arc-rotate;
+  animation-timing-function: linear, ease-in-out;
+  animation-composition: add;
+}
+
+@keyframes ld-arc-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-arc,
+  .ld-arc * {
+    animation: none;
+  }
+}
