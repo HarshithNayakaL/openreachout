@@ -61,18 +61,18 @@ const nodes={
   enricher:{Icon:BadgeCheck,title:'Enricher',task:'Email lookup for shortlist',state:'Running',meta:'12 of 18 · $0.12',x:78,y:1},
   writer:{Icon:PenLine,title:'Writer',task:'Draft with Claude',state:'Waiting',meta:'Needs your approval',x:50,y:2},
 };
-export function AgentFlow(){
-  const badge=state=>state==='Done'?<span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><Check className="size-3"/>Done</span>:state==='Running'?<span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"><Spinner className="size-3"/>Running</span>:<span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"><Clock className="size-3"/>Waiting</span>;
-  const Node=({id})=>{const n=nodes[id];return <div className={cn('w-56 rounded-xl border bg-card p-3 text-left shadow-[0_10px_30px_-18px_#0006]',n.state==='Running'&&'ring-2 ring-blue-500/30')}>
+export function AgentFlow({data=nodes,footer,label='Example agent run: Finder, then Qualifier and Enricher, then Writer waiting for approval'}){
+  const badge=state=>state==='Done'?<span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><Check className="size-3"/>Done</span>:state==='Running'?<span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"><Spinner className="size-3"/>Running</span>:state==='Ready'?<span className="flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700"><Check className="size-3"/>Ready</span>:state==='Not set'?<span className="flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">Not set</span>:<span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"><Clock className="size-3"/>{state}</span>;
+  const Node=({id})=>{const n=data[id];return <div className={cn('w-56 rounded-xl border bg-card p-3 text-left shadow-[0_10px_30px_-18px_#0006]',n.state==='Running'&&'ring-2 ring-blue-500/30')}>
     <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-muted"><n.Icon className="size-4"/></span><span className="text-sm font-semibold">{n.title}</span><span className="ml-auto">{badge(n.state)}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">{n.task}</p><p className="mt-1 text-xs font-medium tabular-nums">{n.meta}</p>
   </div>;};
-  return <div className="relative mx-auto max-w-3xl" role="img" aria-label="Example agent run: Finder, then Qualifier and Enricher, then Writer waiting for approval">
+  return <div className="relative mx-auto max-w-3xl" role="img" aria-label={label}>
     <div className="flex justify-center"><Node id="finder"/></div>
     <svg className="mx-auto block h-12 w-full max-w-xl" viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0 V18 H120 V48 M300 18 H480 V48" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
     <div className="flex flex-wrap justify-center gap-6 sm:justify-between sm:px-6"><Node id="qualifier"/><Node id="enricher"/></div>
     <svg className="mx-auto block h-12 w-full max-w-xl" viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true"><path d="M120 0 V30 H300 V48 M480 0 V30 H300" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
     <div className="flex justify-center"><Node id="writer"/></div>
-    <div className="mx-auto mt-6 flex w-fit items-center gap-4 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-xs"><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>$0.42 of $1.00</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>12 emails found</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Building2 className="size-3.5"/>Example run</span></div>
+    {footer!==null&&<div className="mx-auto mt-6 flex w-fit items-center gap-4 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-xs">{footer||<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>$0.42 of $1.00</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>12 emails found</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Building2 className="size-3.5"/>Example run</span></>}</div>}
   </div>;
 }

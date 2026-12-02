@@ -14,6 +14,7 @@ import {NumberTicker} from '../components/spectrum/number-ticker';
 import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
 import {request,stageRequirements,authorize} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
+import {DitherSky,AgentFlow} from '../ui/showcase';
 
 const templates=[['SaaS founders','Find founders of B2B SaaS startups in India with teams of 10–50 people.'],['Agency owners','Find owners of independent marketing agencies in London serving B2B companies.'],['Sales leaders','Find heads of sales at software startups in the United States with teams of 20–100 people.']];
 const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
@@ -39,16 +40,27 @@ export function ResearchPage({data,navigate,refresh}){
   },[lists]);
   const chart=lists.slice(0,6).map(list=>({name:list.name.length>18?list.name.slice(0,17)+'…':list.name,Leads:list.count,Drafts:list.draft_count}));
   const pipeline=[[UserSearch,'Find',settings.treg_configured],[Target,'Score',settings.decisions_configured],[BadgeCheck,'Enrich',settings.treg_configured],[Sparkles,'Context',settings.agent_configured],[PenLine,'Draft',provider?.configured]];
+  const leadsWithEmail=lists.reduce((sum,list)=>sum+(list.count||0),0);
+  const crewData={
+    finder:{Icon:UserSearch,title:'Finder',task:settings.treg_configured?'Treg people search':'Add TREG_TOKEN to search',state:busy?'Running':lists.length?'Done':settings.treg_configured?'Ready':settings.mode==='demo'?'Ready':'Not set',meta:`${lists.length} lists · ${settings.saved_leads||0} leads kept`},
+    qualifier:{Icon:Target,title:'Qualifier',task:'Gemini Decision 1 fit scoring',state:settings.decisions_configured?(settings.qualification_policy?.enabled?'Ready':'Off'):'Not set',meta:settings.qualification_policy?.enabled?`Min. fit ${settings.qualification_policy.min_fit_score}`:'Optional step'},
+    enricher:{Icon:BadgeCheck,title:'Enricher',task:'Email lookup for your shortlist',state:settings.treg_configured?'Ready':'Not set',meta:`${money(spent)} spent so far`},
+    writer:{Icon:PenLine,title:'Writer',task:`Drafts with ${provider?.name||'your AI provider'}`,state:(settings.saved_drafts||0)>0?'Done':provider?.configured||settings.mode==='demo'?'Ready':'Not set',meta:`${settings.saved_drafts||0} drafts saved`},
+  };
   const unlock=async()=>{try{await authorize();refresh();}catch{}};
 
   return <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
     <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-sm text-muted-foreground">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">{greeting()}</h1><p className="mt-1 text-sm text-muted-foreground">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
-        <div className="flex items-center gap-2"><span className="flex items-center gap-1.5 text-sm text-muted-foreground"><Clock className="size-4"/>Updated just now</span><Badge variant="outline" className={settings.mode==='demo'?'border-amber-200 bg-amber-50 text-amber-700':'border-emerald-200 bg-emerald-50 text-emerald-700'}><span className={cn('size-1.5 rounded-full',settings.mode==='demo'?'bg-amber-500':'bg-emerald-500')}/>{settings.mode==='demo'?'Demo':'Live'}</Badge></div>
+      <section className="relative overflow-hidden rounded-2xl px-5 pt-6 pb-5 sm:px-7">
+      <DitherSky cell={5}/>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/40"/>
+      <div className="relative flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 text-white">
+        <div><p className="text-sm text-white/75">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-4xl font-semibold tracking-tight text-white">{greeting()}</h1><p className="mt-1 text-sm text-white/80">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
+        <div className="flex items-center gap-2"><span className="flex items-center gap-1.5 text-sm text-white/80"><Clock className="size-4"/>Updated just now</span><Badge variant="outline" className={settings.mode==='demo'?'border-amber-200 bg-amber-50 text-amber-700':'border-emerald-200 bg-emerald-50 text-emerald-700'}><span className={cn('size-1.5 rounded-full',settings.mode==='demo'?'bg-amber-500':'bg-emerald-500')}/>{settings.mode==='demo'?'Demo':'Live'}</Badge></div>
       </div>
 
-      <form onSubmit={submit} className="rounded-2xl border bg-card p-2 shadow-xs ring-4 ring-violet-500/5">
+      <form onSubmit={submit} className="rounded-2xl border border-white/60 bg-card p-2 shadow-[0_20px_50px_-24px_#1e3a8a99]">
         <label htmlFor="audience-brief" className="sr-only">Who do you want to reach?</label>
         <textarea id="audience-brief" value={brief} onChange={event=>{setBrief(event.target.value);setError('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))submit();}} rows={2} maxLength={4000} placeholder="Who do you want to reach? e.g. Founders of B2B SaaS startups in India with 10–50 people" className="w-full resize-none bg-transparent px-3 pt-2 text-base outline-none placeholder:text-muted-foreground/70" aria-invalid={!!error}/>
         <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
@@ -58,6 +70,8 @@ export function ResearchPage({data,navigate,refresh}){
         </div>
         {(busy||error)&&<div className="border-t px-3 pt-2 pb-1 text-sm">{busy?<AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/>:<span className="text-destructive">{error}</span>}</div>}
       </form>
+      </div>
+      </section>
 
       <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Overview</h2><span className="text-xs text-muted-foreground">Free to review · password before paid research</span></div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -75,6 +89,11 @@ export function ResearchPage({data,navigate,refresh}){
           <span className="flex -space-x-1.5">{items.slice(0,2).map(list=><Avatar key={list.id} className="size-6 border-2 border-card"><AvatarFallback className="text-[10px]">{list.name.slice(0,1)}</AvatarFallback></Avatar>)}</span>
         </button>)}</div>
       </section>
+
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="border-b py-4"><CardTitle>Research crew</CardTitle><CardDescription>Each agent is one step you approve. Status comes from your setup and saved lists.</CardDescription><CardAction><Button variant="outline" size="sm" onClick={()=>navigate('/app/settings')}>Configure</Button></CardAction></CardHeader>
+        <CardContent className="bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] py-8"><AgentFlow label="Research crew status" data={crewData} footer={<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>{money(spent+reserved)} of {money(budget)}</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Users className="size-3.5"/>{settings.saved_leads||0} leads</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>{settings.saved_drafts||0} drafts</span></>}/></CardContent>
+      </Card>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card className="gap-4">
