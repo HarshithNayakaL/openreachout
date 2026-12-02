@@ -26,7 +26,7 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
   const counts={'/app/lists':auth?settings.saved_lists:undefined,'/app/drafts':auth?settings.saved_drafts:undefined};
   const link=url=>event=>{event.preventDefault();go(url);};
   return <TooltipProvider><SidebarProvider>
-    <Sidebar variant="inset" collapsible="icon">
+    <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader>
         <SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" render={<a href="/" onClick={link('/')}/>}>
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground [&_svg]:size-4"><ProductMark/></span>

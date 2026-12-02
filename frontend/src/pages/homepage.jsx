@@ -34,8 +34,8 @@ export function Homepage({navigate}){
     setBusy(true);setError('');setResult(null);setSubmitted(text);
     try{const data=await request('/requirements/preview',{requirements:text,desired_count:10});setResult(data.list.criteria);}catch(problem){setError(problem.message);}finally{setBusy(false);}
   };
-  return <div className="min-h-screen bg-[#e9eaee] p-2 font-sans text-foreground sm:p-3">
-    <div className="overflow-hidden rounded-[22px] bg-background">
+  return <div className="min-h-screen bg-background font-sans text-foreground">
+    <div className="overflow-hidden">
       <header className="sticky top-0 z-30 border-b bg-background/85 px-5 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center gap-8">
         <a href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a>
         <nav className="hidden items-center gap-6 text-sm whitespace-nowrap text-muted-foreground lg:flex" aria-label="Website navigation">{[['How it works','#how'],['Features','#features'],['Compare','#compare'],['FAQ','#faq']].map(([label,href])=><a key={href} href={href} className="hover:text-foreground">{label}</a>)}</nav>
@@ -107,12 +107,12 @@ export function Homepage({navigate}){
           ].map(([step,title,text,Icon,demo])=><div key={step} className="flex flex-col rounded-3xl bg-muted/60 p-6"><div className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm"><Icon className="size-5"/></span><span className="text-sm text-muted-foreground">[ {step} ]</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p><div className="mt-auto pt-6">{demo}</div></div>)}</div>
         </div></section>
 
-        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+        <section className="border-t bg-violet-50/60 px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Meet your leads</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">People, not rows.<br/><span className="text-muted-foreground">Each lead keeps its evidence.</span></h2></div>
           <div className="mt-10"><HangingLeads/></div>
         </div></section>
 
-        <section className="border-t bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] px-5 py-20"><div className="mx-auto max-w-6xl">
+        <section className="border-t bg-slate-50 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Agent run</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Watch the crew work.<br/><span className="text-muted-foreground">Approve every hand-off.</span></h2></div>
           <div className="mt-12"><AgentFlow/></div>
         </div></section>
@@ -132,7 +132,7 @@ export function Homepage({navigate}){
           </div>
         </div></section>
 
-        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+        <section className="border-t bg-sky-50/60 px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Mission control</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">See every call.<br/><span className="text-muted-foreground">Know what each one cost.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Agents and providers as a live network, and each run as a flame graph you can zoom into by time or by cost.</p></div>
           <div className="grid grid-cols-1 mt-12 gap-4 lg:grid-cols-2"><AgentGraph/><AgentFlameGraph/></div>
           <AgentFleet className="mt-4"/>
@@ -155,7 +155,7 @@ export function Homepage({navigate}){
           </div>
         </div></section>
 
-        <section id="compare" className="border-t px-5 py-20"><div className="mx-auto max-w-5xl">
+        <section id="compare" className="border-t bg-stone-50 px-5 py-20"><div className="mx-auto max-w-5xl">
           <div className="text-center"><Kicker>How it compares</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Own the workflow, keep your inbox yours</h2></div>
           <div className="mt-12 hidden md:block"><div className="grid grid-cols-[1.1fr_1fr_1fr_1fr] gap-x-3 text-sm">
             <div/>
