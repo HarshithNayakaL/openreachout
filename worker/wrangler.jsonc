@@ -4,6 +4,9 @@
   "name": "openreachout",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-02",
+  "keep_vars": true,
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true },
   // The built React app and landing assets. `npm run assets` copies ../web into ./public.
   "assets": {
@@ -17,7 +20,7 @@
       "binding": "DB",
       "database_name": "openreachout",
       // Replace with the id printed by `npx wrangler d1 create openreachout`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "93fb1a4e-ce6b-456f-a928-9b2b1a81a594",
       "migrations_dir": "migrations"
     }
   ],
@@ -28,14 +31,12 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobRunner"] }],
   "vars": {
     // Set to your deployed URL, e.g. https://openreachout.<account>.workers.dev
-    "APP_ORIGIN": "http://localhost:8787",
-    "OPENAI_MODEL": "gpt-4.1-mini",
-    "CLAUDE_MODEL": "claude-sonnet-4-6",
+    "APP_ORIGIN": "https://openreachout.harshith29124.workers.dev",
     "LOOKUP_CACHE_TTL_SECONDS": "3600",
     "LOOKUP_CACHE_MISS_TTL_SECONDS": "300"
   }
-  // Secrets (never commit): ACCESS_PASSWORD, TREG_TOKEN, TREG_ORG, OPENAI_API_KEY,
-  // GEMINI_API_KEY, GEMINI_MODEL, ANTHROPIC_API_KEY, AI_COMPATIBLE_BASE_URL,
-  // AI_COMPATIBLE_MODEL, AI_COMPATIBLE_API_KEY. Set with `npx wrangler secret put NAME`,
-  // and for local dev in worker/.dev.vars.
+  // Set AI_PROVIDER, AI_MODEL and AI_FALLBACK_MODEL as dashboard runtime variables.
+  // Set ACCESS_PASSWORD, AI_API_KEY and TREG_TOKEN as Cloudflare runtime Secrets.
+  // TREG_ORG is optional for accounts that require an organization ID.
+  // Named provider bindings remain supported for existing configurations.
 }

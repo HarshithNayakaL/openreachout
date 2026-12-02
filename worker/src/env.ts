@@ -1,4 +1,5 @@
-// Worker bindings and server configuration. Mirrors src/providers.rs `Config`.
+// Worker bindings and server configuration. Keys stay on the Worker.
+import { ApiError } from './http';
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -6,6 +7,10 @@ export interface Env {
   APP_ORIGIN: string;
   ACCESS_PASSWORD?: string;
   ALLOW_UNAUTHENTICATED_LOCAL?: string;
+  AI_PROVIDER?: string;
+  AI_MODEL?: string;
+  AI_API_KEY?: string;
+  AI_FALLBACK_MODEL?: string;
   TREG_TOKEN?: string;
   TREG_ORG?: string;
   OPENAI_API_KEY?: string;
@@ -25,6 +30,7 @@ export interface Env {
 export interface AiChoice {
   provider: string;
   model: string;
+  fallbackModels?: string[];
 }
 
 export const AI_PROVIDERS = ['openai', 'gemini', 'claude', 'compatible'] as const;
@@ -35,12 +41,24 @@ const clampInt = (raw: string | undefined, fallback: number, max: number) => {
 };
 
 export function config(env: Env) {
+  const aiProvider = (env.AI_PROVIDER ?? '').trim().toLowerCase();
+  const fallbackModel = (env.AI_FALLBACK_MODEL ?? '').trim();
+  if (fallbackModel && !/^[a-zA-Z0-9_.-]{1,200}$/.test(fallbackModel)) throw new ApiError(503, 'Use a model ID without a URL or path for AI_FALLBACK_MODEL.');
+  if (aiProvider && !(AI_PROVIDERS as readonly string[]).includes(aiProvider)) {
+    throw new ApiError(503, 'Set AI_PROVIDER to gemini, openai, claude, or compatible in Cloudflare.');
+  }
+  const key = (provider: string, legacy: string | undefined) =>
+    (aiProvider === provider ? env.AI_API_KEY : undefined) || legacy || '';
+  const model = (provider: string, legacy: string | undefined, fallback = '') =>
+    (aiProvider === provider ? env.AI_MODEL : undefined) || legacy || fallback;
   const origin = env.APP_ORIGIN || 'http://localhost:8787';
   const url = new URL(origin);
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   const password = env.ACCESS_PASSWORD ?? '';
   const budgetUsd = Number.parseFloat(env.LOOKUP_BUDGET_USD ?? '1');
   return {
+    aiProvider,
+    fallbackModel,
     origin,
     secureCookie: url.protocol === 'https:',
     password,
@@ -49,17 +67,17 @@ export function config(env: Env) {
     tregKey: env.TREG_TOKEN ?? '',
     tregOrg: env.TREG_ORG ?? '',
     tregBase: 'https://treg.to',
-    openaiKey: env.OPENAI_API_KEY ?? '',
-    openaiModel: env.OPENAI_MODEL || 'gpt-4.1-mini',
+    openaiKey: key('openai', env.OPENAI_API_KEY),
+    openaiModel: model('openai', env.OPENAI_MODEL, 'gpt-4.1-mini'),
     openaiBase: 'https://api.openai.com/v1',
-    geminiKey: env.GEMINI_API_KEY ?? '',
-    geminiModel: env.GEMINI_MODEL ?? '',
+    geminiKey: key('gemini', env.GEMINI_API_KEY),
+    geminiModel: model('gemini', env.GEMINI_MODEL),
     geminiBase: 'https://generativelanguage.googleapis.com/v1beta',
-    claudeKey: env.ANTHROPIC_API_KEY ?? '',
-    claudeModel: env.CLAUDE_MODEL || 'claude-sonnet-4-6',
+    claudeKey: key('claude', env.ANTHROPIC_API_KEY),
+    claudeModel: model('claude', env.CLAUDE_MODEL, 'claude-sonnet-4-6'),
     claudeBase: 'https://api.anthropic.com/v1',
-    compatibleKey: env.AI_COMPATIBLE_API_KEY ?? '',
-    compatibleModel: env.AI_COMPATIBLE_MODEL ?? '',
+    compatibleKey: key('compatible', env.AI_COMPATIBLE_API_KEY),
+    compatibleModel: model('compatible', env.AI_COMPATIBLE_MODEL),
     compatibleBase: (env.AI_COMPATIBLE_BASE_URL ?? '').replace(/\/+$/, ''),
     defaultBudgetMicro: Number.isFinite(budgetUsd) && budgetUsd >= 0 && budgetUsd <= 1000 ? Math.round(budgetUsd * 1e6) : 1_000_000,
     cacheTtlSeconds: clampInt(env.LOOKUP_CACHE_TTL_SECONDS, 3600, 86400),
@@ -68,10 +86,15 @@ export function config(env: Env) {
 }
 export type Config = ReturnType<typeof config>;
 
+export function selectedProvider(c: Config, saved: string): string {
+  return c.aiProvider || saved;
+}
+
 export function choice(c: Config, provider: string): AiChoice {
   const model = ({ openai: c.openaiModel, gemini: c.geminiModel, claude: c.claudeModel, compatible: c.compatibleModel } as Record<string, string>)[provider];
   if (model === undefined) throw new Error('Choose a supported AI provider.');
-  return { provider, model };
+  const fallbackModels = provider === 'gemini' && c.fallbackModel && c.fallbackModel !== model ? [c.fallbackModel] : [];
+  return { provider, model, ...(fallbackModels.length ? { fallbackModels } : {}) };
 }
 
 export function configured(c: Config, provider: string): boolean {

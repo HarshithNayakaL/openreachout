@@ -188,7 +188,10 @@ pub async fn set_mode(
 
 const LIST_SELECT: &str = "SELECT x.*,(SELECT COUNT(*) FROM leads l WHERE l.list_id=x.id AND l.removed=0) AS lead_count,(SELECT COUNT(*) FROM drafts d JOIN leads l ON l.id=d.lead_id WHERE l.list_id=x.id AND l.removed=0) AS draft_count FROM lead_lists x";
 pub async fn lists(State(s): State<AppState>) -> Result<Json<Value>> {
-    let rows = sqlx::query(&format!("{LIST_SELECT} ORDER BY x.created_at DESC,x.id"))
+    let mut query = sqlx::QueryBuilder::<sqlx::Any>::new(LIST_SELECT);
+    query.push(" ORDER BY x.created_at DESC,x.id");
+    let rows = query
+        .build()
         .fetch_all(&s.db)
         .await?;
     Ok(Json(
@@ -270,8 +273,10 @@ pub async fn list_detail(
     State(s): State<AppState>,
     Path(cid): Path<String>,
 ) -> Result<Json<Value>> {
-    let row = sqlx::query(&format!("{LIST_SELECT} WHERE x.id=$1"))
-        .bind(&cid)
+    let mut query = sqlx::QueryBuilder::<sqlx::Any>::new(LIST_SELECT);
+    query.push(" WHERE x.id=").push_bind(&cid);
+    let row = query
+        .build()
         .fetch_optional(&s.db)
         .await?
         .ok_or_else(missing)?;

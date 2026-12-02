@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {useReactTable,getCoreRowModel,getSortedRowModel,getFilteredRowModel,getPaginationRowModel,flexRender} from '@tanstack/react-table';
+import {useTable,tableFeatures,columnFilteringFeature,globalFilteringFeature,columnVisibilityFeature,rowSortingFeature,rowPaginationFeature,createSortedRowModel,createFilteredRowModel,createPaginatedRowModel,filterFns,sortFns,flexRender} from '@tanstack/react-table';
 import {ArrowUpDown,FolderOpen,Mail,MoreHorizontal,Search,Download,ChevronLeft,ChevronRight,ListChecks} from 'lucide-react';
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table';
 import {Badge} from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group';
 
 const stateLabel={review:'Needs review',ready:'Ready',researching:'Researching',running:'Researching',attention:'Needs attention',failed:'Failed'};
 const date=value=>value?new Date(value*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—';
+const features=tableFeatures({columnFilteringFeature,globalFilteringFeature,columnVisibilityFeature,rowSortingFeature,rowPaginationFeature,filteredRowModel:createFilteredRowModel(),sortedRowModel:createSortedRowModel(),paginatedRowModel:createPaginatedRowModel(),filterFns,sortFns});
 export function StatusBadge({list}){
   if(list.mode==='demo')return <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Demo</Badge>;
   const label=stateLabel[list.state]||list.state;
@@ -36,7 +37,7 @@ export function ListsTable({lists,navigate,compact=false}){
       <DropdownMenuItem render={<a href={`/api/lists/${row.original.id}/export?all=true`}/>}><Download/>Export CSV</DropdownMenuItem>
     </DropdownMenuContent></DropdownMenu>},
   ],[navigate]);
-  const table=useReactTable({data,columns,state:{sorting,globalFilter},onSortingChange:setSorting,onGlobalFilterChange:setGlobalFilter,getCoreRowModel:getCoreRowModel(),getSortedRowModel:getSortedRowModel(),getFilteredRowModel:getFilteredRowModel(),getPaginationRowModel:getPaginationRowModel(),initialState:{pagination:{pageSize:compact?5:10}}});
+  const table=useTable({features,data,columns,state:{sorting,globalFilter},onSortingChange:setSorting,onGlobalFilterChange:setGlobalFilter,initialState:{pagination:{pageSize:compact?5:10}}});
   return <div className="flex flex-col">
     {!compact&&<div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
       <InputGroup className="w-full max-w-xs"><InputGroupAddon><Search/></InputGroupAddon><InputGroupInput placeholder="Search lists…" value={globalFilter} onChange={event=>setGlobalFilter(event.target.value)} aria-label="Search lists"/></InputGroup>
@@ -47,7 +48,7 @@ export function ListsTable({lists,navigate,compact=false}){
       <TableHeader>{table.getHeaderGroups().map(group=><TableRow key={group.id} className="bg-muted/40 hover:bg-muted/40">{group.headers.map(header=><TableHead key={header.id} className={`h-10 px-4 text-xs font-medium text-muted-foreground ${header.column.columnDef.meta||''}`}>{header.isPlaceholder?null:flexRender(header.column.columnDef.header,header.getContext())}</TableHead>)}</TableRow>)}</TableHeader>
       <TableBody>{table.getRowModel().rows.length?table.getRowModel().rows.map(row=><TableRow key={row.id}>{row.getVisibleCells().map(cell=><TableCell key={cell.id} className={`px-4 py-3 ${cell.column.columnDef.meta||''}`}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</TableCell>)}</TableRow>):<TableRow><TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">No lists match.</TableCell></TableRow>}</TableBody>
     </Table></div>
-    {!compact&&table.getPageCount()>1&&<div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground"><span>Page {table.getState().pagination.pageIndex+1} of {table.getPageCount()}</span><div className="flex gap-2"><Button variant="outline" size="sm" onClick={()=>table.previousPage()} disabled={!table.getCanPreviousPage()}><ChevronLeft/>Previous</Button><Button variant="outline" size="sm" onClick={()=>table.nextPage()} disabled={!table.getCanNextPage()}>Next<ChevronRight/></Button></div></div>}
+    {!compact&&table.getPageCount()>1&&<div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground"><span>Page {table.state.pagination.pageIndex+1} of {table.getPageCount()}</span><div className="flex gap-2"><Button variant="outline" size="sm" onClick={()=>table.previousPage()} disabled={!table.getCanPreviousPage()}><ChevronLeft/>Previous</Button><Button variant="outline" size="sm" onClick={()=>table.nextPage()} disabled={!table.getCanNextPage()}>Next<ChevronRight/></Button></div></div>}
   </div>;
 }
 function SortButton({column,children}){return <Button variant="ghost" size="sm" className="-ml-2 h-7 px-2 text-xs font-medium text-muted-foreground" onClick={()=>column.toggleSorting(column.getIsSorted()==='asc')}>{children}<ArrowUpDown className="size-3"/></Button>;}
