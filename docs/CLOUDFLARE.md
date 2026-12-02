@@ -139,10 +139,10 @@ command. If shared Rust rules change, rebuild and commit `worker/src/core` using
 the pinned Rust/Wasm toolchain before deploying; these artifact-based build
 commands deliberately do not rebuild Rust.
 
-`APP_ORIGIN` is also declared in Wrangler. Keep that checked-in value aligned
-with the production URL before future CLI/Git deployments; a deployment can
-replace dashboard-edited text variables with values from Wrangler. Use a local
-`.dev.vars` override for `http://localhost:8787` when developing afterward.
+`keep_vars` preserves dashboard-managed text variables such as `GEMINI_MODEL`
+across deployments. `APP_ORIGIN` is also declared in Wrangler; keep that
+checked-in value aligned with the production URL. Use a local `.dev.vars`
+override for `http://localhost:8787` when developing afterward.
 
 Before calling the launch complete, check `/`, `/app`, `/api/health`, the
 requirements preview, owner-password login, and saved settings on the deployed
