@@ -11,7 +11,7 @@ import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group';
 import {Empty,EmptyContent,EmptyDescription,EmptyHeader,EmptyMedia,EmptyTitle} from '@/components/ui/empty';
 import {Item,ItemActions,ItemContent,ItemDescription,ItemGroup,ItemMedia,ItemTitle} from '@/components/ui/item';
 import {NumberTicker} from '../components/spectrum/number-ticker';
-import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
+import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {request,stageRequirements,authorize} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
 import {DitherSky,AgentFlow} from '../ui/showcase';
@@ -68,7 +68,7 @@ export function ResearchPage({data,navigate,refresh}){
           <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-muted-foreground sm:inline">Leads</span><ToggleGroup value={[count]} onValueChange={value=>value[0]&&setCount(value[0])} variant="outline" size="sm" spacing={0} aria-label="Leads to find">{['5','10','25','50'].map(value=><ToggleGroupItem key={value} value={value} className="px-2.5">{value}</ToggleGroupItem>)}</ToggleGroup>
             <Button type="submit" size="icon-lg" className="rounded-full bg-violet-600 text-white hover:bg-violet-700" disabled={busy} aria-label="Review requirements">{busy?<Spinner/>:<ArrowUp/>}</Button></div>
         </div>
-        {(busy||error)&&<div className="border-t px-3 pt-2 pb-1 text-sm">{busy?<AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/>:<span className="text-destructive">{error}</span>}</div>}
+        {(busy||error)&&<div className="border-t px-3 pt-2 pb-1 text-sm">{busy?<ThinkingLoader variant="plain" size="sm" phases={['Reading your brief','Finding roles','Finding locations','Building criteria']} interval={450}/>:<span className="text-destructive">{error}</span>}</div>}
       </form>
       </div>
       </section>
@@ -130,9 +130,9 @@ export function ResearchPage({data,navigate,refresh}){
 
     <aside className="flex flex-col gap-4">
       <Card className="gap-0 overflow-hidden py-0">
-        <div className="h-20 bg-[linear-gradient(120deg,#c4b5fd,#f9a8d4_45%,#fde68a_75%,#a5f3fc)] opacity-80"/>
-        <CardContent className="-mt-8 flex flex-col gap-4 pb-5">
-          <span className="flex size-14 items-center justify-center rounded-2xl border-4 border-card bg-primary text-primary-foreground"><UserSearch className="size-6"/></span>
+        <div aria-hidden="true" className="h-20 bg-[linear-gradient(120deg,#ddd6fe,#fbcfe8_45%,#fef3c7_75%,#cffafe)]"/>
+        <CardContent className="relative z-10 -mt-7 flex flex-col gap-4 pb-5">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_0_0_4px_var(--card),0_6px_16px_-6px_#0005]"><UserSearch className="size-6"/></span>
           <div><p className="text-lg font-semibold">Research pipeline</p><p className="text-sm text-muted-foreground">{pipeline.filter(step=>step[2]).length} of {pipeline.length} steps connected</p></div>
           <ItemGroup className="gap-1">{pipeline.map(([Icon,label,ok])=><Item key={label} size="sm" className="rounded-lg bg-muted/50 px-3 py-2"><ItemMedia><Icon className="size-4"/></ItemMedia><ItemContent><ItemTitle className="text-sm">{label}</ItemTitle></ItemContent><ItemActions>{ok?<CircleCheck className="size-4 text-emerald-600"/>:<CircleDashed className="size-4 text-muted-foreground"/>}</ItemActions></Item>)}</ItemGroup>
           <Button variant="outline" onClick={()=>navigate('/app/settings')}>Configure connections</Button>

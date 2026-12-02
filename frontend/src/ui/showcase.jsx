@@ -39,10 +39,10 @@ const people=[
   {name:'Dev Kapoor',role:'Founder',company:'Fieldnote',place:'Mumbai',tone:'from-emerald-200 to-lime-100',fit:'Review'},
 ];
 export function HangingLeads(){
-  return <div className="relative mx-auto max-w-5xl pt-6" role="img" aria-label="Illustration of four example lead cards">
-    <svg className="absolute inset-x-0 top-0 h-16 w-full" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q500 60 1000 8" fill="none" stroke="#d4d4d8" strokeWidth="1.5"/></svg>
-    <div className="relative grid grid-cols-2 gap-6 md:grid-cols-4">{people.map((person,index)=><div key={person.name} className={cn('ora-sway flex flex-col items-center',index%2?'md:mt-10':'md:mt-4')} style={{animationDelay:`${index*-1.3}s`}}>
-      <span className="h-8 w-px bg-zinc-300"/><span className="-mt-1 mb-1 h-2.5 w-10 rounded-full border border-zinc-300 bg-zinc-100"/>
+  return <div className="relative mx-auto max-w-5xl" role="img" aria-label="Illustration of four example lead cards">
+    <span aria-hidden="true" className="absolute inset-x-0 top-6 h-px bg-zinc-300"/><span aria-hidden="true" className="absolute top-[21px] left-0 size-2.5 rounded-full border border-zinc-300 bg-white"/><span aria-hidden="true" className="absolute top-[21px] right-0 size-2.5 rounded-full border border-zinc-300 bg-white"/>
+    <div className="relative grid grid-cols-2 gap-6 pt-6 md:grid-cols-4">{people.map((person,index)=><div key={person.name} className="ora-sway flex flex-col items-center" style={{animationDelay:`${index*-1.3}s`}}>
+      <span className={cn('w-px bg-zinc-300',index%2?'h-8 md:h-14':'h-8')}/><span className="-mt-1 mb-1 h-2.5 w-10 rounded-full border border-zinc-300 bg-zinc-100"/>
       <div className="w-full max-w-[210px] rounded-2xl border bg-card p-3 shadow-[0_18px_40px_-20px_#0005]">
         <div className={cn('flex aspect-[4/3] items-end justify-center overflow-hidden rounded-xl bg-gradient-to-br',person.tone)}><span className="mb-3 flex size-16 items-center justify-center rounded-full bg-white/70 text-xl font-semibold text-zinc-700 backdrop-blur">{person.name.split(' ').map(part=>part[0]).join('')}</span></div>
         <p className="mt-3 text-sm font-semibold">{person.name}</p><p className="text-xs text-muted-foreground">{person.role} · {person.company}</p>
@@ -63,15 +63,15 @@ const nodes={
 };
 export function AgentFlow({data=nodes,footer,label='Example agent run: Finder, then Qualifier and Enricher, then Writer waiting for approval'}){
   const badge=state=>state==='Done'?<span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><Check className="size-3"/>Done</span>:state==='Running'?<span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"><Spinner className="size-3"/>Running</span>:state==='Ready'?<span className="flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700"><Check className="size-3"/>Ready</span>:state==='Not set'?<span className="flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">Not set</span>:<span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"><Clock className="size-3"/>{state}</span>;
-  const Node=({id})=>{const n=data[id];return <div className={cn('w-56 rounded-xl border bg-card p-3 text-left shadow-[0_10px_30px_-18px_#0006]',n.state==='Running'&&'ring-2 ring-blue-500/30')}>
+  const Node=({id})=>{const n=data[id];return <div className={cn('w-full max-w-56 rounded-xl border bg-card p-3 text-left shadow-[0_10px_30px_-18px_#0006]',n.state==='Running'&&'ring-2 ring-blue-500/30')}>
     <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-muted"><n.Icon className="size-4"/></span><span className="text-sm font-semibold">{n.title}</span><span className="ml-auto">{badge(n.state)}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">{n.task}</p><p className="mt-1 text-xs font-medium tabular-nums">{n.meta}</p>
   </div>;};
-  return <div className="relative mx-auto max-w-3xl" role="img" aria-label={label}>
+  return <div className="relative mx-auto w-full max-w-[640px]" role="img" aria-label={label}>
     <div className="flex justify-center"><Node id="finder"/></div>
-    <svg className="mx-auto block h-12 w-full max-w-xl" viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0 V18 H120 V48 M300 18 H480 V48" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
-    <div className="flex flex-wrap justify-center gap-6 sm:justify-between sm:px-6"><Node id="qualifier"/><Node id="enricher"/></div>
-    <svg className="mx-auto block h-12 w-full max-w-xl" viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true"><path d="M120 0 V30 H300 V48 M480 0 V30 H300" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
+    <svg className="block h-10 w-full" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"><path d="M320 0 V20 H160 V40 M320 20 H480 V40" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
+    <div className="grid grid-cols-2 gap-4"><div className="flex justify-center"><Node id="qualifier"/></div><div className="flex justify-center"><Node id="enricher"/></div></div>
+    <svg className="block h-10 w-full" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"><path d="M160 0 V20 H320 V40 M480 0 V20 H320" fill="none" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="4 4" className="ora-dash"/></svg>
     <div className="flex justify-center"><Node id="writer"/></div>
     {footer!==null&&<div className="mx-auto mt-6 flex w-fit items-center gap-4 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-xs">{footer||<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>$0.42 of $1.00</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>12 emails found</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Building2 className="size-3.5"/>Example run</span></>}</div>}
   </div>;

@@ -7,6 +7,9 @@ import {Accordion,AccordionContent,AccordionItem,AccordionTrigger} from '@/compo
 import {Spinner} from '@/components/ui/spinner';
 import {request} from '../legacy/controllers';
 import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
+import {ThinkingLoader} from '../components/affect/thinking-loader';
+import {ModelOrbit} from '../components/affect/model-orbit';
+import {AgentCursors} from '../ui/agent-cursors';
 import {ProductMark} from '../ui/brand';
 import {DitherSky,HangingLeads,AgentFlow} from '../ui/showcase';
 import {cn} from '@/lib/utils';
@@ -53,7 +56,7 @@ export function Homepage({navigate}){
               <div className="mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-b-2xl border border-t-0 bg-muted/60 px-4 py-2 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-3.5 text-emerald-600"/>Free brief check, nothing is searched</span><span className="flex items-center gap-1.5"><Lock className="size-3.5"/>Password before paid research</span></div>
               <div aria-live="polite">{(busy||error||result)&&<div className="mt-4 rounded-xl border bg-card p-4 text-sm">
                 {submitted&&<p className="mb-3 text-muted-foreground">“{submitted}”</p>}
-                {busy&&<AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/>}
+                {busy&&<ThinkingLoader phases={['Reading your brief','Finding roles','Finding locations','Building criteria']} interval={450}/>}
                 {error&&<p className="text-destructive">{error}</p>}
                 {result&&!busy&&<><dl className="grid grid-cols-2 gap-2">{[['Roles',result.roles,UserSearch],['Industry',result.industry,Building2],['Location',result.geography,MapPin],['Company type',result.company_type,Target]].map(([label,value,Icon])=><div key={label} className="rounded-lg border bg-muted/30 px-3 py-2"><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5"/>{label}</dt><dd className={cn('mt-0.5 font-medium',!value&&'font-normal text-muted-foreground')}>{value||'Add during review'}</dd></div>)}</dl><Button className="mt-3" onClick={()=>start(submitted)}>Use this brief in the app<ArrowRight/></Button></>}
               </div>}</div>
@@ -61,7 +64,7 @@ export function Homepage({navigate}){
           </div>
         </section>
 
-        <section className="px-3 pb-6"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#8b7cf6,#6d5ef0_40%,#c7c2fb)] px-4 pt-16 pb-20 sm:px-10">
+        <section className="px-2 pt-3 pb-6 sm:px-3"><div className="relative overflow-hidden rounded-[18px] bg-[linear-gradient(180deg,#8b7cf6,#6d5ef0_40%,#c7c2fb)] px-4 pt-16 pb-20 sm:px-10">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff40_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(#000,transparent_80%)]"/>
           <p className="absolute top-4 right-5 rounded-md bg-white/20 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white uppercase">Example data</p>
           <div className="relative mx-auto mb-6 flex w-fit items-center gap-3 rounded-full bg-white/85 py-1.5 pr-1.5 pl-2 text-sm shadow-lg backdrop-blur"><Avatar className="size-7"><AvatarFallback className="bg-violet-100 text-xs text-violet-700">F</AvatarFallback></Avatar><span><b className="font-semibold">Finder</b> found 24 leads for Founders · India</span><span className="rounded-full bg-neutral-900 px-3 py-1 text-xs text-white">Review</span></div>
@@ -93,11 +96,11 @@ export function Homepage({navigate}){
         <section id="how" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>How it works</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Every paid step waits for your yes</h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Four agents, one job each. Nothing moves forward until you confirm the criteria and the cost.</p></div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{[
-            ['01','Find','Treg searches with strict filters and a spending ceiling you confirm.',UserSearch,<div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs shadow-sm"><UserSearch className="size-4 text-violet-600"/>Founders · India<span className="ml-auto rounded-md bg-violet-50 px-1.5 py-0.5 text-violet-700">24</span></div>],
-            ['02','Score','Optional Gemini fit scoring before you pay to enrich.',Target,<div className="rounded-xl bg-white p-3 text-xs shadow-sm"><div className="flex justify-between"><span>Fit score</span><b>2.6 / 3</b></div><div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-full w-[86%] rounded-full bg-violet-600"/></div></div>],
-            ['03','Enrich','Find business emails only for the shortlist you choose.',BadgeCheck,<div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs shadow-sm"><Mail className="size-4"/>sara@ledgerline…<Badge variant="outline" className="ml-auto border-emerald-200 bg-emerald-50 text-emerald-700">Found</Badge></div>],
-            ['04','Draft','Your chosen model writes; you edit and send from your inbox.',PenLine,<div className="rounded-xl bg-white p-3 text-xs shadow-sm"><AgentThinking variant="wave" label="Writing draft"/></div>],
-          ].map(([step,title,text,Icon,demo])=><div key={step} className="flex flex-col rounded-3xl bg-muted/60 p-6"><div className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm"><Icon className="size-5"/></span><span className="text-sm text-muted-foreground">[ {step} ]</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p><div className="mt-6">{demo}</div></div>)}</div>
+            ['01','Find','Treg searches with strict filters and a spending ceiling you confirm.',UserSearch,<div className="flex h-14 items-center gap-2 rounded-xl bg-white px-3 text-xs shadow-sm"><UserSearch className="size-4 text-violet-600"/>Founders · India<span className="ml-auto rounded-md bg-violet-50 px-1.5 py-0.5 text-violet-700">24</span></div>],
+            ['02','Score','Optional Gemini fit scoring before you pay to enrich.',Target,<div className="flex h-14 items-center gap-2 rounded-xl bg-white px-3 text-xs shadow-sm"><Target className="size-4 text-violet-600"/><span>Fit</span><div className="h-1.5 flex-1 rounded-full bg-muted"><div className="h-full w-[86%] rounded-full bg-violet-600"/></div><b className="tabular-nums">2.6 / 3</b></div>],
+            ['03','Enrich','Find business emails only for the shortlist you choose.',BadgeCheck,<div className="flex h-14 items-center gap-2 rounded-xl bg-white px-3 text-xs shadow-sm"><Mail className="size-4 text-violet-600"/><span className="min-w-0 flex-1 truncate">sara@ledgerline.example</span><Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">Found</Badge></div>],
+            ['04','Draft','Your chosen model writes; you edit and send from your inbox.',PenLine,<div className="flex h-14 items-center gap-2 rounded-xl bg-white px-3 text-xs shadow-sm"><ThinkingLoader variant="plain" size="sm" loop phases={['Writing draft','Matching your tone','Checking facts']} interval={1600}/></div>],
+          ].map(([step,title,text,Icon,demo])=><div key={step} className="flex flex-col rounded-3xl bg-muted/60 p-6"><div className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm"><Icon className="size-5"/></span><span className="text-sm text-muted-foreground">[ {step} ]</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p><div className="mt-auto pt-6">{demo}</div></div>)}</div>
         </div></section>
 
         <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
@@ -110,30 +113,36 @@ export function Homepage({navigate}){
           <div className="mt-12"><AgentFlow/></div>
         </div></section>
 
+        <section className="border-t px-5 py-20"><div className="mx-auto max-w-5xl">
+          <div className="text-center"><Kicker>Agent review</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Agents suggest.<br/><span className="text-muted-foreground">You accept what reads like you.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Every change shows who made it, why, and what it cost. Nothing is applied until you accept it.</p></div>
+          <AgentCursors className="mt-12"/>
+          <p className="mt-4 text-center text-xs tracking-wide text-muted-foreground uppercase">Example draft</p>
+        </div></section>
+
         <section id="features" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Features</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Built for careful outreach, not volume</h2></div>
           <div className="mt-12 grid gap-4 lg:grid-cols-5">
             <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-3"><h3 className="text-xl font-semibold tracking-tight">Ceilings, not surprises</h3><p className="mt-2 max-w-md text-sm text-muted-foreground">Confirm a per-search maximum. The server enforces a total budget, saves every provider receipt and never retries an uncertain paid call.</p>
-              <div className="mt-6 max-w-md rounded-2xl bg-white p-4 shadow-sm"><div className="flex justify-between text-sm"><span>Research budget</span><b>42%</b></div><div className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted"><span className="w-[34%] bg-violet-600"/><span className="w-[8%] bg-orange-400"/></div><div className="mt-2 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-violet-600"/>Spent</span><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-orange-400"/>Reserved</span></div></div></div>
+              <div className="mt-6 rounded-2xl bg-white p-4 shadow-sm"><div className="flex justify-between text-sm"><span>Research budget</span><b>42%</b></div><div className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted"><span className="w-[34%] bg-violet-600"/><span className="w-[8%] bg-orange-400"/></div><div className="mt-2 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-violet-600"/>Spent</span><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-orange-400"/>Reserved</span></div></div></div>
             <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-2"><h3 className="text-xl font-semibold tracking-tight">You press send</h3><p className="mt-2 text-sm text-muted-foreground">Copy, export CSV, or open Gmail, Outlook or your mail app. No mailbox connection.</p><div className="mt-6 flex flex-col gap-2">{['Gmail','Outlook','Default email app'].map(name=><div key={name} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm shadow-sm"><Send className="size-4 text-violet-600"/>{name}<ArrowRight className="ml-auto size-4 text-muted-foreground"/></div>)}</div></div>
-            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-2"><h3 className="text-xl font-semibold tracking-tight">Any model you trust</h3><p className="mt-2 text-sm text-muted-foreground">OpenAI, Gemini, Claude or a compatible local model. Only the one you select is called.</p><div className="mt-6 flex flex-wrap gap-2">{['OpenAI','Gemini','Claude','Local model'].map((name,index)=><span key={name} className={cn('rounded-full px-3 py-1.5 text-sm shadow-sm',index===2?'bg-neutral-900 text-white':'bg-white')}>{name}</span>)}</div></div>
-            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-3"><h3 className="text-xl font-semibold tracking-tight">Labelled demo, never mixed</h3><p className="mt-2 max-w-md text-sm text-muted-foreground">Try the whole flow with fictional people at .example domains. Demo lists and drafts stay labelled forever.</p><div className="mt-6 flex max-w-md items-center gap-3 rounded-2xl bg-white p-3 text-sm shadow-sm"><FlaskConical className="size-4 text-amber-600"/>Alex Morgan · Northstar Labs<Badge variant="outline" className="ml-auto border-amber-200 bg-amber-50 text-amber-700">Demo</Badge></div></div>
+            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-3"><h3 className="text-xl font-semibold tracking-tight">Any model you trust</h3><p className="mt-2 text-sm text-muted-foreground">OpenAI, Gemini and Claude directly, or any model behind an OpenAI-compatible endpoint. Only the one you select is called.</p><ModelOrbit className="mx-auto mt-2 max-w-md" label="AI model makers you can draft with, directly or through an OpenAI-compatible endpoint"/><p className="mt-2 text-center text-xs text-muted-foreground">Drag to turn</p></div>
+            <div className="flex flex-col rounded-3xl bg-muted/60 p-7 lg:col-span-2"><h3 className="text-xl font-semibold tracking-tight">Labelled demo, never mixed</h3><p className="mt-2 text-sm text-muted-foreground">Try the whole flow with fictional people at .example domains. Demo lists and drafts stay labelled forever, and no provider is called.</p><div className="mt-6 flex flex-col gap-2">{[['Alex Morgan','Northstar Labs'],['Priya Shah','Forma Software'],['Jamie Park','Fieldwork']].map(([name,company])=><div key={name} className="flex h-12 items-center gap-3 rounded-xl bg-white px-3 text-sm shadow-sm"><FlaskConical className="size-4 text-amber-600"/><span className="min-w-0 flex-1 truncate">{name} · {company}</span><Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Demo</Badge></div>)}</div><div className="mt-auto flex items-center gap-2 pt-6 text-xs text-muted-foreground"><Check className="size-3.5 text-emerald-600"/>Switch to live anytime in Settings</div></div>
           </div>
         </div></section>
 
         <section id="compare" className="border-t px-5 py-20"><div className="mx-auto max-w-5xl">
           <div className="text-center"><Kicker>How it compares</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Own the workflow, keep your inbox yours</h2></div>
-          <div className="mt-12 overflow-x-auto"><div className="grid min-w-[720px] grid-cols-[1.1fr_1fr_1fr_1fr] gap-2 text-sm">
+          <div className="mt-12 overflow-x-auto"><div className="grid min-w-[720px] grid-cols-[1.1fr_1fr_1fr_1fr] gap-x-3 text-sm">
             <div/>
             <div className="rounded-t-2xl bg-violet-600 p-4 text-center text-white"><p className="font-semibold">openreachout</p><p className="text-xs text-white/85">[ Local and reviewable ]</p></div>
             <div className="p-4 text-center"><p className="font-semibold">Spreadsheet + chatbot</p><p className="text-xs text-muted-foreground">[ Manual ]</p></div>
             <div className="p-4 text-center"><p className="font-semibold">Sales engagement suite</p><p className="text-xs text-muted-foreground">[ Automated sending ]</p></div>
-            {[[Coins,'Spending control','Per-search ceiling and total budget','Whatever you track by hand','Seat and credit plans'],[ShieldCheck,'Mailbox access','None. You send.','None','Connects to your mailbox'],[Sparkles,'Model choice','OpenAI, Gemini, Claude or local','One chatbot at a time','Vendor’s model'],[Check,'Evidence per lead','Sources and fit kept with each lead','Copy and paste','Varies'],[Lock,'Where data lives','SQLite on your machine','Your files','Vendor cloud']].map(([Icon,label,ours,manual,suite])=><React.Fragment key={label}>
+            {(rows=>rows.map(([Icon,label,ours,manual,suite],index)=><React.Fragment key={label}>
               <div className="flex items-center gap-2 border-t py-4 font-medium"><Icon className="size-4 text-muted-foreground"/>{label}</div>
-              <div className="border-t border-violet-500 bg-violet-600 px-4 py-4 text-white">{ours}</div>
-              <div className="border-t px-4 py-4 text-muted-foreground">{manual}</div>
-              <div className="border-t px-4 py-4 text-muted-foreground">{suite}</div>
-            </React.Fragment>)}
+              <div className={cn('flex items-center border-t border-white/15 bg-violet-600 px-4 py-4 text-white',index===rows.length-1&&'rounded-b-2xl')}>{ours}</div>
+              <div className="flex items-center border-t px-4 py-4 text-muted-foreground">{manual}</div>
+              <div className="flex items-center border-t px-4 py-4 text-muted-foreground">{suite}</div>
+            </React.Fragment>))([[Coins,'Spending control','Per-search ceiling and total budget','Whatever you track by hand','Seat and credit plans'],[ShieldCheck,'Mailbox access','None. You send.','None','Connects to your mailbox'],[Sparkles,'Model choice','OpenAI, Gemini, Claude or local','One chatbot at a time','Vendor’s model'],[Check,'Evidence per lead','Sources and fit kept with each lead','Copy and paste','Varies'],[Lock,'Where data lives','SQLite on your machine','Your files','Vendor cloud']])}
           </div></div>
         </div></section>
 

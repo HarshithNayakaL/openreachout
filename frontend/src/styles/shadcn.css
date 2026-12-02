@@ -90,8 +90,10 @@
 }
 [data-slot="input"],[data-slot="textarea"]{ @apply focus-visible:border-foreground/40; }
 /* Tessera-style frame: grey workspace around a white inset panel. */
-:root{ --sidebar: oklch(0.955 0.003 264); --sidebar-accent: oklch(1 0 0); --sidebar-border: oklch(0.91 0.003 264); }
-[data-slot="sidebar-menu-button"][data-active]{ box-shadow:0 1px 2px #0000000f, 0 0 0 1px oklch(0.91 0.003 264); }
+:root{ --sidebar: oklch(0.955 0.003 264); --sidebar-accent: oklch(0.925 0.004 264); --sidebar-border: oklch(0.91 0.003 264); }
+/* Hover is a soft grey wash; the active page alone is a raised white tile. */
+[data-slot="sidebar-menu-button"][data-active]{ background:#fff; color:var(--foreground); font-weight:500; box-shadow:0 1px 2px #0000000f, 0 0 0 1px oklch(0.91 0.003 264); }
+[data-slot="sidebar-menu-button"][data-active]:hover{ background:#fff; }
 [data-slot="sidebar-inset"]{ box-shadow:0 1px 3px #0000000a; }
 /* Base UI marks orientation with data-orientation; map the kit's data-horizontal/data-vertical variants to it. */
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"],[data-horizontal]));

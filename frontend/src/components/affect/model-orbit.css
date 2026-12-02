@@ -1,0 +1,75 @@
+.ui-mor {
+  --ui-mor-ink: #171717;
+  --ui-mor-chip: #ffffff;
+  --ui-mor-halo: rgba(0, 0, 0, 0.1);
+  --ui-mor-band: rgba(0, 0, 0, 0.035);
+  --ui-mor-agent: rgba(0, 96, 226, 0.78);
+  --ui-mor-num: rgba(0, 0, 0, 0.4);
+  --ui-mor-shadow: #000000;
+  --ui-mor-tip: rgba(0, 0, 0, 0.88);
+  --ui-mor-tip-ink: #fcfcfc;
+  --ui-mor-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  font-family: var(--aui-font, "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+.ui-mor { position: relative; outline: none; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.ui-mor[data-draggable] { cursor: grab; }
+.ui-mor[data-dragging] { cursor: grabbing; }
+.ui-mor:focus-visible { outline: 2px solid var(--ui-mor-focus); outline-offset: 2px; border-radius: 12px; }
+.ui-mor-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.ui-mor-node { cursor: default; }
+.ui-mor[data-draggable] .ui-mor-node { cursor: inherit; }
+/* The tip: a small dark label above the logo, like the chart tags */
+.ui-mor-tip {
+  position: absolute;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ui-mor-tip);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--ui-mor-tip-ink);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+  animation: ui-mor-tip 140ms ease-out both;
+}
+@keyframes ui-mor-tip { from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)); } }
+@media (prefers-reduced-motion: reduce) { .ui-mor-tip { animation: none; } }
+.ui-mor-ink { fill: var(--ui-mor-ink); }
+.ui-mor-pixel { fill: var(--ui-mor-agent); }
+.ui-mor-band-far { stop-color: var(--ui-mor-band); stop-opacity: 0.35; }
+.ui-mor-band-near { stop-color: var(--ui-mor-band); stop-opacity: 1; }
+.ui-mor-glow-in { stop-color: var(--ui-mor-agent); stop-opacity: 0.16; }
+.ui-mor-glow-out { stop-color: var(--ui-mor-agent); stop-opacity: 0; }
+.ui-mor-ripple { fill: none; stroke: var(--ui-mor-agent); stroke-opacity: 0.18; stroke-width: 1; }
+.ui-mor-beam-from { stop-color: var(--ui-mor-agent); stop-opacity: 0.08; }
+.ui-mor-beam-to { stop-color: var(--ui-mor-agent); stop-opacity: 0.7; }
+.ui-mor-beam { fill: none; stroke-width: 1.4; stroke-linecap: round; }
+.ui-mor-beam-glow { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.12; }
+.ui-mor-tile { stroke: var(--ui-mor-halo); stroke-width: 1; }
+.ui-mor-spark { fill: none; stroke-width: 2; stroke-linecap: round; }
+.ui-mor-chip { fill: var(--ui-mor-chip); }
+.ui-mor-halo { fill: none; stroke: var(--ui-mor-halo); stroke-width: 1; }
+.ui-mor-shadow { flood-color: var(--ui-mor-shadow); }
+.ui-mor-num { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; fill: var(--ui-mor-num); font-variant-numeric: tabular-nums; }
+
+/* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
+:where(.dark, [data-theme="dark"]) .ui-mor {
+  --ui-mor-ink: #ededed;
+  --ui-mor-chip: #232326;
+  --ui-mor-halo: rgba(255, 255, 255, 0.1);
+  --ui-mor-band: rgba(255, 255, 255, 0.05);
+  --ui-mor-agent: rgba(77, 141, 255, 0.85);
+  --ui-mor-num: rgba(255, 255, 255, 0.4);
+  --ui-mor-shadow: #000000;
+  --ui-mor-tip: rgba(255, 255, 255, 0.92);
+  --ui-mor-tip-ink: #111111;
+  --ui-mor-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+}
