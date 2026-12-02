@@ -88,6 +88,9 @@ npx wrangler secret put TREG_TOKEN          # add only the providers you use
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put GEMINI_API_KEY
 npx wrangler secret put GEMINI_MODEL
+# Optional: override the spam checker's models (defaults: gemini-3.8-flash, then gemini-3.5-flash-lite)
+# npx wrangler secret put SPAM_CHECK_MODEL
+# npx wrangler secret put SPAM_CHECK_FALLBACK_MODEL
 npx wrangler secret put ANTHROPIC_API_KEY
 npm run deploy                               # builds Rust → wasm, the frontend and assets, then deploys
 ```
@@ -139,7 +142,7 @@ The local app binds only to loopback and uses a single owner workspace. A shared
 
 On Cloudflare, `ACCESS_PASSWORD` is a Worker secret and sessions are stored hashed in D1; the rules below otherwise apply to both versions.
 
-Set `ACCESS_PASSWORD` in the server environment to a password of 12–128 bytes. Leave it empty until hosting setup if preferred: provider operations and saved-data APIs stay locked. The workspace form stays public. Reviewing requirements uses a stateless local interpreter; no database write or provider call happens at this stage. Clicking **Research leads** asks for the password in a small dialog, then creates the list and starts the authorized research. Cancel keeps the reviewed fields. There is no full-page password screen. The password is hashed at startup and never returned to the browser or saved in SQLite. Do not add it to frontend configuration or commit `.env` / `.dev.vars`.
+Set `ACCESS_PASSWORD` in the server environment to a password of 12–128 bytes. **A shorter or longer value is treated as not set**: the unlock dialog then answers "Set ACCESS_PASSWORD on the server to unlock this workspace." even when you type the right password. A wrong password of a valid length shows "Incorrect workspace password." instead. Leave it empty until hosting setup if preferred: provider operations and saved-data APIs stay locked. The workspace form stays public. Reviewing requirements uses a stateless local interpreter; no database write or provider call happens at this stage. Clicking **Research leads** asks for the password in a small dialog, then creates the list and starts the authorized research. Cancel keeps the reviewed fields. There is no full-page password screen. The password is hashed at startup and never returned to the browser or saved in SQLite. Do not add it to frontend configuration or commit `.env` / `.dev.vars`.
 
 For local testing before setting a password, explicitly set `ALLOW_UNAUTHENTICATED_LOCAL=true`. This only works with a loopback `APP_ORIGIN`; the interface shows a local-preview label. A configured password takes precedence. The existing local `.env` has this preview option enabled; the committed example defaults to false.
 
@@ -173,6 +176,23 @@ No Gmail, Outlook, SMTP, IMAP, or OAuth credentials are requested. Compose links
 6. Edit and save each subject/body. Export selected records and saved drafts as CSV, copy subject/body, or open a compose link. **Nothing is marked as sent.**
 
 Saving a changed address resets verification to unknown. A confidence score alone is never treated as verification. User-edited context is user-supplied data, not independently checked evidence.
+
+## Spam checker
+
+**Spam checker** in the app sidebar (`/app/spam-check`) reviews any email or template before you send it.
+
+1. Paste the email, subject included (20–8,000 characters), and choose **Check for spam**.
+2. The Worker sends it to Gemini with a deliverability prompt. Gemini checks spam trigger words, ALL CAPS and repeated punctuation, misleading subjects, shortened or excessive links, unverifiable claims, false urgency, leftover `{{placeholders}}`, length, competing calls to action, and grammar.
+3. Gemini returns structured JSON: a spam-risk score (0–100), a verdict, ranked issues, up to 8 exact find-and-replace edits, and an improved version. The server keeps only edits that match the original text word for word and do not overlap.
+4. Three agent cursors (Deliverability, Tone and Clarity) apply the edits on the page. Then you can switch to the clean copy and copy the improved email.
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | required | The same key used for drafting and Decision 1. |
+| `SPAM_CHECK_MODEL` | `gemini-3.8-flash` | Primary model. |
+| `SPAM_CHECK_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used only when the primary model returns 404, 429 or 503. |
+
+The route is `POST /api/spam-check` on the Cloudflare Worker (`worker/src/spam-check.ts`) and requires the workspace password like other provider calls. Emails are not stored. The local Axum server (`local` branch) does not include this route.
 
 ## Demo without keys
 
