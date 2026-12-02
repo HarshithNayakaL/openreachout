@@ -522,14 +522,7 @@ async fn run_research(
     } else {
         let criteria: Criteria = serde_json::from_value(payload["criteria"].clone())
             .map_err(|_| "Invalid confirmed criteria")?;
-        let q = format!(
-            "{}\nIndustry: {}\nCompany type: {}\nTarget roles: {}",
-            criteria.additional, criteria.industry, criteria.company_type, criteria.roles
-        );
-        let mut body = json!({"q":q,"limit":count});
-        if !criteria.geography.trim().is_empty() {
-            body["location"] = json!(criteria.geography);
-        }
+        let body = domain::people_search_body(&criteria, count);
         let receipt = providers::treg(s, op, "people", "treg.people.search", body, cap).await?;
         cost += receipt.cost;
         if receipt

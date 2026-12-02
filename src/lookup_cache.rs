@@ -79,7 +79,7 @@ pub async fn find(
         op,
         step,
         "treg.people.email.find",
-        json!({"full_name":lead.name,"domain":domain}),
+        crate::domain::email_find_body(&lead.name, &domain),
         cap,
     )
     .await?;
