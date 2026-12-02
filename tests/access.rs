@@ -89,7 +89,10 @@ async fn requirements_can_be_prepared_anonymously_without_saving_or_calling_prov
     assert_eq!(value["list"]["desired_count"], 10);
     assert!(value["list"]["id"].is_null());
     for table in ["lead_lists", "operations", "provider_calls"] {
-        let count: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
+        let mut query = sqlx::QueryBuilder::<sqlx::Any>::new("SELECT COUNT(*) FROM ");
+        query.push(table);
+        let count: i64 = query
+            .build_query_scalar()
             .fetch_one(&state.db)
             .await
             .unwrap();
@@ -292,7 +295,10 @@ async fn anonymous_data_and_provider_actions_are_blocked_before_work_is_started(
         );
     }
     for table in ["operations", "provider_calls", "lead_lists"] {
-        let count: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
+        let mut query = sqlx::QueryBuilder::<sqlx::Any>::new("SELECT COUNT(*) FROM ");
+        query.push(table);
+        let count: i64 = query
+            .build_query_scalar()
             .fetch_one(&state.db)
             .await
             .unwrap();
