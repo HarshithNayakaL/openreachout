@@ -1,0 +1,343 @@
+/* Hallmark · custom by request · genre: modern-minimal · shape: product walkthrough · posture: committed · hero: working brief interpreter · nav: product sections and app entry · footer: product and source · redesign: full */
+/* Critique: replace tiny repetitive chrome with a readable research task and a working audience preview; retain violet, citron and plum by request. */
+@import './globals.css';
+@font-face{font-family:'DM Sans';src:url('/assets/landing/fonts/dm-sans-0.woff2') format('woff2');font-weight:400 700;font-display:swap;}
+@font-face{font-family:'Bricolage Grotesque';src:url('/assets/landing/fonts/bricolage-0.woff2') format('woff2');font-weight:400 800;font-display:swap;}
+:root{
+  --font-display:'Bricolage Grotesque',sans-serif;--font-inter:'DM Sans';--font-sans:'DM Sans',sans-serif;
+  --ora-violet:#6539e8;--ora-violet-deep:#4c22c4;--ora-lime:#dff478;--ora-plum:#21152f;
+  --ora-ink:#241936;--ora-muted:#6c6179;--ora-line:#e2dbe9;--ora-paper:#f7f5fb;--ora-white:#ffffff;
+  --ora-soft:#eee8fc;--ora-green:#267456;--ora-error:#a72e36;--ora-shadow:#21152f21;
+  --color-accent-50:#f6f2ff;--color-accent-100:#eee7ff;--color-accent-200:#dbccff;--color-accent-300:#c3a9ff;
+  --color-accent-400:#a17bf8;--color-accent-500:#8051ef;--color-accent-600:#6539e8;--color-accent-700:#512ac2;
+  --color-accent-800:#43269c;--color-accent-900:#39247e;--color-accent-950:#21152f;
+  color-scheme:light;font-family:var(--font-sans);font-size:16px;color:var(--ora-ink);background:var(--ora-paper);
+  --ora-detail-1:#c7b8dd;
+  --ora-detail-2:#e5d29c;
+  --ora-detail-3:#fff5d9;
+  --ora-detail-4:#33205b50;
+  --ora-detail-5:#d1c4df;
+  --ora-detail-6:#ffffff30;
+  --ora-detail-7:#24193630;
+  --ora-detail-8:#b39ce7;
+  --ora-detail-9:#bcb0ce;
+  --ora-detail-10:#d8c9f3;
+  --ora-detail-11:#59466f;
+  --ora-detail-12:#fff0ef;
+  --ora-detail-13:#f0c7c7;
+  --ora-detail-14:#c9bfd6;
+  --ora-detail-15:#21152f70;
+  --ora-detail-16:#21152f66;
+  --ora-detail-17:#7f2935;
+}
+html,body{margin:0;overflow-x:clip;scroll-behavior:smooth;}
+body{font-family:var(--font-sans);font-size:16px;line-height:1.6;color:var(--ora-ink);background:var(--ora-paper);}
+button,input,textarea,select{font:inherit;}
+a{color:inherit;text-decoration:none;}
+button,a,input,textarea,select,summary{touch-action:manipulation;}
+:focus-visible{outline:3px solid var(--ora-violet);outline-offset:4px;}
+button:disabled{cursor:not-allowed;opacity:.55;}
+h1,h2,h3,p{margin:0;}h1,h2,h3{min-width:0;overflow-wrap:break-word;text-wrap:balance;}p{text-wrap:pretty;}
+svg{flex-shrink:0;}[hidden]{display:none!important;}
+.ora-container{width:min(1240px,100%);margin-inline:auto;padding-inline:40px;}
+.ora-brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:650;font-size:27px;letter-spacing:-1.2px;white-space:nowrap;}
+.ora-brand>svg{color:var(--ora-violet);}
+.ora-button{min-height:48px;height:auto;padding:11px 20px;gap:8px;font-size:16px;border-radius:10px;}
+.ora-button svg{width:22px;height:22px;}
+.ora-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.ora-app-header{display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:96px;padding:20px max(32px,calc((100% - 1240px)/2));background:var(--ora-white);border-bottom:1px solid var(--ora-line);}
+.ora-app-header nav{display:flex;align-items:center;gap:12px;}
+.ora-app-header nav a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;font-size:18px;border-radius:9px;color:var(--ora-muted);font-weight:500;}
+.ora-app-header nav a:hover{color:var(--ora-ink);background:var(--ora-paper);}
+.ora-app-header nav a[aria-current=page]{color:var(--ora-violet);background:var(--ora-soft);}
+.ora-app-main{width:min(1240px,100%);margin-inline:auto;padding:48px 40px 64px;min-height:calc(100dvh - 190px);}
+.ora-research-main{width:min(1100px,100%);}
+.ora-section-heading{margin-bottom:28px;}
+.ora-section-heading h1{font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-1.2px;}
+.ora-section-heading p{margin-top:12px;color:var(--ora-muted);font-size:18px;}
+.ora-composer{padding:28px;background:var(--ora-white);border:1px solid var(--ora-line);border-radius:18px;box-shadow:0 12px 32px -24px var(--ora-shadow);}
+.ora-composer-input{font-size:21px;line-height:1.65;}
+.ora-composer label{margin-bottom:8px;}
+.ora-audience-options{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;}
+.ora-audience-options button{background:var(--ora-white);}
+.ora-audience-options button[aria-pressed=true]{color:var(--ora-violet);border-color:var(--ora-violet);background:var(--ora-soft);}
+.ora-composer-actions{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-top:1px solid var(--ora-line);padding-top:24px;margin-top:24px;}
+.ora-count-field{width:190px;max-width:100%;}
+.ora-count-field input{font-size:18px;}
+.ora-count-field [slot=increment],.ora-count-field [slot=decrement]{min-width:40px;min-height:40px;}
+.ora-composer-boundary{display:flex;align-items:flex-start;gap:10px;margin-top:18px;color:var(--ora-muted);font-size:16px;}
+.ora-composer-boundary>svg{width:20px;height:20px;margin-top:3px;}
+.ora-composer-boundary a{color:var(--ora-violet);margin-left:auto;text-decoration:underline;text-underline-offset:4px;}
+.ora-recent-section{margin-top:52px;}
+.ora-section-line{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:20px;}
+.ora-section-line h2{font-size:25px;font-weight:600;letter-spacing:-.5px;}
+.ora-section-line>a{display:flex;align-items:center;gap:8px;color:var(--ora-violet);font-size:16px;min-height:44px;}
+.ora-research-table{background:var(--ora-white);border:1px solid var(--ora-line);border-radius:14px;overflow:hidden;}
+.ora-research-table th,.ora-research-table td{font-size:16px;padding:20px 24px;}
+.ora-research-table th{font-weight:500;background:var(--ora-paper);color:var(--ora-muted);}
+.ora-research-name{display:flex;align-items:center;gap:14px;min-height:52px;}
+.ora-research-name>svg{color:var(--ora-violet);width:24px;height:24px;}
+.ora-research-name>span{display:block;min-width:0;}
+.ora-research-name strong{display:block;font-size:18px;font-weight:500;line-height:1.5;}
+.ora-research-name span span{display:block;font-size:16px;color:var(--ora-muted);margin-top:3px;}
+.ora-status{display:inline-flex;font-size:16px;padding:4px 10px;border-radius:6px;background:var(--ora-soft);color:var(--ora-violet);white-space:nowrap;}
+.ora-status-demo{background:var(--ora-paper);color:var(--ora-muted);}
+.ora-recent-empty{padding:28px;border:1px dashed var(--ora-detail-1);border-radius:14px;background:var(--ora-white);display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.ora-recent-empty>svg{width:28px;height:28px;color:var(--ora-violet);}
+.ora-recent-empty p{color:var(--ora-muted);font-size:16px;flex:1;min-width:220px;}
+.ora-recent-empty h3{font-size:20px;font-weight:500;}
+.ora-app-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1240px,100%);margin-inline:auto;padding:24px 40px 32px;color:var(--ora-muted);font-size:16px;}
+.ora-app-footer span:first-child{display:flex;gap:8px;align-items:flex-start;}
+.ora-app-footer svg{width:20px;height:20px;margin-top:3px;}
+.ora-loading{display:flex;align-items:center;justify-content:center;gap:14px;min-height:320px;font-size:18px;color:var(--ora-muted);}
+.ora-error,.ora-private,.ora-notfound{padding:48px;background:var(--ora-white);border:1px solid var(--ora-line);border-radius:18px;}
+.ora-error h2,.ora-private h1{font-size:30px;line-height:1.25;font-weight:600;}
+.ora-error p,.ora-private p{font-size:18px;color:var(--ora-muted);margin-block:16px 24px;}
+.ora-private>svg{width:32px;height:32px;color:var(--ora-violet);margin-bottom:18px;}
+.ora-notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--ora-detail-2);background:var(--ora-detail-3);border-radius:12px;margin-bottom:28px;font-size:16px;}
+/* Marketing uses the same components, with a larger display hierarchy. */
+.ora-site{background:var(--ora-paper);}
+.ora-site-header{display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:104px;}
+.ora-site-header nav{display:flex;align-items:center;gap:28px;font-size:18px;}
+.ora-site-header nav>a:not(.ora-button):hover{text-decoration:underline;text-underline-offset:6px;}
+.ora-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;padding-block:48px 88px;}
+.ora-hero h1{font-family:var(--font-display);font-size:clamp(44px,4.6vw,68px);font-weight:550;line-height:1.05;letter-spacing:-3.2px;}
+.ora-hero-copy>p{font-size:21px;line-height:1.65;max-width:34ch;color:var(--ora-muted);margin-top:24px;}
+.ora-hero-actions{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:32px;}
+.ora-hero-actions>a{font-size:17px;text-decoration:underline;text-underline-offset:6px;min-height:44px;display:flex;align-items:center;}
+.ora-hero-assurance{display:flex;align-items:center;gap:12px;margin-top:36px;font-size:16px;color:var(--ora-muted);}
+.ora-hero-assurance>svg{width:24px;height:24px;color:var(--ora-violet);}
+.ora-product-stage{background:var(--ora-violet);padding:22px;border-radius:22px;box-shadow:0 24px 54px -30px var(--ora-detail-4);min-width:0;}
+.ora-stage-edge{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ora-white);padding:0 2px 20px;}
+.ora-stage-edge>svg{width:22px;height:22px;}
+.ora-product-surface{background:var(--ora-white);border-radius:13px;min-height:370px;overflow:clip;}
+.ora-preview-tabs>div[role=tablist]{padding-inline:20px;}
+.ora-product-panel{padding:24px;min-height:320px;display:flex;flex-direction:column;align-items:flex-start;gap:22px;animation:ora-content-in 240ms ease-out;}
+.ora-product-panel>div:first-child{width:100%;}
+.ora-product-panel h2{font-size:25px;letter-spacing:-.6px;font-weight:550;line-height:1.25;}
+.ora-product-panel p{font-size:16px;color:var(--ora-muted);line-height:1.65;}
+.ora-product-panel textarea{font-size:18px;line-height:1.6;}
+.ora-product-panel>.ora-button{margin-top:auto;}
+.ora-result-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;}
+.ora-result-fields>div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--ora-line);padding-bottom:14px;}
+.ora-result-fields dt{font-size:16px;color:var(--ora-muted);}
+.ora-result-fields dd{display:flex;gap:8px;font-size:17px;font-weight:500;text-align:right;align-items:center;}
+.ora-result-fields dd>svg{width:18px;height:18px;color:var(--ora-green);}
+.ora-example-draft{gap:16px;}
+.ora-example-draft>span{font-size:16px;color:var(--ora-muted);}
+.ora-stage-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ora-white);padding:20px 2px 0;font-size:16px;}
+.ora-stage-foot>span{display:flex;gap:6px;align-items:center;}
+.ora-stage-foot svg{width:17px;height:17px;color:var(--ora-lime);}
+.ora-workflow-band{background:var(--ora-plum);color:var(--ora-white);padding-block:80px;}
+.ora-story-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;margin-bottom:42px;}
+.ora-story-heading h2{font-family:var(--font-display);font-size:clamp(36px,4vw,54px);line-height:1.12;letter-spacing:-2px;font-weight:500;}
+.ora-story-heading>p{font-size:18px;line-height:1.65;max-width:33ch;}
+.ora-workflow-band .ora-story-heading>p{color:var(--ora-detail-5);}
+.ora-workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;}
+.ora-workflow-step{border-top:1px solid var(--ora-detail-6);padding-top:24px;}
+.ora-workflow-step-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;color:var(--ora-lime);font-size:18px;}
+.ora-workflow-step-head>svg{width:28px;height:28px;}
+.ora-workflow-step h3{font-size:26px;font-weight:500;letter-spacing:-.5px;}
+.ora-workflow-step p{font-size:17px;line-height:1.8;color:var(--ora-detail-5);margin-top:16px;}
+.ora-story-action{display:inline-flex;align-items:center;gap:12px;color:var(--ora-lime);font-size:18px;min-height:48px;margin-top:32px;}
+.ora-story-action:hover{text-decoration:underline;text-underline-offset:6px;}
+.ora-model-section,.ora-agent-section{padding-block:80px;}
+.ora-model-section{border-top:1px solid var(--ora-line);}
+.ora-model-tabs{background:var(--ora-white);border:1px solid var(--ora-line);border-radius:16px;overflow:clip;}
+.ora-model-tabs>[role=tablist]{padding:12px 24px 0;}
+.ora-model-body{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:32px;}
+.ora-model-body>p{font-size:19px;line-height:1.7;max-width:48ch;}
+.ora-send-band{background:var(--ora-lime);padding-block:80px;}
+.ora-send-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:80px;align-items:center;}
+.ora-send-grid h2{font-family:var(--font-display);font-size:56px;line-height:1.05;letter-spacing:-2px;font-weight:550;}
+.ora-send-grid>div>p{font-size:19px;line-height:1.7;max-width:34ch;margin-top:24px;}
+.ora-send-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+.ora-send-destinations>span{font-size:21px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ora-detail-7);padding-block:16px;}
+.ora-send-destinations>p{grid-column:span 2;font-size:16px!important;display:flex;align-items:flex-start;gap:10px;}
+.ora-send-destinations>p>svg{width:20px;height:20px;margin-top:3px;}
+.ora-faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:80px;padding-block:80px;}
+.ora-faq>h2{font-family:var(--font-display);font-size:42px;font-weight:550;line-height:1.12;letter-spacing:-1.5px;}
+.ora-faq details{border-bottom:1px solid var(--ora-line);}
+.ora-faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;cursor:pointer;padding-block:22px;font-size:19px;font-weight:500;}
+.ora-faq summary::-webkit-details-marker{display:none;}
+.ora-faq summary>svg{width:22px;height:22px;transform:rotate(90deg);transition:transform 180ms;}
+.ora-faq details[open] summary>svg{transform:rotate(-90deg);}
+.ora-faq details>p{padding-bottom:24px;font-size:17px;line-height:1.8;color:var(--ora-muted);}
+.ora-site-footer{background:var(--ora-plum);color:var(--ora-white);padding-block:36px;}
+.ora-site-footer>.ora-container{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.ora-site-footer .ora-brand>svg{color:var(--ora-lime);}
+.ora-site-footer span,.ora-site-footer a{font-size:16px;}
+.ora-site-footer .ora-brand span{font-size:27px;}
+.ora-site-footer>.ora-container>a:last-child{display:flex;align-items:center;gap:8px;min-height:44px;}
+.ora-integration-example{margin-top:48px;border:1px solid var(--ora-line);border-radius:18px;background:var(--ora-white);padding:24px;}
+.ora-integration-example>p{font-size:16px;color:var(--ora-muted);text-align:center;padding-bottom:12px;}
+.ora-integration-example .ui-ibm{--ui-ibm-accent:var(--ora-violet);--ui-ibm-pulse:var(--ora-violet);--ui-ibm-text:var(--ora-ink);--ui-ibm-muted:var(--ora-muted);}
+/* Original document-guidance scene. Every pointer is measured against a real text target. */
+.ora-agent-review{border:1px solid var(--ora-line);border-radius:18px;background:var(--ora-white);overflow:clip;}
+.ora-agent-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 28px;border-bottom:1px solid var(--ora-line);font-size:17px;font-weight:500;}
+.ora-agent-toolbar>div{display:flex;gap:8px;}
+.ora-agent-document{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;padding:48px 48px 72px;min-height:340px;}
+.ora-document-heading{display:flex;gap:10px;align-items:center;margin-bottom:24px;}
+.ora-document-heading>svg{width:24px;height:24px;color:var(--ora-violet);}
+.ora-document-heading h3{font-size:20px;font-weight:500;letter-spacing:-.3px;}
+.ora-agent-document p{font-size:18px;line-height:1.8;}
+.ora-context-selection{border-radius:3px;transition:background-color 180ms;}
+.ora-context-selection.is-reviewed{background:var(--ora-soft);box-shadow:0 2px 0 var(--ora-detail-8);}
+.ora-review-comment{display:flex;align-items:flex-start;gap:10px;margin-top:32px;padding:18px;border:1px solid var(--ora-line);border-radius:10px;background:var(--ora-paper);visibility:hidden;}
+.ora-review-comment.is-visible{visibility:visible;animation:ora-content-in 300ms ease-out;}
+.ora-review-comment>svg{width:22px;height:22px;margin-top:3px;color:var(--ora-green);}
+.ora-review-comment>p{font-size:16px;line-height:1.7;}
+.ora-review-writing>p+p{margin-top:18px;}
+.ora-typed-introduction{min-height:128px;}
+.ora-guide-cursor{position:absolute;left:0;top:0;width:24px;height:28px;pointer-events:none;z-index:3;color:var(--ora-violet);transition:transform 600ms cubic-bezier(.2,.7,.2,1);}
+.ora-guide-writing{color:var(--ora-green);}
+.ora-cursor-flag{position:absolute;left:14px;top:24px;display:block;white-space:nowrap;font-size:16px;line-height:1.3;padding:6px 10px;background:var(--ora-violet);color:var(--ora-white);border-radius:3px 8px 8px 8px;box-shadow:0 5px 16px var(--ora-shadow);}
+.ora-guide-writing .ora-cursor-flag{background:var(--ora-green);}
+.ora-guide-cursor[data-flip=true] .ora-cursor-flag{left:auto;right:12px;}
+.ora-writing-caret{display:inline-block;width:2px;height:1.1em;background:var(--ora-green);vertical-align:-.15em;}
+.ora-agent-caption{font-size:16px;padding:20px 28px;color:var(--ora-muted);border-top:1px solid var(--ora-line);}
+@keyframes ora-content-in{from{opacity:.35;}to{opacity:1;}}
+/* Existing controllers retain their data behavior inside the new shell. */
+.legacy-page{font-size:16px;line-height:1.65;}
+.legacy-page .workflow{display:none;}
+.legacy-page .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:32px;}
+.legacy-page .page-head h1{font-size:34px;line-height:1.2;font-weight:600;letter-spacing:-1px;}
+.legacy-page .page-head p{font-size:18px;color:var(--ora-muted);margin-top:12px;max-width:65ch;}
+.legacy-page .actions,.legacy-page .row,.legacy-page .form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.legacy-page .panel{background:var(--ora-white);border:1px solid var(--ora-line);border-radius:14px;min-width:0;overflow:clip;}
+.legacy-page .panel-pad{padding:24px;}
+.legacy-page h2{font-size:24px;font-weight:550;letter-spacing:-.5px;}
+.legacy-page h3{font-size:21px;font-weight:550;}
+.legacy-page .panel-head{padding:22px 24px;border-bottom:1px solid var(--ora-line);}
+.legacy-page .panel-head p{margin-top:8px;color:var(--ora-muted);font-size:16px;}
+.legacy-page .btn,#modal-root .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--ora-line);border-radius:9px;background:var(--ora-white);color:var(--ora-ink);padding:11px 18px;font-size:16px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.legacy-page .btn:hover,#modal-root .btn:hover{background:var(--ora-paper);border-color:var(--ora-detail-9);}
+.legacy-page .btn.primary,#modal-root .btn.primary{background:var(--ora-violet);border-color:var(--ora-violet);color:var(--ora-white);}
+.legacy-page .btn.primary:hover,#modal-root .btn.primary:hover{background:var(--ora-violet-deep);}
+.legacy-page .btn:disabled,#modal-root .btn:disabled{opacity:.55;cursor:not-allowed;}
+.legacy-page .btn.icon-only{width:44px;min-height:44px;padding:10px;}
+.legacy-page .icon,#modal-root .icon,#toasts .icon{width:22px;height:22px;flex:none;vertical-align:middle;}
+.legacy-page .icon-down{transform:rotate(180deg);}
+.legacy-page .link{display:inline-flex;gap:8px;align-items:center;color:var(--ora-violet);font-size:16px;text-underline-offset:5px;min-height:44px;}
+.legacy-page .link:hover{text-decoration:underline;}
+.legacy-page .muted{color:var(--ora-muted);}
+.legacy-page .badge{display:inline-flex;align-items:center;gap:8px;padding:4px 9px;background:var(--ora-paper);border:1px solid var(--ora-line);color:var(--ora-muted);border-radius:6px;font-size:16px;line-height:1.5;}
+.legacy-page .badge.blue{background:var(--ora-soft);color:var(--ora-violet);border-color:var(--ora-detail-10);}
+.legacy-page .notice{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border:1px solid var(--ora-line);border-radius:10px;background:var(--ora-soft);font-size:16px;line-height:1.8;margin-bottom:24px;color:var(--ora-detail-11);}
+.legacy-page .notice>.icon{margin-top:3px;}
+.legacy-page .notice a{color:var(--ora-violet);text-decoration:underline;}
+.legacy-page .notice.error{background:var(--ora-detail-12);color:var(--ora-error);border-color:var(--ora-detail-13);}
+.legacy-page .review-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;}
+.legacy-page .section-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;}
+.legacy-page .original-brief{padding:20px;background:var(--ora-paper);border-radius:9px;margin-bottom:24px;line-height:1.8;}
+.legacy-page .field,#modal-root .field{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;min-width:0;}
+.legacy-page .field label,#modal-root .field label{font-size:16px;font-weight:500;}
+.legacy-page .field input,.legacy-page .field textarea,.legacy-page select,#modal-root input,#modal-root textarea,#modal-root select{font:inherit;font-size:16px;line-height:1.6;border:1px solid var(--ora-detail-14);background:var(--ora-white);padding:12px 14px;border-radius:8px;color:var(--ora-ink);width:100%;min-width:0;}
+.legacy-page .field textarea,#modal-root textarea{min-height:104px;resize:vertical;}
+.legacy-page .field small{font-size:16px;color:var(--ora-muted);line-height:1.6;}
+.legacy-page .two-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.legacy-page fieldset{border:1px solid var(--ora-line);padding:20px;border-radius:10px;margin-bottom:24px;}
+.legacy-page legend{padding-inline:8px;font-size:17px;font-weight:500;}
+.legacy-page .check-label{display:flex;align-items:flex-start;gap:10px;font-size:16px;line-height:1.7;margin-block:20px;}
+.legacy-page input[type=checkbox],.legacy-page input[type=radio]{width:22px;height:22px;accent-color:var(--ora-violet);flex:none;margin-top:3px;}
+.legacy-page .form-actions,#modal-root .form-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:24px;flex-wrap:wrap;}
+.legacy-page .review-aside,.legacy-page .settings-aside{padding:24px;}
+.legacy-page .summary-item{display:flex;justify-content:space-between;gap:20px;padding-block:16px;border-bottom:1px solid var(--ora-line);font-size:16px;}
+.legacy-page .summary-item strong{font-weight:500;}
+.legacy-page .review-explainer,.legacy-page .settings-aside p{font-size:16px;color:var(--ora-muted);line-height:1.8;margin-block:20px;}
+.legacy-page .results-summary{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:28px;}
+.legacy-page .metric{font-size:16px;color:var(--ora-muted);}
+.legacy-page .metric strong{font-size:26px;color:var(--ora-ink);font-weight:500;margin-right:6px;}
+.legacy-page .results-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:20px;border-bottom:1px solid var(--ora-line);}
+.legacy-page .search{display:flex;gap:10px;align-items:center;border:1px solid var(--ora-line);border-radius:8px;padding:10px 12px;flex:1;min-width:240px;}
+.legacy-page .search input{width:100%;min-width:0;border:0;background:transparent;font-size:16px;outline-offset:3px;}
+.legacy-page .results-toolbar select{width:auto;max-width:220px;min-height:48px;}
+.legacy-page .selected-count{font-size:16px;color:var(--ora-muted);margin-left:auto;}
+.legacy-page .table-scroll{overflow:auto;max-width:100%;}
+.legacy-page table{width:100%;border-collapse:collapse;text-align:left;font-size:16px;}
+.legacy-page th{padding:18px 20px;background:var(--ora-paper);font-size:16px;color:var(--ora-muted);font-weight:500;white-space:nowrap;}
+.legacy-page td{padding:22px 20px;border-top:1px solid var(--ora-line);vertical-align:top;min-width:160px;font-size:16px;}
+.legacy-page td:first-child{min-width:56px;}
+.legacy-page .person{display:flex;align-items:center;gap:12px;min-width:200px;}
+.legacy-page .person strong,.legacy-page .company-cell strong{font-size:17px;font-weight:500;display:block;}
+.legacy-page .person small,.legacy-page .company-cell a{display:block;color:var(--ora-muted);font-size:16px;margin-top:6px;}
+.legacy-page .reason-cell{min-width:300px;max-width:420px;line-height:1.75;}
+.legacy-page .verification{margin-top:12px;}
+.legacy-page .source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:var(--ora-muted);font-size:16px;}
+.legacy-page .source-links a{color:var(--ora-violet);min-height:44px;display:inline-flex;align-items:center;gap:6px;}
+.legacy-page .table-actions{display:flex;gap:6px;}
+.legacy-page .table-footer{display:flex;justify-content:space-between;gap:20px;padding:18px 20px;border-top:1px solid var(--ora-line);color:var(--ora-muted);font-size:16px;}
+.legacy-page .results-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px;}
+.legacy-page .results-bottom p{font-size:16px;color:var(--ora-muted);}
+.legacy-page .avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:var(--ora-soft);color:var(--ora-violet);font-size:16px;flex:none;}
+.legacy-page .draft-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;}
+.legacy-page .draft-brief .field{margin-bottom:20px;}
+.legacy-page .draft-count{font-size:16px;color:var(--ora-muted);margin-top:16px;}
+.legacy-page .draft-nav{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--ora-line);}
+.legacy-page .draft-nav select{border:0;font-size:17px;padding:4px;}
+.legacy-page .draft-editor{padding:28px;}
+.legacy-page .draft-contact{display:flex;gap:12px;align-items:center;margin-bottom:28px;flex-wrap:wrap;}
+.legacy-page .draft-contact strong{font-size:18px;font-weight:500;}
+.legacy-page .draft-contact small{display:block;font-size:16px;color:var(--ora-muted);margin-top:4px;}
+.legacy-page .draft-contact>.badge{margin-left:auto;}
+.legacy-page .subject input{font-size:22px;font-weight:500;border:0;border-bottom:1px solid var(--ora-line);border-radius:0;padding:12px 0;}
+.legacy-page .body textarea{font-size:18px;line-height:1.9;border:0;padding:12px 0;min-height:320px;}
+.legacy-page .editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--ora-line);font-size:16px;color:var(--ora-muted);}
+.legacy-page .compose-actions{padding:24px;background:var(--ora-paper);border-top:1px solid var(--ora-line);}
+.legacy-page .compose-actions p{font-size:16px;line-height:1.8;color:var(--ora-muted);margin-top:20px;}
+.legacy-page .compose-actions>.row{gap:10px;}
+.legacy-page .provider-icon{display:none;}
+.legacy-page .saved-draft-row{display:flex;gap:16px;align-items:center;padding:24px;border-bottom:1px solid var(--ora-line);}
+.legacy-page .saved-draft-row strong{font-size:18px;font-weight:500;}
+.legacy-page .saved-draft-row p{font-size:16px;color:var(--ora-muted);margin-top:6px;}
+.legacy-page .saved-draft-row .badge{margin-left:auto;}
+.legacy-page .settings-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;}
+.legacy-page .settings-section{margin-bottom:24px;}
+.legacy-page .connection-row{display:flex;gap:16px;padding:24px;border-bottom:1px solid var(--ora-line);align-items:flex-start;}
+.legacy-page .connection-icon{display:none;}
+.legacy-page .connection-row p{font-size:16px;line-height:1.8;color:var(--ora-muted);margin-top:10px;}
+.legacy-page .connection-row .badge{margin-left:auto;}
+.legacy-page .connection-row code{font-size:16px;background:var(--ora-paper);padding:2px 4px;border-radius:4px;}
+.legacy-page .mode-choice{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+.legacy-page .mode-choice .selected{background:var(--ora-soft);border-color:var(--ora-violet);color:var(--ora-violet);}
+.legacy-page .settings-copy,.legacy-page .settings-section p{font-size:16px;line-height:1.8;}
+.legacy-page .progress-box{padding:32px;}
+.legacy-page .progress-box p{margin-top:16px;color:var(--ora-muted);font-size:17px;}
+.legacy-page .progress-track{margin-block:28px 18px;height:6px;background:var(--ora-line);border-radius:5px;overflow:hidden;}
+.legacy-page .progress-fill{height:100%;background:var(--ora-violet);width:40%;animation:ora-work-progress 1.6s ease-in-out infinite;}
+.legacy-page .progress-value{font-size:16px;color:var(--ora-muted);margin-bottom:20px;}
+.legacy-page .recent-grid{display:grid;gap:0;background:var(--ora-white);border:1px solid var(--ora-line);border-radius:12px;overflow:clip;}
+.legacy-page .list-card{display:flex;align-items:center;gap:18px;padding:24px;border-bottom:1px solid var(--ora-line);flex-wrap:wrap;}
+.legacy-page .list-card:last-child{border-bottom:0;}
+.legacy-page .list-card:hover{background:var(--ora-soft);}
+.legacy-page .workspace-list-icon{color:var(--ora-violet);}
+.legacy-page .workspace-list-info{flex:1;min-width:200px;}
+.legacy-page .workspace-list-info h3{font-size:21px;}
+.legacy-page .workspace-list-info p,.legacy-page .list-card time{font-size:16px;color:var(--ora-muted);}
+.legacy-page .empty{padding:44px 28px;text-align:center;}
+.legacy-page .empty>.icon{margin:0 auto 20px;width:32px;height:32px;color:var(--ora-violet);}
+.legacy-page .empty p{font-size:18px;color:var(--ora-muted);margin-block:16px 24px;}
+.legacy-page .form-error{font-size:16px;background:var(--ora-detail-12);border:1px solid var(--ora-detail-13);color:var(--ora-error);padding:16px;border-radius:8px;margin-bottom:20px;}
+.legacy-page .foot{display:none;}
+.legacy-page .qualification-report{font-size:16px;margin-top:12px;}
+#modal-root .overlay{position:fixed;inset:0;background:var(--ora-detail-15);backdrop-filter:blur(5px);display:grid;place-items:center;z-index:100;padding:24px;}
+#modal-root .dialog{background:var(--ora-white);border:1px solid var(--ora-line);border-radius:16px;width:min(640px,100%);max-height:calc(100dvh - 48px);overflow:auto;box-shadow:0 28px 80px -28px var(--ora-detail-16);}
+#modal-root .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:24px;border-bottom:1px solid var(--ora-line);}
+#modal-root h2{font-size:26px;font-weight:550;line-height:1.25;letter-spacing:-.7px;}
+#modal-root .dialog-head p{font-size:16px;color:var(--ora-muted);margin-top:10px;line-height:1.7;}
+#modal-root .dialog-body{padding:24px;}
+#modal-root .dialog-head .icon-only{padding:10px;min-width:44px;min-height:44px;}
+#modal-root .selectable-copy{white-space:pre-wrap;padding:20px;border:1px solid var(--ora-line);border-radius:8px;font-size:16px;}
+#toasts{position:fixed;bottom:24px;right:24px;z-index:150;max-width:min(480px,calc(100% - 48px));}
+#toasts .toast{display:flex;align-items:flex-start;gap:12px;padding:18px 22px;background:var(--ora-plum);color:var(--ora-white);border-radius:12px;font-size:16px;box-shadow:0 12px 32px var(--ora-shadow);}
+#toasts .toast.error{background:var(--ora-detail-17);}
+@keyframes ora-work-progress{0%{transform:translateX(-100%);}100%{transform:translateX(350%);}}
+@media(max-width:1050px){.ora-app-header{padding-inline:28px;gap:20px;}.ora-app-header nav{gap:4px;}.ora-app-header nav a{padding-inline:12px;}.ora-hero{gap:32px;}.ora-hero h1{font-size:52px;}.ora-story-heading{gap:32px;}.legacy-page .review-layout,.legacy-page .settings-layout{grid-template-columns:minmax(0,1fr);}.legacy-page .draft-layout{grid-template-columns:260px minmax(0,1fr);}.ora-model-body{align-items:flex-start;flex-direction:column;}}
+@media(max-width:760px){.ora-container{padding-inline:24px;}.ora-app-header{padding:22px 24px;min-height:0;flex-wrap:wrap;gap:20px;}.ora-app-header nav{width:100%;justify-content:space-between;gap:4px;}.ora-app-header nav a{font-size:17px;padding:10px 14px;min-height:48px;}.ora-app-main{padding:32px 24px 48px;}.ora-section-heading h1{font-size:31px;letter-spacing:-1px;}.ora-section-heading p{font-size:17px;}.ora-composer{padding:22px;}.ora-composer-input{font-size:19px;}.ora-audience-options{gap:8px;}.ora-composer-boundary{flex-wrap:wrap;}.ora-composer-boundary a{margin-left:30px;}.ora-section-line{align-items:flex-start;}.ora-recent-section{margin-top:40px;}.ora-research-table th,.ora-research-table td{padding:18px 16px;}.ora-research-table th:last-child,.ora-research-table td:last-child{display:none;}.ora-app-footer{padding-inline:24px;flex-wrap:wrap;}.ora-site-header{padding-block:22px;min-height:0;}.ora-site-header nav{gap:16px;}.ora-site-header nav>a:not(.ora-button){display:none;}.ora-hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:32px 56px;}.ora-hero h1{font-size:54px;max-width:16ch;}.ora-hero-copy>p{font-size:19px;}.ora-hero-assurance{margin-top:24px;}.ora-product-stage{width:100%;max-width:620px;}.ora-story-heading{display:block;}.ora-story-heading>p{margin-top:20px;max-width:45ch;}.ora-workflow-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.ora-workflow-step p{max-width:55ch;}.ora-agent-document{grid-template-columns:minmax(0,1fr);gap:44px;padding:32px 28px 64px;}.ora-agent-toolbar{flex-wrap:wrap;padding:20px;}.ora-agent-caption{padding:20px;}.ora-model-section,.ora-agent-section{padding-block:56px;}.ora-send-grid{grid-template-columns:minmax(0,1fr);gap:40px;}.ora-faq{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:56px;}.ora-site-footer>.ora-container{align-items:flex-start;}.ora-site-footer>.ora-container>span{width:100%;order:3;}.legacy-page .page-head{flex-direction:column;}.legacy-page .draft-layout{grid-template-columns:minmax(0,1fr);}.legacy-page .two-cols{grid-template-columns:minmax(0,1fr);gap:0;}.legacy-page .results-toolbar .search{flex-basis:100%;}.legacy-page .table-scroll table{min-width:1040px;}.legacy-page th:first-child,.legacy-page td:first-child{position:sticky;left:0;z-index:1;background:var(--ora-white);}.legacy-page th:nth-child(2),.legacy-page td:nth-child(2){position:sticky;left:56px;z-index:1;background:var(--ora-white);}.legacy-page .table-footer{flex-direction:column;gap:8px;}.legacy-page .saved-draft-row{flex-wrap:wrap;}.legacy-page .connection-row{flex-wrap:wrap;}.legacy-page .connection-row .badge{margin-left:0;}}
+@media(max-width:480px){.ora-brand{font-size:25px;gap:8px;}.ora-app-header{padding-inline:18px;}.ora-app-header nav a{font-size:16px;padding-inline:12px;}.ora-app-main{padding:28px 18px 40px;}.ora-section-heading h1{font-size:29px;}.ora-section-heading p{font-size:16px;}.ora-composer{padding:18px;}.ora-composer-input{font-size:18px;}.ora-audience-options>.ora-button{padding:9px 11px;font-size:16px;}.ora-composer-actions{gap:16px;align-items:stretch;flex-direction:column;}.ora-count-field{width:190px;}.ora-composer-actions>.ora-button{width:100%;}.ora-section-line{display:block;}.ora-section-line>a{margin-top:12px;}.ora-research-table th,.ora-research-table td{padding:16px 12px;}.ora-research-name{gap:10px;}.ora-research-name>svg{display:none;}.ora-research-name strong{font-size:17px;}.ora-status{white-space:normal;font-size:16px;padding:4px 7px;}.ora-app-footer{padding-inline:18px;}.ora-container{padding-inline:20px;}.ora-site-header{gap:16px;}.ora-site-header .ora-brand{font-size:23px;}.ora-site-header .ora-brand>svg{width:26px;height:26px;}.ora-site-header .ora-button{padding:10px 13px;font-size:16px;}.ora-site-header .ora-button>span>svg{display:none;}.ora-hero h1{font-size:44px;letter-spacing:-2px;}.ora-hero-copy>p{font-size:18px;}.ora-hero-actions{gap:20px;}.ora-product-stage{padding:16px;border-radius:16px;}.ora-stage-edge{font-size:16px;padding-bottom:16px;}.ora-product-panel{padding:20px;}.ora-preview-tabs>div[role=tablist]{padding-inline:12px;}.ora-stage-foot{gap:12px;font-size:16px;}.ora-stage-foot>span{width:100%;}.ora-workflow-band,.ora-send-band{padding-block:56px;}.ora-story-heading h2{font-size:38px;letter-spacing:-1.5px;}.ora-story-heading>p{font-size:17px;}.ora-model-tabs>[role=tablist]{padding-inline:12px;}.ora-model-body{padding:24px;}.ora-send-grid h2{font-size:44px;}.ora-send-destinations{gap:16px;}.ora-send-destinations>span{font-size:18px;}.ora-faq>h2{font-size:36px;}.ora-faq summary{font-size:18px;}.ora-agent-document{padding:28px 22px 72px;gap:36px;}.ora-agent-document p{font-size:17px;}.ora-review-comment>p{font-size:16px;}.ora-review-comment{padding:16px;}.ora-agent-toolbar>.ora-button{width:100%;}.ora-typed-introduction{min-height:155px;}.legacy-page .page-head h1{font-size:29px;}.legacy-page .panel-pad,.legacy-page .panel-head{padding:20px;}.legacy-page .review-aside,.legacy-page .settings-aside{padding:20px;}.legacy-page .draft-editor,.legacy-page .compose-actions{padding:20px;}.legacy-page .body textarea{font-size:17px;}.legacy-page .list-card{padding:20px;}.legacy-page .list-card .badge{margin-left:0;}.legacy-page .btn,#modal-root .btn{white-space:normal;}.legacy-page .form-actions>*{flex:1;}.legacy-page .results-summary{gap:20px;}#modal-root .overlay{padding:16px;}#modal-root .dialog{max-height:calc(100dvh - 32px);}#modal-root .dialog-head,#modal-root .dialog-body{padding:20px;}#modal-root h2{font-size:24px;}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*,*::before,*::after{scroll-behavior:auto!important;}.ora-guide-cursor{transition:none;}.ora-product-panel,.ora-review-comment.is-visible{animation:none;}.legacy-page .progress-fill{animation:none;transform:none;}}
+
+.ora-button.text-text-white{color:var(--ora-white);}
+@media(max-width:480px){.ora-agent-toolbar>div{width:100%;flex-wrap:wrap;}.ora-agent-toolbar>div>.ora-button{flex:1;min-width:0;padding-inline:12px;}.ora-audience-options{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;}.ora-audience-options>.ora-button{flex:none;}}
+
+.ora-button:active:not(:disabled){filter:brightness(.94);}
