@@ -190,7 +190,7 @@ export function Homepage({navigate}){
           <span className="absolute -top-24 right-[8%] h-80 w-[36rem] rotate-[-18deg] rounded-full bg-violet-300/45 blur-[90px]"/>
           <span className="absolute top-40 right-[28%] h-64 w-[28rem] rotate-[24deg] rounded-full bg-sky-200/60 blur-[100px]"/>
           <span className="absolute top-72 -right-20 h-72 w-[30rem] rounded-full bg-pink-200/60 blur-[110px]"/>
-          <span className="absolute inset-0 bg-[radial-gradient(#7c3aed0f_1px,transparent_1px)] [background-size:4px_4px]"/>
+          <span className="absolute inset-0 bg-[radial-gradient(#7c3aed0a_1px,transparent_1px)] [background-size:6px_6px]"/>
         </div>
         <div className="px-5 pt-20 pb-16 sm:pt-24"><div className="mx-auto max-w-6xl">
           <p className="text-sm text-muted-foreground">Start free · no card, no mailbox access</p>
@@ -200,7 +200,7 @@ export function Homepage({navigate}){
         <div className="border-t border-violet-200/60 px-5">
           <div className="mx-auto grid max-w-6xl grid-cols-3 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div className="col-span-3 md:col-span-1"><a href="/" className="flex items-center gap-2 font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a><p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">Find the people. Make the introduction. Open source, local-first, and you press send.</p></div>
-        {[['Product',[['How it works','#how'],['Features','#features'],['Compare','#compare']]],['App',[['Research','/app'],['Lists','/app/lists'],['Drafts','/app/drafts']]],['Project',[['GitHub','https://github.com/HarshithNayakaL/openreachout'],['FAQ','#faq']]]].map(([title,links])=><div key={title}><p className="text-sm font-medium text-muted-foreground">{title}</p><ul className="mt-3 flex flex-col gap-2 text-sm text-foreground/85">{links.map(([label,href])=><li key={label}><a href={href} className="transition-colors hover:text-violet-700" {...(href.startsWith('/app')?{onClick:event=>{event.preventDefault();navigate(href);}}:{})}>{label}</a></li>)}</ul></div>)}
+        {[['Product',[['How it works','#how'],['Features','#features'],['Compare','#compare']]],['App',[['Research','/app'],['Lists','/app/lists'],['Drafts','/app/drafts']]],['Project',[['GitHub','https://github.com/HarshithNayakaL/openreachout'],['FAQ','#faq']]]].map(([title,links])=><div key={title}><p className="text-sm font-semibold text-foreground">{title}</p><ul className="mt-3 flex flex-col gap-2 text-sm text-zinc-700">{links.map(([label,href])=><li key={label}><a href={href} className="transition-colors hover:text-violet-700" {...(href.startsWith('/app')?{onClick:event=>{event.preventDefault();navigate(href);}}:{})}>{label}</a></li>)}</ul></div>)}
           </div>
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 border-t border-violet-200/60 py-6 text-xs text-muted-foreground"><span>© {new Date().getFullYear()} openreachout</span><span>MIT licensed · Hosted on Cloudflare</span></div>
         </div>
