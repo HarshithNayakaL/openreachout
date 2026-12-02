@@ -7,68 +7,102 @@ export const sections = () => `
 </section>
 <section class="rl-feature-band" id="features" aria-labelledby="features-title">
   <div class="rl-wrap">
-    <div class="rl-section-head"><h2 id="features-title">Research first.<br>Reach out with context.</h2><p>Find the people, check the fit, and give every introduction a reason.</p></div>
+    <div class="rl-section-head"><h2 id="features-title">Research first.<br>Reach out with context.</h2><div><p>Find people. Check fit. Write with context.</p><button type="button" class="rl-motion-toggle" id="card-motion" aria-pressed="false">Enable card motion</button></div></div>
     <div class="rl-feature-grid">
       <article class="rl-feature rl-discovery">
-        <div><h3>Your words become useful filters.</h3><p>Describe an audience. Review the suggested criteria before Treg searches.</p></div>
+        <div><h3>From your words to filters.</h3><p>Review audience criteria before Treg searches.</p></div>
         <figure class="rl-criteria-figure">
-          <blockquote>“B2B software founders in India,<br>building a small team.”</blockquote>
+          <div class="rl-story-top"><span>Audience brief</span>${icon("search")}</div><blockquote>“B2B software founders in India,<br>building a small team.”</blockquote><div class="rl-brief-path" aria-hidden="true">${icon("arrow")}</div>
           <button class="rl-preview-button" type="button" id="preview-criteria">${icon('search')} See the criteria ${icon('arrow')}</button>
-          <dl class="rl-criteria" id="criteria-fields"><div><dt>Industry</dt><dd>From your brief</dd></div><div><dt>Location</dt><dd>From your brief</dd></div><div><dt>Role</dt><dd>From your brief</dd></div></dl>
-          <figcaption id="criteria-status" aria-live="polite">Try the local interpreter. No provider calls.</figcaption>
+          <dl class="rl-criteria" id="criteria-fields"><div><dt>Industry</dt><dd><span class="rl-field-line" aria-hidden="true"></span><span class="rl-sr">Run the interpreter to see the industry</span></dd></div><div><dt>Location</dt><dd><span class="rl-field-line" aria-hidden="true"></span><span class="rl-sr">Run the interpreter to see the location</span></dd></div><div><dt>Role</dt><dd><span class="rl-field-line" aria-hidden="true"></span><span class="rl-sr">Run the interpreter to see the role</span></dd></div></dl>
+          <figcaption id="criteria-status" aria-live="polite">Try the local interpreter before researching.</figcaption>
         </figure>
       </article>
       <article class="rl-feature rl-fit">
-        <div><h3>A good match comes first.</h3><p>Use Gemini qualification before spending on shortlist enrichment.</p></div>
-        <figure class="rl-decision" aria-label="Gemini Decision 1 evaluates match probability, fit score, and confidence to qualify a shortlist.">
-          <svg viewBox="0 0 360 240" fill="none" aria-hidden="true"><path class="rl-diagram-line" d="M180 40 300 190H60L180 40Z"/><path class="rl-diagram-line" d="M180 40v102m120 48-120-48-120 48"/><circle class="rl-diagram-ring" cx="180" cy="40" r="22"/><circle class="rl-diagram-ring" cx="60" cy="190" r="22"/><circle class="rl-diagram-ring" cx="300" cy="190" r="22"/><circle class="rl-diagram-center" cx="180" cy="142" r="48"/></svg>
-          <span class="rl-decision-center">Gemini<br><strong>Decision 1</strong></span><span class="rl-decision-top">Audience fit</span><span class="rl-decision-left">Probability</span><span class="rl-decision-right">Confidence</span>
+        <div><h3>A good match comes first.</h3><p>Qualify with Gemini before paid enrichment.</p></div>
+        <figure class="rl-qualification rl-story" aria-label="Qualification checks the audience match, weighs the supporting evidence, and applies your thresholds before enrichment.">
+          <div class="rl-story-top"><span>Before enrichment</span><button type="button" class="rl-replay" data-replay aria-label="Replay qualification flow">Replay ${icon('arrow')}</button></div>
+          <ol class="rl-gates">
+            <li><span class="rl-gate-icon">${icon('search')}</span><div><strong>Check the audience</strong><span>Role, company and location</span></div><span class="rl-stage-number">1</span></li>
+            <li><span class="rl-gate-icon">${icon('sparkles')}</span><div><strong>Weigh the evidence</strong><span>Fit score and confidence</span></div><span class="rl-stage-number">2</span></li>
+            <li><span class="rl-gate-icon">${icon('filter')}</span><div><strong>Apply your thresholds</strong><span>Qualify the shortlist</span></div><span class="rl-stage-number">3</span></li>
+          </ol>
+          <figcaption>Gemini evaluates fit. It does not verify an email.</figcaption>
         </figure>
       </article>
       <article class="rl-feature rl-enrich">
-        <div><h3>Enrich the people you pick.</h3><p>Find business emails for a confirmed shortlist, with a spending ceiling.</p></div>
-        <div class="rl-shortlist" role="img" aria-label="Only selected, approved leads proceed to business email finding. Other leads stay untouched.">
-          <div><span class="rl-selection">${icon('check')}</span><span>Selected &amp; approved</span>${icon('mail')}</div>
-          <div><span class="rl-selection">${icon('check')}</span><span>Selected &amp; approved</span>${icon('mail')}</div>
-          <div class="rl-unselected"><span class="rl-selection"></span><span>Leave for later</span></div>
-        </div>
+        <div><h3>Enrich the people you pick.</h3><p>Find emails for your confirmed shortlist within a spending ceiling.</p></div>
+        <figure class="rl-enrichment rl-story">
+          <fieldset class="rl-selection-demo"><legend>Explore selection</legend><div><label><input type="radio" name="shortlist-example" value="selected" checked><span>${icon('check')} Selected</span></label><label><input type="radio" name="shortlist-example" value="skipped"><span>Not selected</span></label></div></fieldset>
+          <div class="rl-enrichment-record" data-lookup-state="selected">
+            <div class="rl-record-heading">${icon('mail')}<span>Business email</span></div>
+            <div class="rl-record-transition"><span>Not found yet</span>${icon('arrow')}<strong id="lookup-rule" aria-live="polite">Eligible for lookup</strong></div>
+            <div class="rl-lookup-boundary">${icon('shield')}<span id="lookup-boundary">Confirmation and budget come first.</span></div>
+          </div>
+          <figcaption id="selection-caption" aria-live="polite">Illustration. Live lookup needs confirmation.</figcaption>
+        </figure>
       </article>
       <article class="rl-feature rl-context">
         <div><h3>Introduce your offer with context.</h3><p>Turn reviewed facts and your offer into an editable draft.</p></div>
-        <figure class="rl-letter"><span class="rl-letter-subject">${icon('mail')} Research before the introduction</span><p>Hi there,</p><p>OpenReachOut brings your shortlist and email drafts together. Review the research, edit the wording, and send from your own inbox.</p><p>Would you like to see the workflow?</p><figcaption>Example introduction, not a sent message.</figcaption></figure>
+        <figure class="rl-letter rl-story"><div class="rl-story-top"><span>From context to introduction</span><button type="button" class="rl-replay" data-replay aria-label="Replay draft composition">Replay ${icon("arrow")}</button></div><div class="rl-draft-sources"><span>${icon("filter")} Your offer</span><span>${icon("check")} Reviewed context</span></div><div class="rl-paper-sheet"><span class="rl-letter-subject">${icon('mail')} Research before the introduction</span><p>Hi there,</p><p class="rl-draft-body">OpenReachOut brings <mark>research and personal drafts together.</mark> Review each introduction, then <mark>send from your own inbox.</mark></p><p>Would you like to see the workflow?</p></div><figcaption>Example introduction. Nothing sent.</figcaption></figure>
       </article>
     </div>
   </div>
 </section>
 <section class="rl-models rl-wrap" aria-labelledby="models-title">
-  <div class="rl-model-copy"><h2 id="models-title">Your choice<br> of AI.</h2><p>Use Gemini, OpenAI, Claude, or a compatible model for drafting.</p><a class="rl-text-link" href="/app/settings">Choose in workspace settings ${icon('diagonal')}</a></div>
+  <div class="rl-model-copy"><h2 id="models-title">Your choice<br> of AI.</h2><p>Draft with Gemini, OpenAI, Claude, or your compatible model.</p><a class="rl-text-link" href="/app/settings">Choose in workspace settings ${icon('diagonal')}</a></div>
   <div class="rl-provider-explorer">
     <fieldset><legend>Explore drafting providers</legend><div class="rl-provider-options">${[['gemini','Gemini'],['openai','OpenAI'],['claude','Claude'],['compatible','Your model']].map(([id,label])=>`<label><input type="radio" name="provider-preview" value="${id}" ${id==='gemini'?'checked':''}><span>${label}${icon('check')}</span></label>`).join('')}</div></fieldset>
-    <div class="rl-provider-detail" aria-live="polite"><span class="rl-provider-symbol" aria-hidden="true">${icon('sparkles')}</span><h3 id="provider-title">Draft with Gemini.</h3><p id="provider-description">Use your configured Gemini model to write an introduction from the facts you supply.</p><span class="rl-provider-note">Your drafts stay editable. You decide what to send.</span></div>
+    <div class="rl-provider-detail" aria-live="polite"><span class="rl-provider-symbol" aria-hidden="true">${icon('sparkles')}</span><h3 id="provider-title">Draft with Gemini.</h3><p id="provider-description">Draft introductions with your configured Gemini model and the facts you supply.</p><span class="rl-provider-note">Edit every draft before sending.</span></div>
   </div>
 </section>
 <section class="rl-handoff" id="your-email-app" aria-labelledby="handoff-title"><div class="rl-wrap rl-handoff-grid">
-  <div><h2 id="handoff-title">The last click<br>is yours.</h2><p>Export a CSV, copy your draft, or open a compose window. You review and send from your own email app.</p><a class="rl-text-link" href="/app/drafts">Open your drafts ${icon('diagonal')}</a></div>
+  <div><h2 id="handoff-title">The last click<br>is yours.</h2><p>Export, copy, or open your draft in your email app. You send it there.</p><a class="rl-text-link" href="/app/drafts">Open your drafts ${icon('diagonal')}</a></div>
   <div class="rl-delivery" aria-label="Take your reviewed drafts to Gmail, Outlook, your default email app, or CSV export"><div class="rl-delivery-source">${icon('mail')}<span>Your reviewed draft</span></div><div class="rl-delivery-path" aria-hidden="true"></div><ul><li>Gmail ${icon('diagonal')}</li><li>Outlook ${icon('diagonal')}</li><li>Your email app ${icon('diagonal')}</li><li>CSV export ${icon('download')}</li></ul><p>No mailbox connection. No automatic sending.</p></div>
 </div></section>
 <section class="rl-questions" id="questions" aria-labelledby="questions-title"><div class="rl-wrap rl-question-grid"><h2 id="questions-title">Before your<br> first search.</h2><div>
-  <details><summary>When do I need the password? ${icon('arrow')}</summary><p>Enter and review your audience without it. The owner password is required before paid research and access to saved work.</p></details>
-  <details><summary>Where do the leads come from? ${icon('arrow')}</summary><p>Treg provides live research results. You review the returned details and source evidence. Availability and completeness vary by provider.</p></details>
-  <details><summary>Can I control the spending? ${icon('arrow')}</summary><p>Confirm a ceiling before discovery or enrichment. The workspace tracks Treg spending. AI provider billing is separate.</p></details>
-  <details><summary>Does OpenReachOut send emails? ${icon('arrow')}</summary><p>No. It prepares editable drafts and hands them to your email app. You make the final decision to send.</p></details>
+  <details><summary>When do I need the password? ${icon('arrow')}</summary><p>Review requirements freely. The owner password protects paid research and saved work.</p></details>
+  <details><summary>Where do the leads come from? ${icon('arrow')}</summary><p>Treg supplies results and available source evidence. Coverage varies by provider.</p></details>
+  <details><summary>Can I control the spending? ${icon('arrow')}</summary><p>Confirm a spending ceiling. Treg spending is tracked; AI billing is separate.</p></details>
+  <details><summary>Does OpenReachOut send emails? ${icon('arrow')}</summary><p>Drafts open in your email app. You review and send.</p></details>
 </div></div></section>`;
 
 const providers={
-  gemini:['Draft with Gemini.','Use your configured Gemini model to write an introduction from the facts you supply.'],
+  gemini:['Draft with Gemini.','Draft introductions with your configured Gemini model and the facts you supply.'],
   openai:['Draft with OpenAI.','Use an OpenAI model to prepare a subject and personal introduction, then review and edit both.'],
   claude:['Draft with Claude.','Use Claude for the same research-backed drafting flow, with your offer, context, and tone.'],
   compatible:['Bring your own model.','Connect a compatible service or local model. Configure its endpoint and credentials on the server.']
 };
 
 export function connectSections(root) {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const landing=root.querySelector('.reach-landing'),motionButton=root.querySelector('#card-motion');
+  let motionEnabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{const saved=localStorage.getItem('openreachout-card-motion');if(saved!==null)motionEnabled=saved==='on';}catch{}
+  const setMotion=(enabled,replay=false)=>{
+    motionEnabled=enabled;landing.classList.toggle('rl-card-motion',enabled);
+    motionButton.setAttribute('aria-pressed',String(enabled));
+    motionButton.textContent=enabled?'Pause animations':'Play animations';
+    root.querySelectorAll('[data-replay]').forEach(button=>button.disabled=!enabled);
+    if(enabled&&replay)root.querySelectorAll('.rl-story').forEach(story=>{story.classList.remove('rl-playing');void story.offsetWidth;story.classList.add('rl-playing');});
+  };
+  setMotion(motionEnabled);
+  motionButton.onclick=()=>{setMotion(!motionEnabled,true);try{localStorage.setItem('openreachout-card-motion',motionEnabled?'on':'off');}catch{}};
+  root.querySelectorAll('[data-replay]').forEach(button=>button.onclick=()=>{
+    const story=button.closest('.rl-story');
+    story.classList.remove('rl-playing');
+    void story.offsetWidth;
+    story.classList.add('rl-playing');
+  });
+  root.querySelectorAll('[name="shortlist-example"]').forEach(input=>input.onchange=()=>{
+    const selected=input.value==='selected',record=root.querySelector('.rl-enrichment-record');
+    record.dataset.lookupState=selected?'selected':'skipped';
+    record.classList.remove('rl-state-change');void record.offsetWidth;record.classList.add('rl-state-change');
+    root.querySelector('#lookup-rule').textContent=selected?'Eligible for lookup':'Skip this lead';
+    root.querySelector('#lookup-boundary').textContent=selected?'Confirmation and budget come first.':'Unselected leads are excluded from enrichment.';
+  });
+  if ('IntersectionObserver' in window) {
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(entry.isIntersecting){entry.target.classList.add('rl-revealed');observer.unobserve(entry.target);}
+      entry.target.classList.toggle('rl-in-view',entry.isIntersecting);if(entry.isIntersecting){entry.target.classList.add('rl-revealed');if(motionEnabled)entry.target.querySelector('.rl-story')?.classList.add('rl-playing');}
     }),{threshold:.12});
     root.querySelectorAll('.rl-feature').forEach(feature=>observer.observe(feature));
     // Navigation removes the page; stop observing detached elements as well.
@@ -90,7 +124,7 @@ export function connectSections(root) {
       if(!response.ok)throw Error(data.error||'Could not interpret the brief. Try again.');
       const criteria=data.list.criteria;
       root.querySelectorAll('#criteria-fields dd').forEach((field,index)=>{field.textContent=[criteria.industry,criteria.geography,criteria.roles][index]||'Review in workspace';});
-      status.textContent='Suggested from the brief. Review before researching.';
+      root.querySelector('#criteria-fields').classList.add('rl-fields-ready');status.textContent='Suggested from the brief. Review before researching.';
     }catch(error){status.textContent=error.message;}
     finally{button.disabled=false;button.removeAttribute('aria-busy');}
   };
