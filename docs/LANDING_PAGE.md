@@ -40,3 +40,11 @@ node C:/Users/Harsh/.agents/skills/hallmark/scripts/sloplint.mjs .hallmark/audit
 ```
 
 Font and icon notices are in `THIRD_PARTY_LICENSES.md` and the font asset directory.
+
+## Feature-scene refinement, December 2
+
+Revisited Lusha's enrichment, prospecting, and scoring scenes in the browser, then Spectrum's focused search interaction. Feature visuals now show a specific input, rule, and outcome. Upright foreground surfaces and offset sheet edges provide depth; floating, rocking, and rotating loops were removed following review.
+
+Criteria fade in after the real preview response. Qualification outlines advance through the checks in order. Selecting or excluding the illustrative lead updates lookup eligibility and highlights the changed field. Draft highlights follow the source-context composition. These are short state transitions, with no billable evaluation simulated or triggered.
+
+The motion control defaults to the device preference and remembers an explicit user choice locally. Replay controls follow that choice. Verified replay, motion pause/play, real criteria output, selection consequences, fixed panel transforms, contrast on the dark scene, and responsive overflow at 320, 390, 768, and 1280 pixels. JavaScript syntax, diff checks, and static design inspection pass; the existing headless-render limitation remains unchanged.
