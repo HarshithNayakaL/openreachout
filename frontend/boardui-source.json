@@ -1,0 +1,137 @@
+[
+  {
+    "item": "button",
+    "file": "components/base/buttons/button.tsx",
+    "source": "https://www.boardui.com/r/button.json"
+  },
+  {
+    "item": "checkbox",
+    "file": "components/base/checkbox/checkbox-glyph.tsx",
+    "source": "https://www.boardui.com/r/checkbox.json"
+  },
+  {
+    "item": "checkbox",
+    "file": "components/base/checkbox/checkbox.tsx",
+    "source": "https://www.boardui.com/r/checkbox.json"
+  },
+  {
+    "item": "chevrons",
+    "file": "components/foundations/icons/chevrons.tsx",
+    "source": "https://www.boardui.com/r/chevrons.json"
+  },
+  {
+    "item": "chip",
+    "file": "components/base/badges/chip.tsx",
+    "source": "https://www.boardui.com/r/chip.json"
+  },
+  {
+    "item": "close-button",
+    "file": "components/base/buttons/close-button.tsx",
+    "source": "https://www.boardui.com/r/close-button.json"
+  },
+  {
+    "item": "cx",
+    "file": "utils/cx.ts",
+    "source": "https://www.boardui.com/r/cx.json"
+  },
+  {
+    "item": "direction",
+    "file": "components/foundations/direction/direction.tsx",
+    "source": "https://www.boardui.com/r/direction.json"
+  },
+  {
+    "item": "directional-icon",
+    "file": "utils/directional-icon.ts",
+    "source": "https://www.boardui.com/r/directional-icon.json"
+  },
+  {
+    "item": "globals",
+    "file": "styles/globals.css",
+    "source": "https://www.boardui.com/r/globals.json"
+  },
+  {
+    "item": "input",
+    "file": "components/base/input/hint-text.tsx",
+    "source": "https://www.boardui.com/r/input.json"
+  },
+  {
+    "item": "input",
+    "file": "components/base/input/input.tsx",
+    "source": "https://www.boardui.com/r/input.json"
+  },
+  {
+    "item": "input",
+    "file": "components/base/input/label.tsx",
+    "source": "https://www.boardui.com/r/input.json"
+  },
+  {
+    "item": "modal",
+    "file": "components/base/modal/modal.tsx",
+    "source": "https://www.boardui.com/r/modal.json"
+  },
+  {
+    "item": "number-field",
+    "file": "components/base/number-field/number-field.tsx",
+    "source": "https://www.boardui.com/r/number-field.json"
+  },
+  {
+    "item": "scroll-fade",
+    "file": "components/foundations/scroll-fade/scroll-fade.tsx",
+    "source": "https://www.boardui.com/r/scroll-fade.json"
+  },
+  {
+    "item": "select",
+    "file": "components/base/dropdown/menu-styles.ts",
+    "source": "https://www.boardui.com/r/select.json"
+  },
+  {
+    "item": "select",
+    "file": "components/base/select/select.tsx",
+    "source": "https://www.boardui.com/r/select.json"
+  },
+  {
+    "item": "skeleton",
+    "file": "components/base/skeleton/skeleton.tsx",
+    "source": "https://www.boardui.com/r/skeleton.json"
+  },
+  {
+    "item": "spinner",
+    "file": "components/base/spinner/spinner.tsx",
+    "source": "https://www.boardui.com/r/spinner.json"
+  },
+  {
+    "item": "table",
+    "file": "components/base/table/table.tsx",
+    "source": "https://www.boardui.com/r/table.json"
+  },
+  {
+    "item": "tabs",
+    "file": "components/base/tabs/pill-tab.tsx",
+    "source": "https://www.boardui.com/r/tabs.json"
+  },
+  {
+    "item": "tabs",
+    "file": "components/base/tabs/tabs.tsx",
+    "source": "https://www.boardui.com/r/tabs.json"
+  },
+  {
+    "item": "textarea",
+    "file": "components/base/textarea/textarea.tsx",
+    "source": "https://www.boardui.com/r/textarea.json"
+  },
+  {
+    "item": "theme",
+    "file": "styles/theme.css",
+    "source": "https://www.boardui.com/r/theme.json"
+  },
+  {
+    "item": "typography",
+    "file": "styles/typography.css",
+    "source": "https://www.boardui.com/r/typography.json"
+  },
+  {
+    "item": "use-dismiss-on-outside-press",
+    "file": "utils/use-dismiss-on-outside-press.ts",
+    "source": "https://www.boardui.com/r/use-dismiss-on-outside-press.json"
+  }
+]
