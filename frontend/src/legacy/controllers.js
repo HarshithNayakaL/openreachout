@@ -120,3 +120,4 @@ export async function renderLegacy(root,path,settings,lists){
   if(/^\/app\/lists\/[^/]+$/.test(path))return listPage(root,path.split('/')[3]);
   root.innerHTML=empty('Page not found','Return to your research.','search','<a href="/app" class="btn primary">Research</a>');
 }
+export {toast as notify};

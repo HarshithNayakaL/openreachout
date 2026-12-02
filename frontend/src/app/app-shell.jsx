@@ -1,0 +1,78 @@
+import React from 'react';
+import {LayoutDashboard,ListChecks,Mail,Settings2,Coins,Search,ExternalLink,ShieldCheck,BookOpen} from 'lucide-react';
+import {Sidebar,SidebarContent,SidebarFooter,SidebarGroup,SidebarGroupContent,SidebarGroupLabel,SidebarHeader,SidebarInset,SidebarMenu,SidebarMenuBadge,SidebarMenuButton,SidebarMenuItem,SidebarProvider,SidebarTrigger} from '@/components/ui/sidebar';
+import {Breadcrumb,BreadcrumbItem,BreadcrumbLink,BreadcrumbList,BreadcrumbPage,BreadcrumbSeparator} from '@/components/ui/breadcrumb';
+import {Separator} from '@/components/ui/separator';
+import {Button} from '@/components/ui/button';
+import {Badge} from '@/components/ui/badge';
+import {Progress} from '@/components/ui/progress';
+import {Kbd} from '@/components/ui/kbd';
+import {TooltipProvider} from '@/components/ui/tooltip';
+import {ProductMark} from '../ui/brand';
+
+const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
+const nav=[
+  {section:'Workspace',items:[['Research','/app',LayoutDashboard],['Lists','/app/lists',ListChecks],['Drafts','/app/drafts',Mail]]},
+  {section:'Configure',items:[['Settings','/app/settings',Settings2]]},
+];
+
+// Shell after shadcndashboard Sidebar 01 + Dashboard Header 01.
+export function AppShell({active,crumbs,data,go,onSearch,children}){
+  const settings=data?.settings||{},auth=data?.access?.authenticated;
+  const budget=settings.budget_micro||0,used=(settings.spent_micro||0)+(settings.reserved_micro||0),share=budget?Math.min(100,Math.round(used/budget*100)):0;
+  const counts={'/app/lists':auth?settings.saved_lists:undefined,'/app/drafts':auth?settings.saved_drafts:undefined};
+  const link=url=>event=>{event.preventDefault();go(url);};
+  return <TooltipProvider><SidebarProvider>
+    <Sidebar variant="inset" collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" render={<a href="/" onClick={link('/')}/>}>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground [&_svg]:size-4"><ProductMark/></span>
+          <span className="grid flex-1 text-left leading-tight"><span className="truncate font-semibold">openreachout</span><span className="truncate text-xs text-muted-foreground">Local workspace</span></span>
+        </SidebarMenuButton></SidebarMenuItem></SidebarMenu>
+      </SidebarHeader>
+      <SidebarContent>
+        {nav.map(group=><SidebarGroup key={group.section}><SidebarGroupLabel>{group.section}</SidebarGroupLabel><SidebarGroupContent><SidebarMenu>
+          {group.items.map(([label,url,Icon])=><SidebarMenuItem key={url}>
+            <SidebarMenuButton isActive={active===url} tooltip={label} render={<a href={url} onClick={link(url)}/>}><Icon/><span>{label}</span></SidebarMenuButton>
+            {counts[url]!==undefined&&<SidebarMenuBadge>{counts[url]}</SidebarMenuBadge>}
+          </SidebarMenuItem>)}
+        </SidebarMenu></SidebarGroupContent></SidebarGroup>)}
+        <SidebarGroup className="mt-auto"><SidebarGroupContent><SidebarMenu>
+          <SidebarMenuItem><SidebarMenuButton tooltip="Documentation" render={<a href="https://github.com/HarshithNayakaL/openreachout#readme" target="_blank" rel="noopener noreferrer"/>}><BookOpen/><span>Documentation</span></SidebarMenuButton></SidebarMenuItem>
+        </SidebarMenu></SidebarGroupContent></SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+        {auth?<div className="flex flex-col gap-3 rounded-lg border bg-background p-3">
+          <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 font-medium"><Coins className="size-4"/>Research budget</span><span className="font-medium tabular-nums">{share}%</span></div>
+          <Progress value={share} className="h-1.5"/>
+          <p className="text-center text-xs text-muted-foreground">{money(used)} of {money(budget)} used</p>
+          <Button variant="outline" size="sm" className="w-full" onClick={()=>go('/app/settings')}>Adjust budget</Button>
+        </div>:<div className="flex gap-2 rounded-lg border bg-background p-3 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0"/>Saved work unlocks with the owner password.</div>}
+      </SidebarFooter>
+    </Sidebar>
+    <SidebarInset>
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <SidebarTrigger className="-ml-1"/>
+        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4"/>
+        <Breadcrumb className="hidden sm:block"><BreadcrumbList>
+          {crumbs.map(([label,url],index)=><React.Fragment key={label}>
+            {index>0&&<BreadcrumbSeparator/>}
+            <BreadcrumbItem>{url?<BreadcrumbLink render={<a href={url} onClick={link(url)}/>}>{label}</BreadcrumbLink>:<BreadcrumbPage>{label}</BreadcrumbPage>}</BreadcrumbItem>
+          </React.Fragment>)}
+        </BreadcrumbList></Breadcrumb>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" className="hidden w-64 justify-start gap-2 text-muted-foreground md:inline-flex" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
+          <Button variant="outline" size="icon" className="md:hidden" aria-label="Search" onClick={onSearch}><Search/></Button>
+          {data?.access?.local_preview&&<Badge variant="outline" className="hidden lg:inline-flex">Local preview</Badge>}
+          {data&&<Badge variant={settings.mode==='demo'?'secondary':'outline'} className={settings.mode==='demo'?'bg-amber-50 text-amber-700 border-amber-200':'text-emerald-700 border-emerald-200 bg-emerald-50'}>{settings.mode==='demo'?'Demo mode':'Live mode'}</Badge>}
+          <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden sm:inline-flex">Website<ExternalLink/></Button>
+        </div>
+      </header>
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>
+    </SidebarInset>
+  </SidebarProvider></TooltipProvider>;
+}
+
+export function PageHeader({title,description,actions}){
+  return <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>{actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>;
+}

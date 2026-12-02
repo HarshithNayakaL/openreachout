@@ -37,3 +37,9 @@ React, React DOM, React Aria Components, Tailwind CSS, Hugeicons free stroke-rou
 - BoardUI free registry items (https://www.boardui.com/r/*.json): Agent Thinking, Composer Loader, Command Palette, Kbd. Their animation rules were extracted from BoardUI globals.css into `src/components/application/boardui-agent.css`. `template-copy` is replaced by a local no-op shim.
 - Spectrum UI free registry items (https://ui.spectrumhq.in/r/*.json): Number Ticker, Text States (its CSS was moved to `text-states.css` for the CSP), Recent Activity. Dependencies: motion, lucide-react.
 - thinking-orbs (MIT, Jakub Antalik), https://libraries.dev/orbs: pipeline activity orbs.
+
+## shadcn dashboard kit (2026 redesign)
+
+- shadcndashboard (MIT, https://github.com/shadcndashboard/shadcndashboard): `src/components/ui/*` (shadcn base-nova components on Base UI), `src/hooks/use-mobile.ts`, `src/lib/utils.ts` and the theme tokens in `src/styles/shadcn.css`. App pages follow its free registry blocks: Sidebar 01, Dashboard Header 01, Datatable 01, Mail Application 01, Account Setting 01, Empty states. Block code was adapted, not copied verbatim.
+- Base UI (MIT), class-variance-authority (Apache-2.0), clsx (MIT), lucide-react (ISC), recharts (MIT), @tanstack/react-table (MIT), react-resizable-panels (MIT), tw-animate-css (MIT).
+- Geist and Geist Mono fonts (SIL OFL 1.1), served from `web/landing/fonts`.

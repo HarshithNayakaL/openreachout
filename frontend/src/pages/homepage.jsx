@@ -1,107 +1,145 @@
-import React,{Suspense,lazy,useState} from 'react';
-import {Button,ButtonLink} from '../ui/primitives';
-import {Search,Arrow,Mail,Shield,External,Verified,Building,Location,Coins,Sent,MailEdit,Target,UserSearch,Magic,Dashboard,ListIcon,Settings,Folder,People} from '../ui/icons';
-import {Brand} from '../ui/brand';
+import React,{useState} from 'react';
+import {ArrowRight,ArrowUp,Wand2,UserSearch,Target,BadgeCheck,PenLine,Send,ShieldCheck,Coins,FlaskConical,Building2,MapPin,Mail,Check,GitBranch,Sparkles,Lock,Users} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Badge} from '@/components/ui/badge';
+import {Avatar,AvatarFallback} from '@/components/ui/avatar';
+import {Accordion,AccordionContent,AccordionItem,AccordionTrigger} from '@/components/ui/accordion';
+import {Spinner} from '@/components/ui/spinner';
 import {request} from '../legacy/controllers';
 import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
+import {ProductMark} from '../ui/brand';
+import {cn} from '@/lib/utils';
 import '../components/application/boardui-agent.css';
 
-const FitRadar=lazy(()=>import('../components/charts/radar-chart'));
-const example='Founders of B2B software startups in India with teams of 10–50 people.';
-const radarAxes=['Role','Industry','Location','Company size','Evidence'];
-const radarSeries=[{name:'Example lead',values:[5,4,5,3,4]},{name:'Your brief',values:[5,5,4,4,3]}];
-const exampleLeads=[['Aarav Mehta','Co-founder','Northwind Cloud','Bengaluru','Found'],['Sara Iyer','CEO','Ledgerline','Pune','Found'],['Dev Kapoor','Founder','Fieldnote','Mumbai','Not found'],['Nisha Rao','Co-founder','Brightpath','Hyderabad','Found']];
-const initials=name=>name.split(' ').map(part=>part[0]).join('');
+const templates=[['SaaS founders','Founders of B2B SaaS startups in India with 10–50 people'],['Agency owners','Owners of independent marketing agencies in London serving B2B companies'],['Sales leaders','Heads of sales at US software startups with 20–100 people']];
+const leads=[['Aarav Mehta','Co-founder','Northwind Cloud','Found'],['Sara Iyer','CEO','Ledgerline','Found'],['Dev Kapoor','Founder','Fieldnote','Searching'],['Nisha Rao','Co-founder','Brightpath','Found']];
+const Kicker=({children})=><p className="text-sm text-muted-foreground">[ {children} ]</p>;
+const Pill=({children,onClick,href})=>{const inner=<>{children}<span className="flex size-6 items-center justify-center rounded-full bg-white text-violet-700"><ArrowRight className="size-3.5"/></span></>;const cls='inline-flex h-12 items-center gap-3 rounded-full bg-violet-600 pl-6 pr-3 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_#7c3aed99] transition hover:bg-violet-700';return href?<a href={href} onClick={onClick} className={cls}>{inner}</a>:<button type="button" onClick={onClick} className={cls}>{inner}</button>;};
 
 export function Homepage({navigate}){
-  const [submitted,setSubmitted]=useState(''),[query,setQuery]=useState(example),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const start=()=>navigate('/app',{landingBrief:query});
+  const [query,setQuery]=useState(''),[submitted,setSubmitted]=useState(''),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const start=(brief=query)=>navigate('/app',{landingBrief:brief});
   const appLink=event=>{event.preventDefault();start();};
-  const extract=async()=>{
-    if(busy)return;if(query.trim().length<10){setError('Describe an audience in at least 10 characters.');return;}
-    setBusy(true);setError('');setResult(null);setSubmitted(query);
-    try{const data=await request('/requirements/preview',{requirements:query,desired_count:10});setResult(data.list.criteria);}catch(error){setError(error.message);}finally{setBusy(false);}
+  const interpret=async event=>{
+    event?.preventDefault();const text=query.trim();if(busy)return;
+    if(text.length<10){setError('Describe an audience in at least 10 characters.');return;}
+    setBusy(true);setError('');setResult(null);setSubmitted(text);
+    try{const data=await request('/requirements/preview',{requirements:text,desired_count:10});setResult(data.list.criteria);}catch(problem){setError(problem.message);}finally{setBusy(false);}
   };
-  return <div className="ora-site">
-    <header className="ora-site-header"><div className="ora-container ora-site-bar"><Brand navigate={navigate}/>
-      <nav aria-label="Website navigation"><a href="#product">Product</a><a href="#try">Try it</a><a href="#control">Control</a><a href="#faq">FAQ</a></nav>
-      <div className="ora-site-actions"><a className="ora-ghost-link" href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer">GitHub</a><ButtonLink href="/app" onClick={appLink}>Open the app</ButtonLink></div></div></header>
-    <main>
-      <section className="ora-hero"><div className="ora-container">
-        <ul className="ora-badges" aria-label="Highlights"><li>Open source</li><li>Runs on your machine</li><li>No mailbox access</li></ul>
-        <h1>Find the right people and write the first email they’ll read</h1>
-        <p>Describe an audience, review real leads with their evidence, and draft personal introductions you send from your own inbox.</p>
-        <div className="ora-hero-actions"><Button onClick={start}>Start researching</Button><a className="ora-outline-link" href="#try">Try the brief interpreter</a></div>
-        <AppPreview/>
-      </div></section>
+  return <div className="min-h-screen bg-[#e9eaee] p-2 font-sans text-foreground sm:p-3">
+    <div className="overflow-hidden rounded-[22px] bg-background">
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+        <a href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a>
+        <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex" aria-label="Website navigation">{[['How it works','#how'],['Features','#features'],['Compare','#compare'],['FAQ','#faq']].map(([label,href])=><a key={href} href={href} className="hover:text-foreground">{label}</a>)}</nav>
+        <div className="ml-auto flex items-center gap-2"><Button variant="ghost" render={<a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer"/>} className="hidden sm:inline-flex"><GitBranch/>GitHub</Button><Button className="h-9 rounded-full px-4" render={<a href="/app" onClick={appLink}/>}>Open the app</Button></div>
+      </div></header>
 
-      <section className="ora-logos" aria-label="Connects with"><div className="ora-container"><span>Connects with</span><ul>{['Treg','Gemini','OpenAI','Claude','Gmail','Outlook','CSV'].map(name=><li key={name}>{name}</li>)}</ul></div></section>
-
-      <section id="product" className="ora-section"><div className="ora-container">
-        <SectionHead kicker="Workflow" title="From a sentence to a shortlist to a first email" text="Each step shows what it found and what it costs before anything is saved or sent."/>
-        <div className="ora-feature-grid">
-          <Card Icon={UserSearch} title="Find people that match" note="Example" className="is-wide"><p className="ora-card-text">Treg searches with strict filters. Missing fields and partial matches stay visible.</p>
-            <table className="ora-table"><thead><tr><th>Name</th><th>Company</th><th>Location</th><th>Email</th></tr></thead><tbody>{exampleLeads.slice(0,3).map(row=><tr key={row[0]}><td><span className="ora-person"><span className="ora-initials">{initials(row[0])}</span>{row[0]}</span></td><td>{row[2]}</td><td>{row[3]}</td><td><span className={`ora-badge ${row[4]==='Found'?'is-positive':''}`}>{row[4]}</span></td></tr>)}</tbody></table></Card>
-          <Card Icon={Target} title="Check the fit" note="Example"><p className="ora-card-text">Optional Gemini qualification scores each lead against your brief.</p><Suspense fallback={<div className="ora-radar"/>}><FitRadar indicators={radarAxes} series={radarSeries} label="Example fit profile comparing a lead with a brief"/></Suspense></Card>
-          <Card Icon={Verified} title="Enrich only your shortlist" note="Example"><p className="ora-card-text">Email lookup is a separate, confirmed step with its own ceiling.</p>
-            <ul className="ora-rows">{[['a.mehta@northwind.example','Found'],['sara@ledgerline.example','Found'],['dev@fieldnote.example','Not found']].map(([email,state])=><li key={email}><Mail/><span>{email}</span><span className={`ora-badge ${state==='Found'?'is-positive':''}`}>{state}</span></li>)}</ul></Card>
-          <Card Icon={MailEdit} title="Draft with the model you choose" note="Example" className="is-wide"><p className="ora-card-text">OpenAI, Gemini, Claude, or a compatible local model. Every draft stays editable.</p>
-            <div className="ora-mail"><div className="ora-mail-row"><span>To</span>a.mehta@northwind.example</div><div className="ora-mail-row"><span>Subject</span><strong>Northwind’s move into mid-market</strong></div><p>Hi Aarav, I saw Northwind just opened a Pune office for mid-market accounts. We help teams that size keep outbound personal without adding headcount…</p></div></Card>
-        </div></div></section>
-
-      <section id="try" className="ora-section ora-band"><div className="ora-container ora-split">
-        <SectionHead kicker="Try it now" title="See how your brief becomes search criteria" text="This runs the real interpreter on this server. No lookup happens and nothing is charged."/>
-        <div className="ora-card ora-chat">
-          <div className="ora-card-head"><Magic/><span>Brief interpreter</span><span className="ora-badge">Free</span></div>
-          <div className="ora-chat-log" aria-live="polite">
-            <div className="ora-msg is-agent"><p>Tell me who you want to reach and I’ll turn it into search criteria you can edit.</p></div>
-            {submitted&&<div className="ora-msg is-user"><p>{submitted}</p></div>}
-            {busy&&<div className="ora-msg is-agent"><AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/></div>}
-            {error&&<div className="ora-msg is-agent"><p>{error}</p></div>}
-            {result&&!busy&&<div className="ora-msg is-agent"><div>
-              <dl className="ora-criteria">{[['Roles',result.roles,UserSearch],['Industry',result.industry,Building],['Location',result.geography,Location],['Company type',result.company_type,Target]].map(([label,value,Icon])=><div key={label}><dt><Icon/>{label}</dt><dd className={value?'':'is-empty'}>{value||'Add during review'}</dd></div>)}</dl>
-              <Button variant="secondary" onClick={start} trailingIcon={Arrow}>Use this brief in the app</Button></div></div>}
+      <main>
+        <section className="relative px-5 pt-16 pb-10 text-center">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_top,#000_20%,transparent_70%)] opacity-60"/>
+          <div className="relative mx-auto max-w-4xl">
+            <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-sm shadow-xs"><span className="rounded-full bg-violet-600 px-2 py-0.5 text-xs font-medium text-white">Open source</span>Runs on your machine. No mailbox access.</div>
+            <Kicker>For founders and small B2B teams</Kicker>
+            <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.045em]">Find the right people.<br/><span className="text-muted-foreground">Write the email they’ll read.</span></h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">Describe an audience, review real leads with their evidence, and draft personal introductions you send from your own inbox.</p>
+            <form onSubmit={interpret} className="mx-auto mt-9 max-w-2xl text-left">
+              <div className="rounded-2xl border bg-card p-2 shadow-[0_20px_50px_-24px_#4c1d9566] ring-1 ring-black/5">
+                <label htmlFor="hero-brief" className="sr-only">Who do you want to reach?</label>
+                <textarea id="hero-brief" value={query} onChange={event=>{setQuery(event.target.value);setError('');}} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();interpret();}}} rows={2} maxLength={4000} placeholder="Who do you want to reach? Try: Founders of B2B SaaS startups in India with 10–50 people" className="w-full resize-none bg-transparent px-3 pt-2 text-base outline-none placeholder:text-muted-foreground/70"/>
+                <div className="flex flex-wrap items-center gap-2 px-1 pb-1">{templates.map(([title,text])=><Button key={title} type="button" variant="outline" size="sm" className="rounded-full" onClick={()=>{setQuery(text);setError('');}}><Wand2/>{title}</Button>)}<Button type="submit" size="icon-lg" className="ml-auto rounded-full bg-violet-600 text-white hover:bg-violet-700" disabled={busy} aria-label="Interpret brief">{busy?<Spinner/>:<ArrowUp/>}</Button></div>
+              </div>
+              <div className="mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-b-2xl border border-t-0 bg-muted/60 px-4 py-2 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-3.5 text-emerald-600"/>Free brief check, nothing is searched</span><span className="flex items-center gap-1.5"><Lock className="size-3.5"/>Password before paid research</span></div>
+              <div aria-live="polite">{(busy||error||result)&&<div className="mt-4 rounded-xl border bg-card p-4 text-sm">
+                {submitted&&<p className="mb-3 text-muted-foreground">“{submitted}”</p>}
+                {busy&&<AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/>}
+                {error&&<p className="text-destructive">{error}</p>}
+                {result&&!busy&&<><dl className="grid grid-cols-2 gap-2">{[['Roles',result.roles,UserSearch],['Industry',result.industry,Building2],['Location',result.geography,MapPin],['Company type',result.company_type,Target]].map(([label,value,Icon])=><div key={label} className="rounded-lg border bg-muted/30 px-3 py-2"><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5"/>{label}</dt><dd className={cn('mt-0.5 font-medium',!value&&'font-normal text-muted-foreground')}>{value||'Add during review'}</dd></div>)}</dl><Button className="mt-3" onClick={()=>start(submitted)}>Use this brief in the app<ArrowRight/></Button></>}
+              </div>}</div>
+            </form>
           </div>
-          <form className="ora-chat-input" onSubmit={event=>{event.preventDefault();extract();}}><label className="sr-only" htmlFor="ora-try-brief">Who do you want to reach?</label><input id="ora-try-brief" value={query} maxLength={4000} onChange={event=>{setQuery(event.target.value);setError('');}} placeholder="Who do you want to reach?"/><button type="submit" disabled={busy} aria-label="Send brief"><Arrow/></button></form>
-        </div></div></section>
+        </section>
 
-      <section id="control" className="ora-section"><div className="ora-container">
-        <SectionHead kicker="Control" title="Nothing is spent or sent without you"/>
-        <div className="ora-control-grid">
-          <ControlItem Icon={Coins} title="Ceilings, not surprises" text="Confirm a per-search maximum. The server enforces a total research budget and stores every receipt."/>
-          <ControlItem Icon={Shield} title="Password before paid work" text="Reviewing a brief is free. Research, saved lists and settings sit behind the owner password."/>
-          <ControlItem Icon={Sent} title="You press send" text="Copy, export to CSV, or open Gmail, Outlook or your mail app. No mailbox connection."/>
-          <ControlItem Icon={Magic} title="Labelled demo mode" text="Try the whole flow with fictional people at .example domains. Demo and live never mix."/>
-        </div></div></section>
+        <section className="px-3 pb-6"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#8b7cf6,#6d5ef0_40%,#c7c2fb)] px-4 pt-16 pb-20 sm:px-10">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff40_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(#000,transparent_80%)]"/>
+          <p className="absolute top-4 right-5 rounded-md bg-white/20 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white uppercase">Example data</p>
+          <div className="relative mx-auto mb-6 flex w-fit items-center gap-3 rounded-full bg-white/85 py-1.5 pr-1.5 pl-2 text-sm shadow-lg backdrop-blur"><Avatar className="size-7"><AvatarFallback className="bg-violet-100 text-xs text-violet-700">F</AvatarFallback></Avatar><span><b className="font-semibold">Finder</b> found 24 leads for Founders · India</span><span className="rounded-full bg-neutral-900 px-3 py-1 text-xs text-white">Review</span></div>
+          <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_1.35fr_1fr]">
+            <div className="rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur lg:mb-10">
+              <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 font-medium"><PenLine className="size-4 text-violet-600"/>Draft</span><span className="text-xs text-muted-foreground">2 of 24</span></div>
+              <div className="mt-3 flex items-center gap-2.5"><Avatar className="size-9"><AvatarFallback>AM</AvatarFallback></Avatar><div><p className="text-sm font-medium">Aarav Mehta</p><p className="text-xs text-muted-foreground">Northwind Cloud</p></div><Badge variant="outline" className="ml-auto border-emerald-200 bg-emerald-50 text-emerald-700">Strong fit</Badge></div>
+              <p className="mt-3 rounded-xl bg-muted/70 p-3 text-sm">Hi Aarav, saw Northwind opened a Pune office for mid-market teams. Would a 15-minute call be useful?</p>
+              <div className="mt-3 flex items-center gap-2"><span className="flex rounded-full bg-muted p-0.5 text-xs"><span className="rounded-full bg-white px-2.5 py-1 shadow-xs">Warm</span><span className="px-2.5 py-1 text-muted-foreground">Direct</span></span><span className="ml-auto flex items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1.5 text-xs text-white"><Send className="size-3"/>Open in Gmail</span></div>
+            </div>
+            <div className="rounded-2xl bg-white/95 p-5 shadow-2xl backdrop-blur">
+              <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm font-medium"><Users className="size-4 text-violet-600"/>Founders · B2B SaaS · India</span><span className="flex rounded-full bg-muted p-0.5 text-xs"><span className="rounded-full bg-white px-2.5 py-1 shadow-xs">Leads</span><span className="px-2.5 py-1 text-muted-foreground">Drafts</span></span></div>
+              <p className="mt-3 flex items-baseline gap-2"><span className="text-4xl font-semibold tracking-tight">24</span><span className="text-sm text-muted-foreground">leads · 18 emails found · $0.42 spent</span></p>
+              <div className="mt-4 divide-y rounded-xl border">{leads.map(([name,role,company,state])=><div key={name} className="flex items-center gap-3 px-3 py-2.5 text-sm"><Avatar className="size-7"><AvatarFallback className="text-[10px]">{name.split(' ').map(part=>part[0]).join('')}</AvatarFallback></Avatar><span className="min-w-0 flex-1"><span className="block truncate font-medium">{name}</span><span className="block truncate text-xs text-muted-foreground">{role} · {company}</span></span>{state==='Found'?<Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700"><Check/>Email</Badge>:<Badge variant="outline"><Spinner className="size-3"/>Searching</Badge>}</div>)}</div>
+            </div>
+            <div className="rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur lg:mb-16">
+              <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 font-medium"><Coins className="size-4 text-violet-600"/>Spending ceiling</span><span className="text-xs text-muted-foreground">This search</span></div>
+              <p className="mt-2 text-3xl font-semibold tracking-tight">$0.42<span className="text-base font-normal text-muted-foreground"> / $1.00</span></p>
+              <div className="mt-3 flex items-end gap-1.5">{[30,45,38,60,42,72,55,88].map((height,index)=><span key={index} className={cn('flex-1 rounded-t-md',index===7?'bg-neutral-900':'bg-violet-200')} style={{height:`${height*0.6}px`}}/>)}</div>
+              <div className="mt-3 divide-y rounded-xl border text-sm">{[['People search','$0.30'],['Email lookups','$0.12']].map(([label,value])=><div key={label} className="flex justify-between px-3 py-2"><span>{label}</span><span className="font-medium tabular-nums">{value}</span></div>)}</div>
+            </div>
+          </div>
+        </div></section>
 
-      <section id="faq" className="ora-section ora-band"><div className="ora-container ora-split">
-        <SectionHead kicker="FAQ" title="Before your first search"/>
-        <div className="ora-faq">{[
-          ['Where do the leads come from?','Treg supplies live search results and whatever evidence the source returns. Coverage varies by provider and region.'],
-          ['Can I control the cost?','Yes. You confirm a ceiling before research or enrichment. Treg spending is tracked; AI provider billing is separate.'],
-          ['Does it send emails?','No. You review editable drafts and send them from your own email application.'],
-          ['Which AI models can draft?','OpenAI, Gemini, Claude, or any OpenAI-compatible endpoint, including a local model. Only the one you select is called.']
-        ].map(([question,answer])=><details key={question}><summary>{question}<span className="ora-faq-plus" aria-hidden="true"/></summary><p>{answer}</p></details>)}</div></div></section>
+        <section className="px-5 py-14"><div className="mx-auto max-w-5xl text-center"><p className="text-sm"><b className="font-semibold">Connects with</b> <span className="text-muted-foreground">the providers you already pay for</span></p>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">{['Treg','Gemini','OpenAI','Claude','Gmail','Outlook','CSV'].map(name=><div key={name} className="flex h-20 items-center justify-center rounded-2xl bg-muted/60 text-lg font-semibold tracking-tight text-muted-foreground">{name}</div>)}</div>
+        </div></section>
 
-      <section className="ora-section"><div className="ora-container"><div className="ora-cta"><div><h2>Start with one sentence</h2><p>Describe who you want to reach. Review everything before research begins.</p></div><Button onClick={start} trailingIcon={Arrow}>Start researching</Button></div></div></section>
-    </main>
-    <footer className="ora-site-footer"><div className="ora-container"><Brand navigate={navigate}/><span>Find the people. Make the introduction.</span><a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer">GitHub <External/></a></div></footer>
-  </div>;
-}
+        <section id="how" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>How it works</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Every paid step waits for your yes</h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Four agents, one job each. Nothing moves forward until you confirm the criteria and the cost.</p></div>
+          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{[
+            ['01','Find','Treg searches with strict filters and a spending ceiling you confirm.',UserSearch,<div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs shadow-sm"><UserSearch className="size-4 text-violet-600"/>Founders · India<span className="ml-auto rounded-md bg-violet-50 px-1.5 py-0.5 text-violet-700">24</span></div>],
+            ['02','Score','Optional Gemini fit scoring before you pay to enrich.',Target,<div className="rounded-xl bg-white p-3 text-xs shadow-sm"><div className="flex justify-between"><span>Fit score</span><b>2.6 / 3</b></div><div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-full w-[86%] rounded-full bg-violet-600"/></div></div>],
+            ['03','Enrich','Find business emails only for the shortlist you choose.',BadgeCheck,<div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs shadow-sm"><Mail className="size-4"/>sara@ledgerline…<Badge variant="outline" className="ml-auto border-emerald-200 bg-emerald-50 text-emerald-700">Found</Badge></div>],
+            ['04','Draft','Your chosen model writes; you edit and send from your inbox.',PenLine,<div className="rounded-xl bg-white p-3 text-xs shadow-sm"><AgentThinking variant="wave" label="Writing draft"/></div>],
+          ].map(([step,title,text,Icon,demo])=><div key={step} className="flex flex-col rounded-3xl bg-muted/60 p-6"><div className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm"><Icon className="size-5"/></span><span className="text-sm text-muted-foreground">[ {step} ]</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p><div className="mt-6">{demo}</div></div>)}</div>
+        </div></section>
 
-function AppPreview(){
-  return <div className="ora-preview" role="img" aria-label="Illustration of the OpenReachOut research workspace with example data">
-    <div className="ora-preview-side" aria-hidden="true"><div className="ora-preview-brand"><span/>openreachout</div><small>Workspace</small>{[[Dashboard,'Research',true],[ListIcon,'Lists'],[MailEdit,'Drafts'],[Settings,'Settings']].map(([Icon,label,on])=><div key={label} className={on?'is-on':''}><Icon/>{label}</div>)}</div>
-    <div className="ora-preview-main" aria-hidden="true">
-      <div className="ora-preview-top"><div className="ora-preview-search"><Search/>Search…</div><span className="ora-badge">Example data</span></div>
-      <div className="ora-preview-body">
-        <div className="ora-preview-title"><strong>Founders of B2B SaaS in India</strong><small>10–50 people · 24 leads</small></div>
-        <div className="ora-strip">{[[Folder,'Saved lists','6'],[People,'Leads kept','142'],[MailEdit,'Drafts ready','38'],[Coins,'Budget left','$0.58']].map(([Icon,label,value])=><div key={label}><span><Icon/>{label}</span><strong>{value}</strong></div>)}</div>
-        <table className="ora-table"><thead><tr><th>Name</th><th>Role</th><th>Company</th><th>Location</th><th>Email</th></tr></thead><tbody>{exampleLeads.map(row=><tr key={row[0]}><td><span className="ora-person"><span className="ora-initials">{initials(row[0])}</span>{row[0]}</span></td><td>{row[1]}</td><td>{row[2]}</td><td>{row[3]}</td><td><span className={`ora-badge ${row[4]==='Found'?'is-positive':''}`}>{row[4]}</span></td></tr>)}</tbody></table>
-      </div>
+        <section id="features" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>Features</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Built for careful outreach, not volume</h2></div>
+          <div className="mt-12 grid gap-4 lg:grid-cols-5">
+            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-3"><h3 className="text-xl font-semibold tracking-tight">Ceilings, not surprises</h3><p className="mt-2 max-w-md text-sm text-muted-foreground">Confirm a per-search maximum. The server enforces a total budget, saves every provider receipt and never retries an uncertain paid call.</p>
+              <div className="mt-6 max-w-md rounded-2xl bg-white p-4 shadow-sm"><div className="flex justify-between text-sm"><span>Research budget</span><b>42%</b></div><div className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted"><span className="w-[34%] bg-violet-600"/><span className="w-[8%] bg-orange-400"/></div><div className="mt-2 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-violet-600"/>Spent</span><span className="flex items-center gap-1"><span className="size-2 rounded-full bg-orange-400"/>Reserved</span></div></div></div>
+            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-2"><h3 className="text-xl font-semibold tracking-tight">You press send</h3><p className="mt-2 text-sm text-muted-foreground">Copy, export CSV, or open Gmail, Outlook or your mail app. No mailbox connection.</p><div className="mt-6 flex flex-col gap-2">{['Gmail','Outlook','Default email app'].map(name=><div key={name} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm shadow-sm"><Send className="size-4 text-violet-600"/>{name}<ArrowRight className="ml-auto size-4 text-muted-foreground"/></div>)}</div></div>
+            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-2"><h3 className="text-xl font-semibold tracking-tight">Any model you trust</h3><p className="mt-2 text-sm text-muted-foreground">OpenAI, Gemini, Claude or a compatible local model. Only the one you select is called.</p><div className="mt-6 flex flex-wrap gap-2">{['OpenAI','Gemini','Claude','Local model'].map((name,index)=><span key={name} className={cn('rounded-full px-3 py-1.5 text-sm shadow-sm',index===2?'bg-neutral-900 text-white':'bg-white')}>{name}</span>)}</div></div>
+            <div className="rounded-3xl bg-muted/60 p-7 lg:col-span-3"><h3 className="text-xl font-semibold tracking-tight">Labelled demo, never mixed</h3><p className="mt-2 max-w-md text-sm text-muted-foreground">Try the whole flow with fictional people at .example domains. Demo lists and drafts stay labelled forever.</p><div className="mt-6 flex max-w-md items-center gap-3 rounded-2xl bg-white p-3 text-sm shadow-sm"><FlaskConical className="size-4 text-amber-600"/>Alex Morgan · Northstar Labs<Badge variant="outline" className="ml-auto border-amber-200 bg-amber-50 text-amber-700">Demo</Badge></div></div>
+          </div>
+        </div></section>
+
+        <section id="compare" className="border-t px-5 py-20"><div className="mx-auto max-w-5xl">
+          <div className="text-center"><Kicker>How it compares</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Own the workflow, keep your inbox yours</h2></div>
+          <div className="mt-12 overflow-x-auto"><div className="grid min-w-[720px] grid-cols-[1.1fr_1fr_1fr_1fr] gap-2 text-sm">
+            <div/>
+            <div className="rounded-t-2xl bg-violet-600 p-4 text-center text-white"><p className="font-semibold">openreachout</p><p className="text-xs text-violet-200">[ Local and reviewable ]</p></div>
+            <div className="p-4 text-center"><p className="font-semibold">Spreadsheet + chatbot</p><p className="text-xs text-muted-foreground">[ Manual ]</p></div>
+            <div className="p-4 text-center"><p className="font-semibold">Sales engagement suite</p><p className="text-xs text-muted-foreground">[ Automated sending ]</p></div>
+            {[[Coins,'Spending control','Per-search ceiling and total budget','Whatever you track by hand','Seat and credit plans'],[ShieldCheck,'Mailbox access','None. You send.','None','Connects to your mailbox'],[Sparkles,'Model choice','OpenAI, Gemini, Claude or local','One chatbot at a time','Vendor’s model'],[Check,'Evidence per lead','Sources and fit kept with each lead','Copy and paste','Varies'],[Lock,'Where data lives','SQLite on your machine','Your files','Vendor cloud']].map(([Icon,label,ours,manual,suite])=><React.Fragment key={label}>
+              <div className="flex items-center gap-2 border-t py-4 font-medium"><Icon className="size-4 text-muted-foreground"/>{label}</div>
+              <div className="border-t border-violet-500 bg-violet-600 px-4 py-4 text-white">{ours}</div>
+              <div className="border-t px-4 py-4 text-muted-foreground">{manual}</div>
+              <div className="border-t px-4 py-4 text-muted-foreground">{suite}</div>
+            </React.Fragment>)}
+          </div></div>
+        </div></section>
+
+        <section id="faq" className="border-t px-5 py-20"><div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[0.8fr_1.2fr]">
+          <div><Kicker>FAQ</Kicker><h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em]">Before your first search</h2></div>
+          <Accordion>{[['Where do the leads come from?','Treg supplies live search results and whatever evidence the source returns. Coverage varies by provider and region.'],['Can I control the cost?','Yes. You confirm a ceiling before research or enrichment. Treg spending is tracked; AI provider billing is separate.'],['Does it send emails?','No. You review editable drafts and send them from your own email application.'],['Which AI models can draft?','OpenAI, Gemini, Claude, or any OpenAI-compatible endpoint, including a local model.']].map(([question,answer])=><AccordionItem key={question} value={question}><AccordionTrigger className="text-base">{question}</AccordionTrigger><AccordionContent className="text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
+        </div></section>
+
+        <section className="px-3 pb-3"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-neutral-950 px-6 py-16 text-center text-white">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#7c3aed66,transparent_60%)]"/>
+          <div className="relative"><Kicker><span className="text-neutral-400">Start free</span></Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em]">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
+        </div></section>
+      </main>
+
+      <footer className="border-t px-5 py-12"><div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div><a href="/" className="flex items-center gap-2 font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a><p className="mt-3 max-w-xs text-sm text-muted-foreground">Find the people. Make the introduction. Open source and local-first.</p></div>
+        {[['Product',[['How it works','#how'],['Features','#features'],['Compare','#compare']]],['App',[['Research','/app'],['Lists','/app/lists'],['Drafts','/app/drafts']]],['Project',[['GitHub','https://github.com/HarshithNayakaL/openreachout'],['FAQ','#faq']]]].map(([title,links])=><div key={title}><p className="text-sm font-semibold">{title}</p><ul className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">{links.map(([label,href])=><li key={label}><a href={href} className="hover:text-foreground" {...(href.startsWith('/app')?{onClick:event=>{event.preventDefault();navigate(href);}}:{})}>{label}</a></li>)}</ul></div>)}
+      </div><div className="mx-auto mt-10 flex max-w-6xl justify-between border-t pt-6 text-xs text-muted-foreground"><span>© {new Date().getFullYear()} openreachout</span><span>MIT licensed</span></div></footer>
     </div>
   </div>;
 }
-function SectionHead({kicker,title,text}){return <div className="ora-section-head"><span className="ora-kicker">{kicker}</span><h2>{title}</h2>{text&&<p>{text}</p>}</div>;}
-function Card({Icon,title,note,className='',children}){return <article className={`ora-card ${className}`}><div className="ora-card-head"><Icon/><span>{title}</span>{note&&<span className="ora-badge">{note}</span>}</div><div className="ora-card-body">{children}</div></article>;}
-function ControlItem({Icon,title,text}){return <div className="ora-control-item"><span className="ora-icon-box"><Icon/></span><h3>{title}</h3><p>{text}</p></div>;}
