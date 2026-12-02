@@ -1,6 +1,6 @@
 # Third-party notices
 
-The local SVG path subset in `web/icons.js` is derived from Lucide icons.
+Previous versions used Lucide icons. The current workspace and landing icon subsets are Hugeicons stroke-rounded icons, covered by the MIT notice below. The earlier notices are retained for historical source attribution.
 
 ISC License (Lucide)
 
@@ -25,7 +25,7 @@ Rust dependency licenses are identified in Cargo.lock and the corresponding crat
 
 ## Hugeicons landing-page subset
 
-The landing page includes ten unmodified stroke-rounded icons from `@hugeicons/core-free-icons` 4.4.0, served locally.
+The landing page and workspace include local unmodified stroke-rounded icons from `@hugeicons/core-free-icons` 4.4.0, served locally.
 
 MIT License
 
