@@ -11,6 +11,7 @@ import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {ModelOrbit} from '../components/affect/model-orbit';
 import {AgentCursors} from '../ui/agent-cursors';
 import {AgentFlameGraph,AgentGraph,AgentFleet} from '../ui/agent-run';
+import {AgentPlan,ApprovalCard,ResearchProgress,FanOutGrid,InlineDiff} from '../ui/agent-work';
 import {ProductMark} from '../ui/brand';
 import {DitherSky,HangingLeads,AgentFlow} from '../ui/showcase';
 import {cn} from '@/lib/utils';
@@ -20,6 +21,8 @@ const templates=[['SaaS founders','Founders of B2B SaaS startups in India with 1
 const leads=[['Aarav Mehta','Co-founder','Northwind Cloud','Found'],['Sara Iyer','CEO','Ledgerline','Found'],['Dev Kapoor','Founder','Fieldnote','Searching'],['Nisha Rao','Co-founder','Brightpath','Found']];
 const Kicker=({children,className='text-muted-foreground'})=><p className={`text-sm ${className}`}>[ {children} ]</p>;
 const Pill=({children,onClick,href})=>{const inner=<>{children}<span className="flex size-6 items-center justify-center rounded-full bg-white text-violet-700"><ArrowRight className="size-3.5"/></span></>;const cls='inline-flex h-12 items-center gap-3 rounded-full bg-violet-600 pl-6 pr-3 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_#7c3aed99] transition hover:bg-violet-700';return href?<a href={href} onClick={onClick} className={cls}>{inner}</a>:<button type="button" onClick={onClick} className={cls}>{inner}</button>;};
+
+const Step=({n,title})=><p className="flex items-center gap-2 text-sm font-medium"><span className="flex size-5 items-center justify-center rounded-full bg-violet-600 text-[11px] text-white">{n}</span>{title}</p>;
 
 export function Homepage({navigate}){
   const [query,setQuery]=useState(''),[submitted,setSubmitted]=useState(''),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -112,6 +115,16 @@ export function Homepage({navigate}){
         <section className="border-t bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Agent run</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Watch the crew work.<br/><span className="text-muted-foreground">Approve every hand-off.</span></h2></div>
           <div className="mt-12"><AgentFlow/></div>
+        </div></section>
+
+        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>Agent workflow</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Plan it. Approve it.<br/><span className="text-muted-foreground">Watch it happen.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Edit the plan before anything runs, say yes to every paid step, then watch leads and emails arrive.</p></div>
+          <div className="mt-12 grid items-start gap-4 lg:grid-cols-2">
+            <div className="flex flex-col gap-4"><Step n="1" title="Review the plan"/><AgentPlan/></div>
+            <div className="flex flex-col gap-4"><Step n="2" title="Approve the spend"/><ApprovalCard/></div>
+            <div className="flex flex-col gap-4"><Step n="3" title="Leads arrive with evidence"/><ResearchProgress/></div>
+            <div className="flex flex-col gap-4"><Step n="4" title="Emails, found in parallel"/><FanOutGrid/><Step n="5" title="Accept edits one by one"/><InlineDiff/></div>
+          </div>
         </div></section>
 
         <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">

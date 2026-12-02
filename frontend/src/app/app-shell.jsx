@@ -17,6 +17,9 @@ const nav=[
 ];
 
 // Shell after shadcndashboard Sidebar 01 + Dashboard Header 01.
+import {RunningNow} from '../ui/agent-work';
+import {listItems} from './list-status';
+
 export function AppShell({active,crumbs,data,go,onSearch,children}){
   const settings=data?.settings||{},auth=data?.access?.authenticated;
   const budget=settings.budget_micro||0,used=(settings.spent_micro||0)+(settings.reserved_micro||0),share=budget?Math.min(100,Math.round(used/budget*100)):0;
@@ -65,6 +68,7 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
           <Button variant="outline" className="hidden w-44 justify-start gap-2 text-muted-foreground md:inline-flex lg:w-64" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
           <Button variant="outline" size="icon" className="md:hidden" aria-label="Search" onClick={onSearch}><Search/></Button>
           {data?.access?.local_preview&&<Badge variant="outline" className="hidden lg:inline-flex">Local preview</Badge>}
+          {data?.lists?.length>0&&<span className="hidden md:block"><RunningNow items={listItems(data.lists)} onOpen={item=>go(`/app/lists/${item.id}`)}/></span>}
           {data&&<Badge variant={settings.mode==='demo'?'secondary':'outline'} className={settings.mode==='demo'?'bg-amber-50 text-amber-700 border-amber-200':'text-emerald-700 border-emerald-200 bg-emerald-50'}>{settings.mode==='demo'?'Demo mode':'Live mode'}</Badge>}
           <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden xl:inline-flex">Website<ExternalLink/></Button>
         </div>

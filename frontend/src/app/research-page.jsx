@@ -16,6 +16,8 @@ import {request,stageRequirements,authorize} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
 import {DitherSky,AgentFlow} from '../ui/showcase';
 import {AgentFleet} from '../ui/agent-run';
+import {AwaySummary} from '../ui/agent-work';
+import {listItems} from './list-status';
 import {UserSearch as FinderIcon,PenLine as WriterIcon} from 'lucide-react';
 
 const templates=[['SaaS founders','Find founders of B2B SaaS startups in India with teams of 10–50 people.'],['Agency owners','Find owners of independent marketing agencies in London serving B2B companies.'],['Sales leaders','Find heads of sales at software startups in the United States with teams of 20–100 people.']];
@@ -104,6 +106,7 @@ export function ResearchPage({data,navigate,refresh}){
         <CardHeader className="border-b py-4"><CardTitle>Research crew</CardTitle><CardDescription>Each agent is one step you approve. Status comes from your setup and saved lists.</CardDescription><CardAction><Button variant="outline" size="sm" onClick={()=>navigate('/app/settings')}>Configure</Button></CardAction></CardHeader>
         <CardContent className="bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] py-8"><AgentFlow label="Research crew status" data={crewData} footer={<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>{money(spent+reserved)} of {money(budget)}</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Users className="size-3.5"/>{settings.saved_leads||0} leads</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>{settings.saved_drafts||0} drafts</span></>}/></CardContent>
       </Card>
+      <AwaySummary items={listItems(lists)} onOpen={item=>navigate(`/app/lists/${item.id}`)}/>
       {fleet.length>0&&<AgentFleet runs={fleet} example={false}/>}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
