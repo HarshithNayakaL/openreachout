@@ -1,6 +1,6 @@
 {
   "target": "/",
-  "status": "built and browser verified",
+  "status": "full frontend redesigned and browser verified",
   "brand": "OpenReachOut",
   "audience": "Founders and small B2B teams researching prospects and preparing personal email drafts",
   "primary_action": "Start researching, linking to /app",
@@ -26,7 +26,8 @@
     "Existing research and drafting APIs",
     "Public requirements form",
     "Password dialog before protected actions",
-    "Workspace routes and handlers"
+    "Workspace routes and handlers",
+    "Stored data and unsaved-edit protection"
   ],
   "introduce": [
     "Landing-only markup and styles",
@@ -56,11 +57,15 @@
     ]
   },
   "proposed_files": [
-    "web/landing/*",
+    "web/redesign.css",
+    "web/workspace.js",
     "web/app.js",
+    "web/icons.js",
+    "web/landing/landing.js",
+    "web/landing/sections.js",
     "web/index.html",
     "THIRD_PARTY_LICENSES.md",
-    "docs/LANDING_PAGE.md"
+    "docs/FRONTEND_REDESIGN.md"
   ],
   "tools": {
     "hallmark": "installed globally at C:/Users/Harsh/.agents/skills/hallmark",
@@ -69,5 +74,12 @@
     "21st.dev": "Explored through browser WebMCP search and grid catalog"
   },
   "scanned": "2026-12-01",
-  "direction": "Custom charcoal, coral and tinted feature surfaces approved by user"
+  "direction": "Vivid violet/citron/plum, upright product stage, connected research workspace",
+  "targets": [
+    "/",
+    "/app",
+    "/app/lists",
+    "/app/drafts",
+    "/app/settings"
+  ]
 }
