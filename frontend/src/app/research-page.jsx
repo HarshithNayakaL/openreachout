@@ -83,7 +83,7 @@ export function ResearchPage({data,navigate,refresh}){
       </section>
 
       <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Workload</h2><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ListChecks className="size-3.5"/>{lists.length} lists</span></div>
-        <div className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">{workload.map(([label,items,color],index)=><button key={label} type="button" onClick={()=>items[0]&&navigate('/app/lists/'+items[0].id)} className={cn('flex items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40',index>0&&'border-t sm:border-t-0 sm:border-l',index===2&&'sm:border-l-0 sm:border-t xl:border-t-0 xl:border-l')}>
+        <div className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">{workload.map(([label,items,color],index)=><button key={label} type="button" onClick={()=>items[0]&&navigate('/app/lists/'+items[0].id)} className={cn('flex min-w-0 items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40',index>0&&'border-t sm:border-t-0 sm:border-l',index===2&&'sm:border-l-0 sm:border-t xl:border-t-0 xl:border-l')}>
           <Ring value={lists.length?items.length/lists.length:0} color={color} label={items.length}/>
           <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{label}</span><span className="block truncate text-xs text-muted-foreground">{items[0]?.name||'Nothing here'}</span></span>
           <span className="flex -space-x-1.5">{items.slice(0,2).map(list=><Avatar key={list.id} className="size-6 border-2 border-card"><AvatarFallback className="text-[10px]">{list.name.slice(0,1)}</AvatarFallback></Avatar>)}</span>
@@ -153,7 +153,7 @@ function StatCard({icon:Icon,tone,label,value,note,prefix='',decimals=false,auth
   return <Card className="relative gap-3 overflow-hidden bg-[radial-gradient(#e5e5e5_1px,transparent_1px)] [background-size:10px_10px] [background-position:right_top]">
     <div className="absolute inset-0 bg-gradient-to-r from-card via-card/95 to-card/60"/>
     <CardHeader className="relative"><CardDescription className="text-sm">{label}</CardDescription><CardAction><span className={cn('flex size-8 items-center justify-center rounded-lg',tones[tone])}><Icon className="size-4"/></span></CardAction></CardHeader>
-    <CardContent className="relative"><p className="text-3xl font-semibold tracking-tight tabular-nums">{auth?(decimals?`${prefix}${value.toFixed(2)}`:<NumberTicker value={value} locale/>):'—'}</p><p className="mt-1 text-xs text-muted-foreground">{auth?note:'Unlock to view'}</p></CardContent>
+    <CardContent className="relative"><p className="text-3xl font-semibold tracking-tight tabular-nums">{auth?(decimals?`${prefix}${value.toFixed(2)}`:<NumberTicker value={value} locale startOnView={false}/>):'—'}</p><p className="mt-1 text-xs text-muted-foreground">{auth?note:'Unlock to view'}</p></CardContent>
   </Card>;
 }
 function Ring({value,color,label}){const r=15,c=2*Math.PI*r;return <span className="relative flex size-10 items-center justify-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r={r} fill="none" stroke="#e5e5e5" strokeWidth="3"/><circle cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${value*c} ${c}`} opacity={value?1:0}/></svg><span className="text-sm font-semibold tabular-nums">{label}</span></span>;}

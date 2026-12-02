@@ -50,10 +50,11 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
         </div>:<div className="flex gap-2 rounded-lg border bg-background p-3 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0"/>Saved work unlocks with the owner password.</div>}
       </SidebarFooter>
     </Sidebar>
-    <SidebarInset>
+    <SidebarInset className="min-w-0 overflow-x-clip">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
         <SidebarTrigger className="-ml-1"/>
         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4"/>
+        <span className="truncate text-sm font-medium sm:hidden">{crumbs[crumbs.length-1][0]}</span>
         <Breadcrumb className="hidden sm:block"><BreadcrumbList>
           {crumbs.map(([label,url],index)=><React.Fragment key={label}>
             {index>0&&<BreadcrumbSeparator/>}
@@ -61,11 +62,11 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
           </React.Fragment>)}
         </BreadcrumbList></Breadcrumb>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" className="hidden w-64 justify-start gap-2 text-muted-foreground md:inline-flex" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
+          <Button variant="outline" className="hidden w-44 justify-start gap-2 text-muted-foreground md:inline-flex lg:w-64" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
           <Button variant="outline" size="icon" className="md:hidden" aria-label="Search" onClick={onSearch}><Search/></Button>
           {data?.access?.local_preview&&<Badge variant="outline" className="hidden lg:inline-flex">Local preview</Badge>}
           {data&&<Badge variant={settings.mode==='demo'?'secondary':'outline'} className={settings.mode==='demo'?'bg-amber-50 text-amber-700 border-amber-200':'text-emerald-700 border-emerald-200 bg-emerald-50'}>{settings.mode==='demo'?'Demo mode':'Live mode'}</Badge>}
-          <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden sm:inline-flex">Website<ExternalLink/></Button>
+          <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden xl:inline-flex">Website<ExternalLink/></Button>
         </div>
       </header>
       <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>

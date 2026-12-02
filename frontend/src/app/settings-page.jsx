@@ -38,14 +38,14 @@ export function SettingsPage({settings,refresh,notify}){
   return <Card className="gap-0 py-0">
     <CardHeader className="gap-1 border-b py-5"><CardTitle className="text-base font-medium">Workspace settings</CardTitle><CardDescription>Provider connections, your research budget and the offer you introduce.</CardDescription></CardHeader>
     <CardContent className="py-6"><Tabs defaultValue="connections">
-      <TabsList className="mb-6"><TabsTrigger value="connections">Connections</TabsTrigger><TabsTrigger value="budget">Budget &amp; usage</TabsTrigger><TabsTrigger value="drafting">Drafting</TabsTrigger><TabsTrigger value="workspace">Workspace</TabsTrigger></TabsList>
+      <TabsList className="mb-6 max-w-full justify-start overflow-x-auto"><TabsTrigger value="connections">Connections</TabsTrigger><TabsTrigger value="budget">Budget &amp; usage</TabsTrigger><TabsTrigger value="drafting">Drafting</TabsTrigger><TabsTrigger value="workspace">Workspace</TabsTrigger></TabsList>
 
       <TabsContent value="connections" className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">Keys are read from the server environment on startup and are never shown here. Add them to <code className="rounded bg-muted px-1 font-mono text-xs">.env</code> and restart.</p>
         <Card className="py-0"><ItemGroup className="gap-0">{services.map((service,index)=><React.Fragment key={service.id}>
           <Item className="p-4">
             <ItemMedia variant="icon"><KeyRound className="text-muted-foreground"/></ItemMedia>
-            <ItemContent><ItemTitle className="gap-2">{service.name}{service.active&&<Badge variant="secondary">Selected for drafts</Badge>}</ItemTitle><ItemDescription>{service.description}</ItemDescription>{(envFor[service.id]||service.env)&&<ItemDescription className="font-mono text-xs">{envFor[service.id]||service.env}</ItemDescription>}</ItemContent>
+            <ItemContent className="min-w-52"><ItemTitle className="gap-2">{service.name}{service.active&&<Badge variant="secondary">Selected for drafts</Badge>}</ItemTitle><ItemDescription>{service.description}</ItemDescription>{(envFor[service.id]||service.env)&&<ItemDescription className="font-mono text-xs">{envFor[service.id]||service.env}</ItemDescription>}</ItemContent>
             <ItemActions>{service.docs&&<Button variant="ghost" size="sm" render={<a href={service.docs} target="_blank" rel="noopener noreferrer"/>}>Docs<ExternalLink/></Button>}{service.ok?<Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700"><CircleCheck/>Configured</Badge>:<Badge variant="outline" className="text-muted-foreground"><CircleDashed/>Not set</Badge>}</ItemActions>
           </Item>{index<services.length-1&&<ItemSeparator/>}
         </React.Fragment>)}</ItemGroup></Card>

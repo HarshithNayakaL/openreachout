@@ -16,7 +16,7 @@
   --ora-detail-1:#D4D4D4;--ora-detail-2:#FDE68A;--ora-detail-3:#FFFBEB;--ora-detail-4:#0A0A0A30;--ora-detail-5:#E5E5E5;--ora-detail-6:#ffffff30;--ora-detail-7:#0A0A0A30;
   --ora-detail-8:#D4D4D4;--ora-detail-9:#D4D4D4;--ora-detail-10:#E5E5E5;--ora-detail-11:#404040;--ora-detail-12:#FEF2F2;--ora-detail-13:#FECACA;--ora-detail-14:#E5E5E5;
   --ora-detail-15:#0A0A0A66;--ora-detail-16:#0A0A0A55;--ora-detail-17:#991B1B;
-  color-scheme:light;font-family:var(--font-sans);font-size:14px;color:var(--ora-ink);background:var(--ora-bg);
+  color-scheme:light;font-family:var(--font-sans);color:var(--ora-ink);background:var(--ora-bg);
 }
 html,body{margin:0;overflow-x:clip;scroll-behavior:smooth;}
 @layer base{body{font-family:var(--font-sans);font-size:14px;line-height:1.55;color:var(--ora-ink);background:var(--ora-bg);-webkit-font-smoothing:antialiased;}

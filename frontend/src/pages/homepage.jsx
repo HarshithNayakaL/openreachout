@@ -14,7 +14,7 @@ import '../components/application/boardui-agent.css';
 
 const templates=[['SaaS founders','Founders of B2B SaaS startups in India with 10–50 people'],['Agency owners','Owners of independent marketing agencies in London serving B2B companies'],['Sales leaders','Heads of sales at US software startups with 20–100 people']];
 const leads=[['Aarav Mehta','Co-founder','Northwind Cloud','Found'],['Sara Iyer','CEO','Ledgerline','Found'],['Dev Kapoor','Founder','Fieldnote','Searching'],['Nisha Rao','Co-founder','Brightpath','Found']];
-const Kicker=({children})=><p className="text-sm text-muted-foreground">[ {children} ]</p>;
+const Kicker=({children,className='text-muted-foreground'})=><p className={`text-sm ${className}`}>[ {children} ]</p>;
 const Pill=({children,onClick,href})=>{const inner=<>{children}<span className="flex size-6 items-center justify-center rounded-full bg-white text-violet-700"><ArrowRight className="size-3.5"/></span></>;const cls='inline-flex h-12 items-center gap-3 rounded-full bg-violet-600 pl-6 pr-3 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_#7c3aed99] transition hover:bg-violet-700';return href?<a href={href} onClick={onClick} className={cls}>{inner}</a>:<button type="button" onClick={onClick} className={cls}>{inner}</button>;};
 
 export function Homepage({navigate}){
@@ -125,7 +125,7 @@ export function Homepage({navigate}){
           <div className="text-center"><Kicker>How it compares</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Own the workflow, keep your inbox yours</h2></div>
           <div className="mt-12 overflow-x-auto"><div className="grid min-w-[720px] grid-cols-[1.1fr_1fr_1fr_1fr] gap-2 text-sm">
             <div/>
-            <div className="rounded-t-2xl bg-violet-600 p-4 text-center text-white"><p className="font-semibold">openreachout</p><p className="text-xs text-violet-200">[ Local and reviewable ]</p></div>
+            <div className="rounded-t-2xl bg-violet-600 p-4 text-center text-white"><p className="font-semibold">openreachout</p><p className="text-xs text-white/85">[ Local and reviewable ]</p></div>
             <div className="p-4 text-center"><p className="font-semibold">Spreadsheet + chatbot</p><p className="text-xs text-muted-foreground">[ Manual ]</p></div>
             <div className="p-4 text-center"><p className="font-semibold">Sales engagement suite</p><p className="text-xs text-muted-foreground">[ Automated sending ]</p></div>
             {[[Coins,'Spending control','Per-search ceiling and total budget','Whatever you track by hand','Seat and credit plans'],[ShieldCheck,'Mailbox access','None. You send.','None','Connects to your mailbox'],[Sparkles,'Model choice','OpenAI, Gemini, Claude or local','One chatbot at a time','Vendor’s model'],[Check,'Evidence per lead','Sources and fit kept with each lead','Copy and paste','Varies'],[Lock,'Where data lives','SQLite on your machine','Your files','Vendor cloud']].map(([Icon,label,ours,manual,suite])=><React.Fragment key={label}>
@@ -144,7 +144,7 @@ export function Homepage({navigate}){
 
         <section className="px-3 pb-3"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-neutral-950 px-6 py-16 text-center text-white">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#7c3aed66,transparent_60%)]"/>
-          <div className="relative"><Kicker><span className="text-neutral-400">Start free</span></Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em] text-white">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
+          <div className="relative"><Kicker className="text-neutral-300">Start free</Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em] text-white">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
         </div></section>
       </main>
 
