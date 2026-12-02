@@ -1,5 +1,5 @@
 import React from 'react';
-import {LayoutDashboard,ListChecks,Mail,Settings2,Coins,Search,ExternalLink,ShieldCheck,BookOpen} from 'lucide-react';
+import {MailCheck,LayoutDashboard,ListChecks,Mail,Settings2,Coins,Search,ExternalLink,ShieldCheck,BookOpen} from 'lucide-react';
 import {Sidebar,SidebarContent,SidebarFooter,SidebarGroup,SidebarGroupContent,SidebarGroupLabel,SidebarHeader,SidebarInset,SidebarMenu,SidebarMenuBadge,SidebarMenuButton,SidebarMenuItem,SidebarProvider,SidebarTrigger} from '@/components/ui/sidebar';
 import {Breadcrumb,BreadcrumbItem,BreadcrumbLink,BreadcrumbList,BreadcrumbPage,BreadcrumbSeparator} from '@/components/ui/breadcrumb';
 import {Separator} from '@/components/ui/separator';
@@ -12,11 +12,12 @@ import {ProductMark} from '../ui/brand';
 
 const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
 const nav=[
-  {section:'Workspace',items:[['Research','/app',LayoutDashboard],['Lists','/app/lists',ListChecks],['Drafts','/app/drafts',Mail]]},
+  {section:'Workspace',items:[['Research','/app',LayoutDashboard],['Lists','/app/lists',ListChecks],['Drafts','/app/drafts',Mail],['Spam checker','/app/spam-check',MailCheck]]},
   {section:'Configure',items:[['Settings','/app/settings',Settings2]]},
 ];
 
 // Shell after shadcndashboard Sidebar 01 + Dashboard Header 01.
+import {NewPill} from '../ui/new-pill';
 import {RunningNow} from '../ui/agent-work';
 import {listItems} from './list-status';
 
@@ -38,6 +39,7 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
           {group.items.map(([label,url,Icon])=><SidebarMenuItem key={url}>
             <SidebarMenuButton isActive={active===url} tooltip={label} render={<a href={url} onClick={link(url)}/>}><Icon/><span>{label}</span></SidebarMenuButton>
             {counts[url]!==undefined&&<SidebarMenuBadge>{counts[url]}</SidebarMenuBadge>}
+            {url==='/app/spam-check'&&<SidebarMenuBadge className="group-data-[collapsible=icon]:hidden"><NewPill className="px-2 text-[10px]"/></SidebarMenuBadge>}
           </SidebarMenuItem>)}
         </SidebarMenu></SidebarGroupContent></SidebarGroup>)}
         <SidebarGroup className="mt-auto"><SidebarGroupContent><SidebarMenu>

@@ -4,6 +4,8 @@ import {Lock,TriangleAlert,ListChecks,Download} from 'lucide-react';
 import {configureLegacy,request,guardedNavigate,authorize,renderLegacy,disposeLegacy,clearLegacyDirty,notify,configureViews} from './legacy/controllers';
 import {ReviewView,ProgressView,RunPanel} from './app/run-views';
 import {ListView} from './app/list-view';
+import {SpamCheckPage} from './app/spam-check-page';
+import {NewPill} from './ui/new-pill';
 import {DraftComposer} from './app/draft-composer';
 import {Homepage} from './pages/homepage';
 import {AppShell,PageHeader} from './app/app-shell';
@@ -41,12 +43,13 @@ function App(){
 
   const listMatch=path.match(/^\/app\/lists\/([^/]+)(\/drafts)?$/);
   const list=listMatch&&data?.lists.find(item=>item.id===listMatch[1]);
-  const active=path.endsWith('/drafts')?'/app/drafts':path.startsWith('/app/lists')?'/app/lists':path==='/app/settings'?'/app/settings':'/app';
+  const active=path==='/app/spam-check'?'/app/spam-check':path.endsWith('/drafts')?'/app/drafts':path.startsWith('/app/lists')?'/app/lists':path==='/app/settings'?'/app/settings':'/app';
   const crumbs=[['Workspace','/app']];
   if(active==='/app')crumbs.push([path==='/app/review'?'Review requirements':'Research',path==='/app/review'?'/app':null]),path==='/app/review'&&crumbs.splice(1,1,['Research','/app'],['Review requirements']);
   if(active==='/app/lists')crumbs.push(['Lists',listMatch?'/app/lists':null]),listMatch&&crumbs.push([list?.name||'List']);
   if(active==='/app/drafts')crumbs.push(['Drafts',listMatch?'/app/drafts':null]),listMatch&&crumbs.push([list?.name||'List']);
   if(active==='/app/settings')crumbs.push(['Settings']);
+  if(active==='/app/spam-check')crumbs.push(['Spam checker']);
   const setMode=async mode=>{try{await request('/mode',{mode});refresh();}catch(error){toast(error.message,'error');}};
 
   let page;
@@ -56,6 +59,7 @@ function App(){
   else if(!data.access.authenticated&&path!=='/app/review')page=<PrivateWork refresh={refresh}/>;
   else if(path==='/app/lists')page=<><PageHeader title="Lists" description="Every audience you’ve researched, with leads and drafts." actions={<Button onClick={()=>go('/app')}><ListChecks/>New research</Button>}/><Card className="gap-0 py-0"><CardContent className="px-0">{data.lists.length?<ListsTable lists={data.lists} navigate={go}/>:<Empty className="py-16"><EmptyHeader><EmptyMedia variant="icon"><ListChecks/></EmptyMedia><EmptyTitle>No lists yet</EmptyTitle><EmptyDescription>Research an audience to create your first list.</EmptyDescription></EmptyHeader><EmptyContent><Button onClick={()=>go('/app')}>Start researching</Button></EmptyContent></Empty>}</CardContent></Card></>;
   else if(active==='/app/drafts')page=<><PageHeader title={list?list.name:'Drafts'} description={list?'Drafts for this list. Review, edit and open each one in your own email app.':'Review, edit and open each introduction in your own email app. Nothing is sent for you.'} actions={list&&<Button variant="outline" render={<a href={`/api/lists/${list.id}/export?all=true`}/>}><Download/>Export CSV</Button>}/><div className="flex flex-col gap-4">{listMatch&&<DraftComposer key={listMatch[1]+epoch} listId={listMatch[1]} defaultBrief={data.settings.brief} providerName={(data.settings.ai_providers||[]).find(p=>p.id===data.settings.ai_provider)?.name} navigate={go} onGenerated={refresh}/>}<DraftsPage key={'d'+epoch} lists={data.lists} listId={listMatch?.[1]} navigate={go} notify={toast}/></div></>;
+  else if(path==='/app/spam-check')page=<><PageHeader title={<span className="flex flex-wrap items-center gap-3">Spam checker<NewPill/></span>} description="Paste an email. Gemini scores its spam risk, and three agents fix what would land it in spam."/><SpamCheckPage/></>;
   else if(path==='/app/settings')page=<><PageHeader title="Settings" description="Connections, budget, drafting defaults and workspace mode."/><SettingsPage key={epoch} settings={data.settings} refresh={refresh} notify={toast}/></>;
   else page=<LegacyPage path={path} data={data} epoch={epoch}/>;
 

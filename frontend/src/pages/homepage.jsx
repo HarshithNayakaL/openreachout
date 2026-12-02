@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {FileSpreadsheet,ArrowRight,ArrowUp,Wand2,UserSearch,Target,BadgeCheck,PenLine,Send,ShieldCheck,Coins,FlaskConical,Building2,MapPin,Mail,Check,GitBranch,Sparkles,Lock,Users} from 'lucide-react';
+import {MailCheck,FileSpreadsheet,ArrowRight,ArrowUp,Wand2,UserSearch,Target,BadgeCheck,PenLine,Send,ShieldCheck,Coins,FlaskConical,Building2,MapPin,Mail,Check,GitBranch,Sparkles,Lock,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
 import {Avatar,AvatarFallback} from '@/components/ui/avatar';
@@ -10,6 +10,7 @@ import {AgentThinking} from '../components/application/agent-thinking/agent-thin
 import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {ModelOrbit} from '../components/affect/model-orbit';
 import {AgentCursors} from '../ui/agent-cursors';
+import {NewPill} from '../ui/new-pill';
 import {AgentFlameGraph,AgentGraph,AgentFleet} from '../ui/agent-run';
 import {AgentPlan,ApprovalCard,ResearchProgress,FanOutGrid,InlineDiff} from '../ui/agent-work';
 import {ProductMark} from '../ui/brand';
@@ -37,7 +38,7 @@ export function Homepage({navigate}){
     <div className="overflow-hidden">
       <header className="sticky top-0 z-30 border-b bg-background/85 px-5 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center gap-8">
         <a href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a>
-        <nav className="hidden items-center gap-6 text-sm whitespace-nowrap text-muted-foreground lg:flex" aria-label="Website navigation">{[['How it works','#how'],['Features','#features'],['Compare','#compare'],['FAQ','#faq']].map(([label,href])=><a key={href} href={href} className="hover:text-foreground">{label}</a>)}</nav>
+        <nav className="hidden items-center gap-6 text-sm whitespace-nowrap text-muted-foreground lg:flex" aria-label="Website navigation">{[['Spam checker','#spam-checker'],['How it works','#how'],['Features','#features'],['Compare','#compare'],['FAQ','#faq']].map(([label,href])=><a key={href} href={href} className="hover:text-foreground">{label}</a>)}</nav>
         <div className="ml-auto flex items-center gap-2"><Button variant="ghost" render={<a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer"/>} className="hidden sm:inline-flex"><GitBranch/>GitHub</Button><Button className="h-9 rounded-full px-4" render={<a href="/app" onClick={appLink}/>}>Open the app</Button></div>
       </div></header>
 
@@ -46,6 +47,7 @@ export function Homepage({navigate}){
           <DitherSky/>
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#ffffff00_0%,#ffffff00_55%,#ffffffd9_100%)]"/>
           <div className="relative mx-auto max-w-4xl">
+            <a href="/app/spam-check" onClick={event=>{event.preventDefault();navigate('/app/spam-check');}} className="mx-auto mb-3 flex w-fit"><NewPill className="beam-dark py-1 text-[13px]">New · Spam checker <ArrowRight className="size-3.5"/></NewPill></a>
             <div className="mx-auto mb-6 flex w-fit max-w-full items-center gap-2 rounded-full border border-white/40 bg-white/80 py-1 pr-3 pl-1 text-xs whitespace-nowrap shadow-xs backdrop-blur sm:text-sm"><span className="shrink-0 rounded-full bg-violet-600 px-2 py-0.5 text-xs font-medium text-white">Open source</span><span className="truncate">No mailbox access<span className="hidden sm:inline">. Runs on your machine</span>.</span></div>
             <p className="text-sm text-white font-medium on-dither">[ For founders and small B2B teams ]</p>
             <h1 className="mt-3 text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[0.98] font-semibold tracking-[-0.05em] text-white [text-shadow:0_2px_30px_#1e3a8a55]">Find the right people.<br/><span className="text-white font-medium on-dither">Write the email they’ll read.</span></h1>
@@ -144,6 +146,21 @@ export function Homepage({navigate}){
           <div className="text-center"><Kicker>Agent review</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Agents suggest.<br/><span className="text-muted-foreground">You accept what reads like you.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Every change shows who made it, why, and what it cost. Nothing is applied until you accept it.</p></div>
           <AgentCursors className="mt-12"/>
           <p className="mt-4 text-center text-xs tracking-wide text-muted-foreground uppercase">Example draft</p>
+        </div></section>
+
+        <section id="spam-checker" className="border-t bg-rose-50/40 px-5 py-20"><div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div><Kicker>Spam checker</Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Land in the inbox,<br/><span className="text-muted-foreground">not the spam folder.</span></h2>
+            <p className="mt-4 max-w-md text-muted-foreground">Paste any email or template. Gemini scores its spam risk, then three agents rewrite the trigger words, pushy claims and messy links while you watch.</p>
+            <ul className="mt-6 flex flex-col gap-3 text-sm">{[['#e11d48','Deliverability','Spam words, caps, link-heavy copy'],['#7c3aed','Tone','Hype, unverifiable claims, false urgency'],['#2563eb','Clarity','One clear ask, length, placeholders']].map(([c,t,d])=><li key={t} className="flex items-start gap-3"><span className="mt-1.5 size-2 shrink-0 rounded-full" style={{background:c}}/><span><b className="font-medium">{t}</b> <span className="text-muted-foreground">· {d}</span></span></li>)}</ul>
+            <div className="mt-8 flex flex-wrap items-center gap-3"><Pill href="/app/spam-check" onClick={event=>{event.preventDefault();navigate('/app/spam-check');}}>Check an email</Pill><NewPill>Free to try</NewPill></div>
+          </div>
+          <div className="rounded-2xl border bg-card shadow-[0_24px_60px_-30px_#0004]">
+            <div className="flex items-center gap-3 border-b px-5 py-3"><MailCheck className="size-4 text-violet-600"/><span className="text-sm font-medium">Reviewed email</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">Example</span></div>
+            <div className="p-5 text-[15px] leading-7 sm:p-6"><p className="font-semibold"><span className="text-muted-foreground line-through">FREE trial - ACT NOW!!!</span> <span className="rounded bg-rose-50 px-0.5 text-rose-800 underline decoration-rose-400 decoration-2 underline-offset-2">A quicker way to book demos</span></p>
+              <p className="mt-3">Hi Aarav, <span className="text-muted-foreground line-through">we GUARANTEE 300% more leads, 100% risk-free.</span> <span className="rounded bg-violet-50 px-0.5 text-violet-800 underline decoration-violet-400 decoration-2 underline-offset-2">teams like Northwind use us to keep outbound personal.</span></p>
+              <p className="mt-3"><span className="text-muted-foreground line-through">Click here to claim your free offer!</span> <span className="rounded bg-blue-50 px-0.5 text-blue-800 underline decoration-blue-400 decoration-2 underline-offset-2">Would a 15-minute call next week help?</span></p></div>
+            <div className="flex flex-wrap items-center gap-4 border-t px-5 py-4"><span className="flex items-center gap-2 text-sm"><span className="flex size-9 items-center justify-center rounded-full border-4 border-rose-500 text-xs font-semibold tabular-nums">82</span><ArrowRight className="size-4 text-muted-foreground"/><span className="flex size-9 items-center justify-center rounded-full border-4 border-emerald-500 text-xs font-semibold tabular-nums">12</span></span><span className="text-sm text-muted-foreground">Spam risk before and after</span></div>
+          </div>
         </div></section>
 
         <section id="features" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">

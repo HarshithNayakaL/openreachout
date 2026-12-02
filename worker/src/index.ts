@@ -3,6 +3,7 @@ import { checkRequest, login, logout, requireAccess, status } from './auth';
 import { ApiError, errorResponse, json, withSecurityHeaders } from './http';
 import { type Env } from './env';
 import * as r from './routes';
+import { spamCheck } from './spam-check';
 
 export { JobRunner } from './jobs';
 
@@ -29,6 +30,7 @@ const routes: [string, RegExp, Handler][] = [
   ['PUT', /^\/api\/leads\/([^/]+)$/, (q, e, [id]) => r.editLead(q, e, id)],
   ['DELETE', /^\/api\/leads\/([^/]+)$/, (_, e, [id]) => r.removeLead(e, id)],
   ['GET', /^\/api\/drafts$/, (_, e) => r.drafts(e)],
+  ['POST', /^\/api\/spam-check$/, (q, e) => spamCheck(q, e)],
   ['POST', /^\/api\/drafts$/, (q, e) => r.generateDrafts(q, e)],
   ['PUT', /^\/api\/drafts\/([^/]+)$/, (q, e, [id]) => r.editDraft(q, e, id)],
   ['POST', /^\/api\/drafts\/([^/]+)\/regenerate$/, (q, e, [id]) => r.regenerate(q, e, id)],

@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {Minus,Plus,ArrowUp,ArrowRight,FolderOpen,Users,Mail,Coins,UserSearch,Target,BadgeCheck,Sparkles,PenLine,ShieldCheck,Lock,Clock,MoreHorizontal,ListChecks,Wand2,CircleCheck,CircleDashed} from 'lucide-react';
+import {MailCheck,Minus,Plus,ArrowUp,ArrowRight,FolderOpen,Users,Mail,Coins,UserSearch,Target,BadgeCheck,Sparkles,PenLine,ShieldCheck,Lock,Clock,MoreHorizontal,ListChecks,Wand2,CircleCheck,CircleDashed} from 'lucide-react';
 import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer} from 'recharts';
 import {Card,CardAction,CardContent,CardDescription,CardHeader,CardTitle} from '@/components/ui/card';
 import {Button} from '@/components/ui/button';
@@ -16,6 +16,7 @@ import {cn} from '@/lib/utils';
 import {DitherSky,AgentFlow} from '../ui/showcase';
 import {AgentFleet} from '../ui/agent-run';
 import {AwaySummary} from '../ui/agent-work';
+import {NewPill} from '../ui/new-pill';
 import {listItems} from './list-status';
 import {UserSearch as FinderIcon,PenLine as WriterIcon} from 'lucide-react';
 
@@ -89,6 +90,11 @@ export function ResearchPage({data,navigate,refresh}){
       </div>
       </section>
 
+      <a href="/app/spam-check" onClick={event=>{event.preventDefault();navigate('/app/spam-check');}} className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 overflow-hidden rounded-2xl border border-violet-200 bg-[linear-gradient(110deg,#faf5ff,#ffffff_55%,#fdf4ff)] p-4 shadow-[0_6px_20px_-12px_rgb(124_58_237/.35)] transition-shadow hover:shadow-[0_12px_30px_-14px_rgb(124_58_237/.45)] sm:px-5">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white"><MailCheck className="size-5"/></span>
+        <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 text-sm font-semibold">Spam checker<NewPill/></span><span className="mt-0.5 block text-sm text-muted-foreground">Paste any email. Gemini scores the spam risk and agents rewrite what would land it in spam.</span></span>
+        <span className="flex items-center gap-1 text-sm font-medium text-violet-700">Check an email<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5"/></span>
+      </a>
       <section className="flex flex-col gap-3"><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><h2 className="text-base font-semibold">Overview</h2><span className="text-xs text-muted-foreground">Free to review · password before paid research</span></div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard icon={FolderOpen} tone="blue" label="Saved lists" value={lists.length} note={`${lists.filter(list=>list.mode==='live').length} live · ${lists.filter(list=>list.mode==='demo').length} demo`} auth={auth}/>

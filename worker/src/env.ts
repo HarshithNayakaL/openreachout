@@ -17,6 +17,8 @@ export interface Env {
   OPENAI_MODEL?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  SPAM_CHECK_MODEL?: string;
+  SPAM_CHECK_FALLBACK_MODEL?: string;
   ANTHROPIC_API_KEY?: string;
   CLAUDE_MODEL?: string;
   AI_COMPATIBLE_BASE_URL?: string;
