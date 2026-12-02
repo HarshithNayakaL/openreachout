@@ -1,19 +1,16 @@
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Button,ButtonLink,Textarea,NumberField,Table,TableHeader,TableColumn,TableBody,TableRow,TableCell} from './ui/primitives';
-import {Search,Arrow,External,Mail,Filter,Shield,Folder,Settings,People,Dashboard,ListIcon,MailEdit,Coins} from './ui/icons';
+import {Search,Arrow,External,Mail,Filter,Shield,Folder,Settings,People,Dashboard,ListIcon,MailEdit,Coins,UserSearch,Target,Verified,Magic} from './ui/icons';
 import {BeamField} from './ui/beam-field';
 import {RadioCards} from './ui/radio-cards';
-import {AgentAvatar} from './ui/agent-avatar';
 import {Radar as RadarSpinner} from 'loading-dev';
 import './components/loading/loading-dev.css';
 import './components/application/boardui-agent.css';
 import {CommandMenu} from './ui/command-menu';
-import {AgentCrew} from './ui/agent-crew';
 import {AgentThinking} from './components/application/agent-thinking/agent-thinking';
 import {NumberTicker} from './components/spectrum/number-ticker';
 import {TextStates} from './components/spectrum/text-states';
-import {RecentActivity} from './components/spectrum/recent-activity';
 import {configureLegacy,request,guardedNavigate,authorize,stageRequirements,renderLegacy,disposeLegacy,clearLegacyDirty} from './legacy/controllers';
 import {Homepage} from './pages/homepage';
 import {Brand} from './ui/brand';
@@ -21,7 +18,7 @@ import {Spinner} from './components/affect/spinner';
 import './styles/app.css';
 
 const audienceExamples=[['SaaS founders','Find founders of B2B SaaS startups in India with teams of 10–50 people.'],['Agency owners','Find owners of independent marketing agencies in London serving B2B companies.'],['Sales leaders','Find heads of sales at software startups in the United States with teams of 20–100 people.']];
-const money=value=>`$${(value/1e6).toFixed(2)}`;
+const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
 const date=value=>new Date(value*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 
@@ -45,18 +42,27 @@ function App(){
   const [menuOpen,setMenuOpen]=useState(false);
   const setMode=async mode=>{try{await request('/mode',{mode});refresh();}catch(error){setLoadError(error.message);}};
   const pageTitle={'/app':'Research','/app/lists':'Saved lists','/app/drafts':'Drafts','/app/settings':'Settings'}[activeNavigation];
+  const settings=data?.settings||{},budget=settings.budget_micro||0,used=(settings.spent_micro||0)+(settings.reserved_micro||0),share=budget?Math.min(100,Math.round(used/budget*100)):0;
   return <div className="ora-app">
     <aside className="ora-sidebar" aria-label="Workspace">
       <Brand navigate={go}/>
+      <span className="ora-nav-label">Workspace</span>
       <nav aria-label="Main navigation">{[['Research','/app',Dashboard],['Lists','/app/lists',ListIcon],['Drafts','/app/drafts',MailEdit],['Settings','/app/settings',Settings]].map(([label,url,Icon])=><a key={url} href={url} aria-current={activeNavigation===url?'page':undefined} onClick={event=>{event.preventDefault();go(url);}}><Icon/>{label}</a>)}</nav>
-      <div className="ora-sidebar-foot">{data?.access.local_preview&&<span className="ora-chip">Local preview</span>}{data?.settings?.mode==='demo'&&<span className="ora-chip is-warm">Demo mode</span>}<p><Shield/>You review the research. You decide what gets sent.</p></div>
+      <div className="ora-sidebar-foot">
+        {data?.access.authenticated&&<div className="ora-usage"><div><Coins/><strong>Research budget</strong><span>{share}%</span></div><div className="ora-progress"><span style={{width:`${share}%`}}/></div><small>{money(used)} of {money(budget)} used</small><a href="/app/settings" onClick={event=>{event.preventDefault();go('/app/settings');}}>Adjust budget</a></div>}
+        <p><Shield/>You review the research. You decide what gets sent.</p>
+      </div>
     </aside>
     <div className="ora-app-body">
-      <header className="ora-topbar"><div><span className="ora-crumb">Workspace</span><span className="ora-crumb-sep">/</span><strong>{pageTitle}</strong></div><div className="ora-topbar-actions"><button type="button" className="ora-search-trigger" onClick={()=>setMenuOpen(true)}><Search/><span>Search or jump to…</span><kbd>Ctrl K</kbd></button><a className="ora-topbar-link" href="/" onClick={event=>{event.preventDefault();go('/');}}>Website <External/></a></div></header>
-      <CommandMenu isOpen={menuOpen} onOpenChange={setMenuOpen} go={go} setMode={setMode} mode={data?.settings?.mode}/>
-      <main className={`ora-app-main ${path==='/app'?'ora-research-main':''}`}>
-      {loadError?<ErrorState message={loadError} retry={refresh}/>:!data?<div className="ora-loading" role="status"><RadarSpinner size={28} className="ora-accent-text"/>Loading your workspace…</div>:<>
-        {data.settings.mode==='demo'&&<div className="ora-notice"><strong>Demo mode.</strong> Fictional leads and template drafts. <Button variant="secondary" onClick={async()=>{await request('/mode',{mode:'live'});refresh();}}>Switch to live</Button></div>}
+      <header className="ora-topbar">
+        <button type="button" className="ora-search-trigger" onClick={()=>setMenuOpen(true)}><Search/><span>Search or jump to…</span><kbd>Ctrl K</kbd></button>
+        <div className="ora-topbar-actions">{data?.access.local_preview&&<span className="ora-badge">Local preview</span>}{data&&<span className={`ora-badge ${settings.mode==='demo'?'is-warn':'is-positive'}`}>{settings.mode==='demo'?'Demo mode':'Live mode'}</span>}<a className="ora-topbar-link" href="/" onClick={event=>{event.preventDefault();go('/');}}>Website <External/></a></div>
+      </header>
+      <CommandMenu isOpen={menuOpen} onOpenChange={setMenuOpen} go={go} setMode={setMode} mode={settings.mode}/>
+      <main className="ora-app-main">
+      {path!=='/app'&&<div className="ora-crumbs"><a href="/app" onClick={event=>{event.preventDefault();go('/app');}}>Workspace</a><span>/</span><span>{pageTitle}</span></div>}
+      {loadError?<ErrorState message={loadError} retry={refresh}/>:!data?<div className="ora-loading" role="status"><RadarSpinner size={24}/>Loading your workspace…</div>:<>
+        {data.settings.mode==='demo'&&<div className="ora-notice"><strong>Demo mode.</strong> Fictional leads and template drafts. <Button variant="secondary" onClick={()=>setMode('live')}>Switch to live</Button></div>}
         {path==='/app'?<Research data={data} navigate={go} refresh={refresh}/>:!data.access.authenticated&&path!=='/app/review'?<PrivateWork refresh={refresh}/>:<LegacyPage path={path} data={data} epoch={epoch}/>}
       </>}
       </main>
@@ -78,45 +84,52 @@ function Research({data,navigate,refresh}){
     setBusy(true);setError('');
     try{const result=await request('/requirements/preview',{requirements:brief,desired_count:count});stageRequirements({...result,request_id:crypto.randomUUID()});navigate('/app/review');}catch(error){setError(error.message);}finally{setBusy(false);}
   };
-  const settings=data.settings||{};const money2=value=>`$${((value||0)/1e6).toFixed(2)}`;
-  const budget=settings.budget_micro||0,used=(settings.spent_micro||0)+(settings.reserved_micro||0),usedShare=budget?Math.min(100,Math.round(used/budget*100)):0;
+  const settings=data.settings||{},auth=data.access.authenticated;
+  const budget=settings.budget_micro||0,used=(settings.spent_micro||0)+(settings.reserved_micro||0);
   const provider=(settings.ai_providers||[]).find(item=>item.id===settings.ai_provider);
-  const setup=[['Lead search (Treg)',settings.treg_configured],[`Drafting (${provider?.name||'AI provider'})`,provider?.configured],['Fit scoring (Gemini Decision 1)',settings.decisions_configured],['Company research agent',settings.agent_configured]];
-  const ready=setup.filter(item=>item[1]).length;
-  const agentState=busy?'working':settings.treg_configured?'default':'sleeping';
-  const auth=data.access.authenticated;
+  const pipeline=[
+    [UserSearch,'Find','Treg people search',settings.treg_configured],
+    [Target,'Qualify','Gemini Decision 1 fit scoring',settings.decisions_configured],
+    [Verified,'Enrich','Business email lookup',settings.treg_configured],
+    [Magic,'Research context','Company research agent',settings.agent_configured],
+    [MailEdit,'Draft',`${provider?.name||'AI provider'}${provider?.model?' · '+provider.model:''}`,provider?.configured],
+  ];
+  const ready=pipeline.filter(item=>item[3]).length;
   return <>
-    <div className="ora-page-head"><h1>Who do you want to reach?</h1><p>Describe an audience. You review the criteria and the cost before research begins.</p></div>
-    <section className="ora-stats" aria-label="Workspace summary">
-      <Stat Icon={Folder} label="Saved lists" value={auth?settings.saved_lists??data.lists.length:'—'}/>
-      <Stat Icon={People} label="Leads kept" value={auth?settings.saved_leads??0:'—'}/>
-      <Stat Icon={MailEdit} label="Drafts ready" value={auth?settings.saved_drafts??0:'—'}/>
-      <div className="ora-stat"><div className="ora-stat-top"><Coins/><span>Research budget</span></div><strong>{auth?money2(budget-used):'—'}<small>{auth?` left of ${money2(budget)}`:''}</small></strong><div className="ora-meter" role="meter" aria-label="Research budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={usedShare}><span className="ora-meter-fill" style={{width:`${usedShare}%`}}/></div></div>
+    <div className="ora-page-head"><div><h1>Research</h1><p>Describe an audience. You review the criteria and the cost before research begins.</p></div><Button variant="secondary" onClick={()=>navigate('/app/lists')} trailingIcon={Arrow}>Saved lists</Button></div>
+    <section className="ora-strip-card" aria-label="Workspace summary">
+      <Stat Icon={Folder} label="Saved lists" value={auth?settings.saved_lists??data.lists.length:null} hint="Across live and demo"/>
+      <Stat Icon={People} label="Leads kept" value={auth?settings.saved_leads??0:null} hint="In saved lists"/>
+      <Stat Icon={MailEdit} label="Drafts ready" value={auth?settings.saved_drafts??0:null} hint="Saved and editable"/>
+      <Stat Icon={Coins} label="Budget left" value={auth?(budget-used)/1e6:null} prefix="$" decimals hint={auth?`of ${money(budget)} total`:''}/>
     </section>
     <div className="ora-dash-grid">
-      <form className="ora-composer" onSubmit={submit}>
-        <BeamField alwaysOn={busy}><Textarea label="Audience brief" name="requirements" value={brief} onChange={changeBrief} autoResize rows={4} maxRows={8} maxLength={4000} isRequired isInvalid={!!error} hint={error||'Include roles, location, industry, and company size where useful.'} placeholder="Founders of B2B software startups in India, with teams of 10–50 people." className="ora-composer-input"/></BeamField>
-        <RadioCards label="Start from a template" value={selected} onChange={label=>{const match=audienceExamples.find(item=>item[0]===label);if(match){setBrief(match[1]);setSelected(label);setError('');}}} options={audienceExamples.map(([title,value])=>({value:title,title,description:value.replace(/^Find /,'').replace(/[.]$/,'')}))}/>
-        <div className="ora-composer-actions">
-          <RadioCards compact label="Leads to find" value={String(count)} onChange={value=>setCount(Number(value))} options={['5','10','25','50'].map(value=>({value,title:value}))}/>
-          <Button type="submit" disabled={busy} aria-busy={busy} trailingIcon={busy?undefined:Arrow}>{busy&&<RadarSpinner size={18}/>}<TextStates text={busy?'Preparing your brief':'Review requirements'}/></Button>
+      <form className="ora-card" onSubmit={submit}>
+        <div className="ora-card-head"><Search/><span>New research</span><span className="ora-badge">Free to review</span></div>
+        <div className="ora-card-body ora-composer">
+          <BeamField alwaysOn={busy}><Textarea label="Audience brief" name="requirements" value={brief} onChange={changeBrief} autoResize rows={4} maxRows={8} maxLength={4000} isRequired isInvalid={!!error} hint={error||'Include roles, location, industry, and company size where useful.'} placeholder="Founders of B2B software startups in India, with teams of 10–50 people." className="ora-composer-input"/></BeamField>
+          <RadioCards label="Start from a template" value={selected} onChange={label=>{const match=audienceExamples.find(item=>item[0]===label);if(match){setBrief(match[1]);setSelected(label);setError('');}}} options={audienceExamples.map(([title,value])=>({value:title,title,description:value.replace(/^Find /,'').replace(/[.]$/,'')}))}/>
+          {busy&&<div className="ora-thinking-row" role="status"><AgentThinking variant="wave" label="Reading your brief" shimmer showTimer/></div>}
         </div>
-        {busy&&<div className="ora-thinking-row" role="status"><AgentThinking variant="wave" label="Finder is reading your brief" shimmer showTimer/></div>}
-        <div className="ora-composer-boundary"><Shield/><span>Reviewing is free. Your password is requested before paid research.</span></div>
+        <div className="ora-card-foot">
+          <RadioCards compact label="Leads to find" value={String(count)} onChange={value=>setCount(Number(value))} options={['5','10','25','50'].map(value=>({value,title:value}))}/>
+          <Button type="submit" disabled={busy} aria-busy={busy} trailingIcon={busy?undefined:Arrow}>{busy&&<RadarSpinner size={16}/>}<TextStates text={busy?'Preparing':'Review requirements'}/></Button>
+        </div>
       </form>
-      <aside className="ora-agent-card" aria-label="Your research crew">
-        <div className="ora-agent-card-head"><div><strong>Your research crew</strong><small>{ready} of {setup.length} agents set up</small></div><a className="ora-text-link" href="/app/settings" onClick={event=>{event.preventDefault();navigate('/app/settings');}}>Set up <Arrow/></a></div>
-        <AgentCrew compact active={busy?'finder':undefined} status={{finder:!!settings.treg_configured,qualifier:!!settings.decisions_configured,enricher:!!settings.treg_configured,writer:!!provider?.configured}}/>
+      <aside className="ora-card" aria-label="Research pipeline">
+        <div className="ora-card-head"><Dashboard/><span>Pipeline</span><span className="ora-badge">{ready}/{pipeline.length} ready</span></div>
+        <ul className="ora-pipeline">{pipeline.map(([Icon,name,detail,ok],index)=><li key={name}><span className="ora-icon-box"><Icon/></span><div><strong>{name}</strong><small>{detail}</small></div><span className={`ora-dot ${ok?'is-on':''}`} title={ok?'Configured':'Not configured'}/><span className="sr-only">{ok?'Configured':'Not configured'}</span></li>)}</ul>
+        <div className="ora-card-foot"><Shield/><small>Password is requested before paid research.</small><a className="ora-link" href="/app/settings" onClick={event=>{event.preventDefault();navigate('/app/settings');}}>Configure</a></div>
       </aside>
     </div>
-    {auth&&data.lists.length>0&&<section className="ora-activity-section"><RecentActivity title="Recent activity" titleIcon={<ListIcon/>} items={data.lists.slice(0,4).map(list=>({icon:<Folder/>,title:list.name,duration:`${list.count} leads`,description:`${list.draft_count} drafts · ${list.mode==='demo'?'labelled demo':'live research'}`,timeAgo:date(list.updated_at||list.created_at)}))}/></section>}
-    <section className="ora-recent-section"><div className="ora-section-line"><h2>Recent research</h2><a href="/app/lists" onClick={event=>{event.preventDefault();navigate('/app/lists');}}>All saved lists <Arrow/></a></div>
-      {!auth?<div className="ora-recent-empty"><Folder/><p>Saved lists stay private. You can prepare a new audience above.</p><Button variant="secondary" onClick={async()=>{try{await authorize();refresh();}catch{}}}>Open saved research</Button></div>:data.lists.length?<ResearchTable lists={data.lists.slice(0,5)} navigate={navigate}/>:<div className="ora-recent-empty"><Folder/><div><h3>Your first list starts with a brief.</h3><p>Describe the people you want to reach, then review your audience.</p></div></div>}
+    <section className="ora-card ora-recent">
+      <div className="ora-card-head"><ListIcon/><span>Recent research</span><a className="ora-link" href="/app/lists" onClick={event=>{event.preventDefault();navigate('/app/lists');}}>View all <Arrow/></a></div>
+      {!auth?<div className="ora-empty"><Folder/><div><strong>Saved lists stay private</strong><p>You can prepare a new audience above.</p></div><Button variant="secondary" onClick={async()=>{try{await authorize();refresh();}catch{}}}>Unlock</Button></div>:data.lists.length?<ResearchTable lists={data.lists.slice(0,6)} navigate={navigate}/>:<div className="ora-empty"><Folder/><div><strong>No research yet</strong><p>Your first list starts with a brief above.</p></div></div>}
     </section>
   </>;
 }
 
-function Stat({Icon,label,value}){return <div className="ora-stat"><div className="ora-stat-top"><Icon/><span>{label}</span></div><strong>{typeof value==='number'?<NumberTicker value={value} locale/>:value}</strong></div>;}
+function Stat({Icon,label,value,hint,prefix='',decimals=false}){return <div className="ora-strip-cell"><div className="ora-strip-head"><Icon/><span>{label}</span></div><div className="ora-strip-body"><strong>{value===null?'—':decimals?`${prefix}${value.toFixed(2)}`:<NumberTicker value={value} locale prefix={prefix}/>}</strong>{hint&&<small>{hint}</small>}</div></div>;}
 
 function ResearchTable({lists,navigate}){return <Table aria-label="Recent research" className="ora-research-table"><TableHeader><TableColumn isRowHeader>Audience</TableColumn><TableColumn>Progress</TableColumn><TableColumn>Updated</TableColumn></TableHeader><TableBody>{lists.map(list=><TableRow key={list.id} id={list.id} textValue={list.name}><TableCell><a href={'/app/lists/'+list.id} onClick={event=>{event.preventDefault();navigate('/app/lists/'+list.id);}} className="ora-research-name"><Folder/><span><strong>{list.name}</strong><span>{list.count} leads / {list.draft_count} drafts</span></span></a></TableCell><TableCell><span className={'ora-status '+(list.mode==='demo'?'ora-status-demo':'')}>{list.mode==='demo'?'Demo':list.state==='review'?'Ready to research':list.state}</span></TableCell><TableCell>{date(list.created_at)}</TableCell></TableRow>)}</TableBody></Table>;}
 
