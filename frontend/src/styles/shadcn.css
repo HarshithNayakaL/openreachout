@@ -96,3 +96,8 @@
 /* Base UI marks orientation with data-orientation; map the kit's data-horizontal/data-vertical variants to it. */
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"],[data-horizontal]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"],[data-vertical]));
+@keyframes ora-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.ora-sway{transform-origin:50% 0;animation:ora-sway 5.5s ease-in-out infinite;}
+@keyframes ora-dash{to{stroke-dashoffset:-16}}
+.ora-dash{animation:ora-dash 1.2s linear infinite;}
+@media (prefers-reduced-motion:reduce){.ora-sway,.ora-dash{animation:none}}

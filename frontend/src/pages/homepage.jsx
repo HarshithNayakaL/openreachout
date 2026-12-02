@@ -8,6 +8,7 @@ import {Spinner} from '@/components/ui/spinner';
 import {request} from '../legacy/controllers';
 import {AgentThinking} from '../components/application/agent-thinking/agent-thinking';
 import {ProductMark} from '../ui/brand';
+import {DitherSky,HangingLeads,AgentFlow} from '../ui/showcase';
 import {cn} from '@/lib/utils';
 import '../components/application/boardui-agent.css';
 
@@ -35,13 +36,14 @@ export function Homepage({navigate}){
       </div></header>
 
       <main>
-        <section className="relative px-5 pt-16 pb-10 text-center">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_top,#000_20%,transparent_70%)] opacity-60"/>
+        <section className="relative mx-2 mt-2 overflow-hidden rounded-[18px] px-5 pt-20 pb-16 text-center sm:mx-3">
+          <DitherSky/>
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#ffffff00_0%,#ffffff00_55%,#ffffffd9_100%)]"/>
           <div className="relative mx-auto max-w-4xl">
-            <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-sm shadow-xs"><span className="rounded-full bg-violet-600 px-2 py-0.5 text-xs font-medium text-white">Open source</span>Runs on your machine. No mailbox access.</div>
-            <Kicker>For founders and small B2B teams</Kicker>
-            <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.045em]">Find the right people.<br/><span className="text-muted-foreground">Write the email they’ll read.</span></h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">Describe an audience, review real leads with their evidence, and draft personal introductions you send from your own inbox.</p>
+            <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-white/40 bg-white/80 py-1 pr-3 pl-1 text-sm shadow-xs backdrop-blur"><span className="rounded-full bg-violet-600 px-2 py-0.5 text-xs font-medium text-white">Open source</span>Runs on your machine. No mailbox access.</div>
+            <p className="text-sm text-white/80">[ For founders and small B2B teams ]</p>
+            <h1 className="mt-3 text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[0.98] font-semibold tracking-[-0.05em] text-white [text-shadow:0_2px_30px_#1e3a8a55]">Find the right people.<br/><span className="text-white/75">Write the email they’ll read.</span></h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-white/85">Describe an audience, review real leads with their evidence, and draft personal introductions you send from your own inbox.</p>
             <form onSubmit={interpret} className="mx-auto mt-9 max-w-2xl text-left">
               <div className="rounded-2xl border bg-card p-2 shadow-[0_20px_50px_-24px_#4c1d9566] ring-1 ring-black/5">
                 <label htmlFor="hero-brief" className="sr-only">Who do you want to reach?</label>
@@ -98,6 +100,16 @@ export function Homepage({navigate}){
           ].map(([step,title,text,Icon,demo])=><div key={step} className="flex flex-col rounded-3xl bg-muted/60 p-6"><div className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-xl bg-white shadow-sm"><Icon className="size-5"/></span><span className="text-sm text-muted-foreground">[ {step} ]</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-1.5 text-sm text-muted-foreground">{text}</p><div className="mt-6">{demo}</div></div>)}</div>
         </div></section>
 
+        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>Meet your leads</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">People, not rows.<br/><span className="text-muted-foreground">Each lead keeps its evidence.</span></h2></div>
+          <div className="mt-10"><HangingLeads/></div>
+        </div></section>
+
+        <section className="border-t bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>Agent run</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Watch the crew work.<br/><span className="text-muted-foreground">Approve every hand-off.</span></h2></div>
+          <div className="mt-12"><AgentFlow/></div>
+        </div></section>
+
         <section id="features" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Features</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Built for careful outreach, not volume</h2></div>
           <div className="mt-12 grid gap-4 lg:grid-cols-5">
@@ -132,7 +144,7 @@ export function Homepage({navigate}){
 
         <section className="px-3 pb-3"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-neutral-950 px-6 py-16 text-center text-white">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#7c3aed66,transparent_60%)]"/>
-          <div className="relative"><Kicker><span className="text-neutral-400">Start free</span></Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em]">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
+          <div className="relative"><Kicker><span className="text-neutral-400">Start free</span></Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em] text-white">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
         </div></section>
       </main>
 
