@@ -63,7 +63,7 @@ function EditingDoc({text,edits,onDone}){
     return()=>{cancelled=true;timers.forEach(clearTimeout);};
   },[]);
   const ref=k=>el=>{targets.current[k]=el;};
-  return <div ref={root} className="relative min-h-72 overflow-hidden p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">
+  return <div ref={root} className="relative overflow-hidden p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">
     {segments.map((seg,n)=>{
       if(typeof seg==='string')return <React.Fragment key={n}>{seg}</React.Fragment>;
       const st=state[seg.i],agent=AGENTS[seg.category];
@@ -87,8 +87,8 @@ export function SpamCheckPage(){
   const copy=async()=>{try{await navigator.clipboard.writeText(report.improved);setCopied(true);setTimeout(()=>setCopied(false),1500);}catch{setError('Copy is blocked here. Select the text and copy it instead.');}};
   const counts=report?Object.fromEntries(Object.keys(AGENTS).map(k=>[k,report.edits.filter(e=>e.category===k).length])):{};
 
-  return <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-    <section className="dash-rise min-w-0 overflow-hidden rounded-2xl border bg-card">
+  return <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+    <section className="dash-rise flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card lg:max-h-[calc(100svh-16.5rem)]">
       <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3 sm:px-5">
         <MailCheck className="size-4 text-violet-600"/><span className="text-sm font-medium">{report?'Reviewed email':'Your email'}</span>
         {report&&<span className="flex -space-x-1.5">{Object.entries(AGENTS).map(([k,a])=><span key={k} title={a.name} className="flex size-6 items-center justify-center rounded-full border-2 border-card text-[10px] font-semibold text-white" style={{background:a.color}}>{a.name[0]}</span>)}</span>}
@@ -105,14 +105,14 @@ export function SpamCheckPage(){
           <span className="hidden text-xs text-muted-foreground sm:inline">· Ctrl + Enter to check</span>
           <Button className="ml-auto bg-violet-600 text-white hover:bg-violet-700" onClick={check} disabled={busy}>{busy?<Loader2 className="animate-spin"/>:<ShieldCheck/>}{busy?'Checking…':'Check for spam'}</Button>
         </div>
-      </>:view==='clean'&&animDone?<div className="p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.improved}</div>
-      :report.edits.length?<EditingDoc key={report.source} text={report.source} edits={report.edits} onDone={()=>setAnimDone(true)}/>
-      :<div className="p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.source}</div>}
+      </>:view==='clean'&&animDone?<div className="min-h-0 flex-1 overflow-y-auto p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.improved}</div>
+      :report.edits.length?<div className="min-h-0 flex-1 overflow-y-auto"><EditingDoc key={report.source} text={report.source} edits={report.edits} onDone={()=>setAnimDone(true)}/></div>
+      :<div className="min-h-0 flex-1 overflow-y-auto p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.source}</div>}
       {error&&<p className="mx-4 mb-4 flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 sm:mx-5" role="alert"><AlertTriangle className="mt-0.5 size-4 shrink-0"/>{error}</p>}
     </section>
 
-    <aside className="flex flex-col gap-4">
-      <section className="dash-rise rounded-2xl border bg-card p-5" style={{animationDelay:'80ms'}}>
+    <aside className="dash-rise flex flex-col overflow-hidden rounded-2xl border bg-card lg:sticky lg:top-4 lg:max-h-[calc(100svh-16.5rem)]" style={{animationDelay:'80ms'}}>
+      <section className="shrink-0 p-5">
         {report?<><RiskMeter score={report.score}/><p className="mt-4 text-sm leading-6">{report.verdict}</p>
           <div className="mt-4 grid grid-cols-3 gap-2">{Object.entries(AGENTS).map(([k,a])=><div key={k} className="rounded-lg bg-muted/60 px-2.5 py-2"><span className="block text-lg leading-6 font-semibold tabular-nums">{counts[k]}</span><span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full" style={{background:a.color}}/>{a.name}</span></div>)}</div>
           <Button className="mt-4 w-full" onClick={copy} disabled={!report.improved}>{copied?<Check/>:<Copy/>}{copied?'Copied':'Copy improved email'}</Button>
@@ -120,9 +120,12 @@ export function SpamCheckPage(){
         :busy?<div className="flex items-center gap-3 py-2"><span className="flex size-10 items-center justify-center rounded-xl bg-violet-50"><Sparkles className="size-5 animate-pulse text-violet-600"/></span><span><span className="block text-sm font-medium">Gemini is reviewing</span><span className="block text-xs text-muted-foreground">Trigger words, links, claims, tone</span></span></div>
         :<><p className="text-sm font-semibold">What gets checked</p><ul className="mt-3 flex flex-col gap-2.5 text-sm">{[['deliverability','Spam words, caps, links, “Re:” tricks'],['tone','Hype, unverifiable claims, pushy urgency'],['clarity','Length, one clear ask, placeholders, grammar']].map(([k,t])=><li key={k} className="flex gap-2.5"><span className="mt-1.5 size-2 shrink-0 rounded-full" style={{background:AGENTS[k].color}}/><span><b className="font-medium">{AGENTS[k].name}</b><span className="block text-muted-foreground">{t}</span></span></li>)}</ul><p className="mt-4 text-xs text-muted-foreground">Your email is sent to Gemini for review and is not saved.</p></>}
       </section>
-      {report?.issues?.length>0&&<section className="dash-rise rounded-2xl border bg-card p-5" style={{animationDelay:'140ms'}}>
-        <p className="text-sm font-semibold">Issues found</p>
-        <ul className="mt-3 flex flex-col gap-2">{report.issues.map((i,n)=><li key={n} className={cn('rounded-lg border px-3 py-2 text-sm',SEVERITY[i.severity])}><span className="text-[11px] font-semibold tracking-wide uppercase">{i.severity} · {AGENTS[i.category].name}</span><span className="mt-0.5 block leading-5">{i.message}</span></li>)}</ul>
+      {report?.issues?.length>0&&<section className="flex min-h-0 flex-1 flex-col border-t">
+        <p className="flex items-center justify-between px-5 pt-4 pb-2 text-sm font-semibold">Issues found<span className="text-xs font-normal text-muted-foreground tabular-nums">{report.issues.length}</span></p>
+        <ul className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{report.issues.map((i,n)=><li key={n} className="flex gap-3 rounded-lg px-2 py-2.5 hover:bg-muted/50">
+          <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{background:AGENTS[i.category].color}}/>
+          <span className="min-w-0 text-sm leading-5"><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={cn('rounded border px-1 py-px text-[10px] font-semibold tracking-wide uppercase',SEVERITY[i.severity])}>{i.severity}</span>{AGENTS[i.category].name}</span><span className="mt-1 block">{i.message}</span></span>
+        </li>)}</ul>
       </section>}
     </aside>
   </div>;
