@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {ArrowRight,ArrowUp,Wand2,UserSearch,Target,BadgeCheck,PenLine,Send,ShieldCheck,Coins,FlaskConical,Building2,MapPin,Mail,Check,GitBranch,Sparkles,Lock,Users} from 'lucide-react';
+import {FileSpreadsheet,ArrowRight,ArrowUp,Wand2,UserSearch,Target,BadgeCheck,PenLine,Send,ShieldCheck,Coins,FlaskConical,Building2,MapPin,Mail,Check,GitBranch,Sparkles,Lock,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
 import {Avatar,AvatarFallback} from '@/components/ui/avatar';
@@ -94,7 +94,9 @@ export function Homepage({navigate}){
         </div></section>
 
         <section className="px-5 py-14"><div className="mx-auto max-w-5xl text-center"><p className="text-sm"><b className="font-semibold">Connects with</b> <span className="text-muted-foreground">the providers you already pay for</span></p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">{['Treg','Gemini','OpenAI','Claude','Gmail','Outlook','CSV'].map(name=><div key={name} className="flex h-20 w-[calc(50%-0.375rem)] items-center justify-center rounded-2xl sm:w-[calc(25%-0.5625rem)] lg:w-[calc((100%-4.5rem)/7)] bg-muted/60 text-lg font-semibold tracking-tight text-muted-foreground">{name}</div>)}</div>
+          <div className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">{[['Treg','treg'],['Gemini','gemini'],['OpenAI','openai'],['Claude','claude-ai-icon'],['Gmail','gmail'],['Outlook','microsoft-outlook'],['CSV',null]].map(([name,logo],i)=><div key={name} className={cn('flex h-24 flex-col items-center justify-center gap-2.5 rounded-2xl border bg-card shadow-[0_1px_2px_rgb(15_23_42/.04),0_6px_18px_-10px_rgb(15_23_42/.14)] transition-transform hover:-translate-y-0.5',i===6&&'col-span-2 sm:col-span-1')}>
+            {logo?<img src={`/assets/landing/logos/${logo}.svg`} alt="" className={cn('size-7 object-contain',logo==='treg'&&'rounded-md',logo==='openai'&&'scale-125')} loading="lazy"/>:<FileSpreadsheet className="size-7 text-emerald-600" strokeWidth={1.6}/>}
+            <span className="text-sm font-medium text-foreground">{name}</span></div>)}</div>
         </div></section>
 
         <section id="how" className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
