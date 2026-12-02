@@ -3,6 +3,7 @@ import {ShieldCheck,Sparkles,Copy,Check,RotateCcw,AlertTriangle,Loader2,MailChec
 import {Button} from '@/components/ui/button';
 import {request} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
+import {AgentCursor} from '../ui/agent-cursor';
 
 // Spam checker: Gemini reviews a pasted email; three agent cursors apply its edits on the page.
 const AGENTS={
@@ -23,7 +24,7 @@ Click here to book a demo: http://bit.ly/abc987
 This is a limited time offer so act now before it's gone!
 
 Thanks`;
-const TYPE_MS=24,MOVE_MS=700,SELECT_MS=420;
+const TYPE_MS=18,MOVE_MS=520,SELECT_MS=340;
 const reduceMotion=()=>typeof window!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function RiskMeter({score}){
@@ -71,10 +72,7 @@ function EditingDoc({text,edits,onDone}){
       if(st.phase==='select')return <span key={n} ref={ref(seg.i)} className="rounded-[3px]" style={{background:`${agent.color}22`,boxShadow:`inset 0 -2px ${agent.color}`}}><span ref={ref(seg.i+':c')}>{seg.find}</span></span>;
       return <span key={n} ref={ref(seg.i)} title={seg.reason}><span className="text-muted-foreground line-through decoration-1">{seg.find}</span>{(seg.replace||st.phase!=='done')&&<>{' '}<span className={cn('rounded-[3px] px-0.5 underline decoration-2 underline-offset-2',agent.tint)}><span ref={ref(seg.i+':c')}>{st.typed}</span>{st.phase==='typing'&&<span className="ml-px inline-block h-[1.05em] w-[1.5px] translate-y-[2px] align-baseline" style={{background:agent.color}}/>}</span></>}</span>;
     })}
-    {Object.entries(cursors).map(([key,c])=>c.x!=null&&<div key={key} aria-hidden="true" className={cn('pointer-events-none absolute top-0 left-0 z-10 ease-[cubic-bezier(.22,1,.36,1)]',c.visible?'opacity-100':'opacity-0')} style={{transform:`translate(${c.x}px,${c.y}px)`,transitionProperty:'transform,opacity',transitionDuration:c.active?'110ms,300ms':`${MOVE_MS}ms,400ms`}}>
-      <svg width="18" height="20" viewBox="0 0 18 20" className="-translate-x-[2px] -translate-y-[2px] drop-shadow-sm"><path d="M1.5 1.5 L16 9.2 L9.6 10.9 L6.6 17.8 Z" fill={AGENTS[key].color} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round"/></svg>
-      <div className="mt-0.5 ml-3 w-max max-w-56 rounded-lg px-2 py-1 text-[11px] leading-4 whitespace-normal text-white shadow-md" style={{background:AGENTS[key].color}}><div className="font-medium">{AGENTS[key].name}</div>{c.status&&<div className="truncate text-white/90">{c.status}</div>}</div>
-    </div>)}
+    {Object.entries(cursors).map(([key,c])=>c.x!=null&&<AgentCursor key={key} x={c.x} y={c.y} visible={c.visible} fast={c.active} color={AGENTS[key].color} name={AGENTS[key].name} status={c.status}/>)}
   </div>;
 }
 

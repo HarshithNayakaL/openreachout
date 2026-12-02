@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {FileText,Check,MessageSquare,RotateCcw} from 'lucide-react';
 import {cn} from '@/lib/utils';
+import {AgentCursor} from './agent-cursor';
 
 // Agents editing a draft like teammates in a multiplayer editor. Every agent runs its own loop at the
 // same time: it drifts across the page while reading, moves to its target, selects the old words,
@@ -26,7 +27,7 @@ const PLANS={
   writer:{start:1100,steps:[{read:'sig',note:'Reading the draft'},{edit:'s1',note:'Sharpening the subject'},{read:'r1',note:'Reading'},{edit:'p2',note:'Naming the audience'},{away:true}]},
   editor:{start:2200,steps:[{read:'r2',note:'Reviewing tone'},{read:'p1',note:'Waiting on Researcher'},{edit:'p3',note:'Matching your CTA',comment:'Tone matches your brief. One clear question as the CTA.'},{read:'sig',note:'Final pass'},{away:true}]},
 };
-const TYPE_MS=42,MOVE_MS=850,SELECT_MS=520;
+const TYPE_MS=30,MOVE_MS=560,SELECT_MS=380;
 
 export function AgentCursors({className=''}){
   const root=useRef(null),targets=useRef({}),column=useRef(null);
@@ -133,12 +134,6 @@ export function AgentCursors({className=''}){
         </div>}
       </div>
     </div>
-    {present.map(({key,agent,c})=>c&&c.x!=null&&!accepted&&<div key={key} aria-hidden="true" className={cn('pointer-events-none absolute top-0 left-0 z-10 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none',c.visible?'opacity-100':'opacity-0')} style={{transform:`translate(${c.x}px,${c.y}px)`,transitionProperty:'transform,opacity',transitionDuration:c.active?'120ms,300ms':`${MOVE_MS}ms,400ms`}}>
-      <svg width="18" height="20" viewBox="0 0 18 20" className="-translate-x-[2px] -translate-y-[2px] drop-shadow-sm"><path d="M1.5 1.5 L16 9.2 L9.6 10.9 L6.6 17.8 Z" fill={agent.color} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round"/></svg>
-      <div className="mt-0.5 ml-3 w-max rounded-lg px-2 py-1 text-[11px] leading-4 text-white shadow-md" style={{background:agent.color}}>
-        <div className="flex items-center gap-2 font-medium">{agent.name}<span className="rounded bg-white/20 px-1 tabular-nums">${agent.cost.toFixed(2)}</span></div>
-        {c.status&&<div className="text-white/85">{c.status}</div>}
-      </div>
-    </div>)}
+    {present.map(({key,agent,c})=>c&&c.x!=null&&!accepted&&<AgentCursor key={key} x={c.x} y={c.y} visible={c.visible} fast={c.active} color={agent.color} name={agent.name} tag={'$'+agent.cost.toFixed(2)} status={c.status}/>)}
   </div>;
 }
