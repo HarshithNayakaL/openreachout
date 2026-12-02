@@ -20,25 +20,23 @@ export function landingMarkup() {
       <button type="button" class="rl-mobile" aria-label="Open navigation" aria-expanded="false" aria-controls="landing-nav">${icon('menu')}</button>
     </header>
     <main id="landing-main">
-      <section class="rl-hero rl-wrap" aria-labelledby="landing-title">
-        <h1 id="landing-title">Better lead lists<br> start with your words.</h1>
-        <p class="rl-hero-copy">Research B2B leads. Draft with context. Send from your own inbox.</p>
-        <form class="rl-search" id="landing-research" action="/app" method="get">
-          <label for="landing-brief">Who’s your next customer?</label>
-          <textarea id="landing-brief" name="brief" rows="2" minlength="10" maxlength="4000" required placeholder="SaaS founders in India, building their first sales team…"></textarea>
-          <div class="rl-search-bottom"><span>${icon('search')} Your brief carries into the workspace.</span><button class="rl-button rl-primary" type="submit">Start researching ${icon('arrow')}</button></div>
-        </form>
-        <div class="rl-examples" aria-label="Audience examples"><span>Try an audience</span><button type="button" data-brief="founders">SaaS founders</button><button type="button" data-brief="agencies">Agency owners</button><button type="button" data-brief="sales">Sales leaders</button></div>
-        <p class="rl-access-note">${icon('shield')} Review your brief first. Password before paid research.</p>
-      </section>
+      <div class="rl-hero-band"><section class="rl-hero rl-wrap" aria-labelledby="landing-title">
+        <div class="rl-hero-content"><h1 id="landing-title">Find your people.<br>Write with purpose.</h1><p class="rl-hero-copy">Turn a clear audience brief into researched leads and personal introductions.</p><div class="rl-hero-capabilities"><span>${icon('search')}Treg research</span><span>${icon('sparkles')}Your choice of AI</span></div><p class="rl-hero-human">The research is connected.<br>The final word is yours.</p></div>
+        <div class="rl-hero-workbench"><form class="rl-search" id="landing-research" action="/app" method="get">
+          <div class="rl-composer-title">${icon('search')}<strong>Build your audience</strong><span>Start here</span></div><label for="landing-brief">Who’s your next customer?</label>
+          <textarea id="landing-brief" name="brief" rows="3" minlength="10" maxlength="4000" required placeholder="SaaS founders in India, building their first sales team…"></textarea>
+          <div class="rl-examples" aria-label="Audience examples"><button type="button" data-brief="founders">SaaS founders</button><button type="button" data-brief="agencies">Agency owners</button><button type="button" data-brief="sales">Sales leaders</button></div>
+          <div class="rl-search-bottom"><span>Review before researching.</span><button class="rl-button rl-primary" type="submit">Start researching ${icon('arrow')}</button></div>
+        </form><div class="rl-hero-handoff"><span>${icon('filter')}A considered shortlist</span>${icon('arrow')}<span>${icon('mail')}A personal draft</span></div><p class="rl-access-note">${icon('shield')}Your brief carries into the workspace. Password before paid research.</p></div>
+      </section></div>
       ${sections()}
     </main>
-    <footer class="rl-footer rl-wrap">${brand}<span>Find the people. Make the introduction.</span><a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer">GitHub ${icon('diagonal')}</a></footer>
+    <div class="rl-footer-band"><footer class="rl-footer rl-wrap">${brand}<span>Find the people. Make the introduction.</span><a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer">GitHub ${icon('diagonal')}</a></footer></div>
   </div>`;
 }
 
 export function renderLanding(app, {navigate}) {
-  document.title = 'OpenReachOut | Better lead lists start with your words';
+  document.title = 'OpenReachOut | Research people. Write with purpose.';
   app.innerHTML = landingMarkup();
   const form = app.querySelector('#landing-research');
   connectSections(app);

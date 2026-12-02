@@ -8,8 +8,8 @@ export const sections = () => `
 <section class="rl-feature-band" id="features" aria-labelledby="features-title">
   <div class="rl-wrap">
     <div class="rl-section-head"><h2 id="features-title">Research first.<br>Reach out with context.</h2><div><p>Find people. Check fit. Write with context.</p><button type="button" class="rl-motion-toggle" id="card-motion" aria-pressed="false">Enable card motion</button></div></div>
-    <div class="rl-feature-grid">
-      <article class="rl-feature rl-discovery">
+    <div class="rl-tour-shell"><div class="rl-tour-nav" role="tablist" aria-label="Research workflow">${[['discovery','Discover','Turn a brief into criteria','search'],['fit','Qualify','Check fit before enrichment','sparkles'],['enrich','Enrich','Look up your shortlist','filter'],['context','Draft','Write with reviewed context','mail']].map(([id,label,copy,ic],index)=>`<button type="button" role="tab" id="tour-tab-${id}" aria-controls="tour-panel-${id}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" data-tour="${id}"><span class="rl-tour-step">${icon(ic)}</span><span><strong>${label}</strong><small>${copy}</small></span>${icon('arrow')}</button>`).join('')}</div><div class="rl-feature-grid">
+      <article class="rl-feature rl-discovery" id="tour-panel-discovery" role="tabpanel" aria-labelledby="tour-tab-discovery" >
         <div><h3>From your words to filters.</h3><p>Review audience criteria before Treg searches.</p></div>
         <figure class="rl-criteria-figure">
           <div class="rl-story-top"><span>Audience brief</span>${icon("search")}</div><blockquote>“B2B software founders in India,<br>building a small team.”</blockquote><div class="rl-brief-path" aria-hidden="true">${icon("arrow")}</div>
@@ -18,7 +18,7 @@ export const sections = () => `
           <figcaption id="criteria-status" aria-live="polite">Try the local interpreter before researching.</figcaption>
         </figure>
       </article>
-      <article class="rl-feature rl-fit">
+      <article class="rl-feature rl-fit" id="tour-panel-fit" role="tabpanel" aria-labelledby="tour-tab-fit" hidden>
         <div><h3>A good match comes first.</h3><p>Qualify with Gemini before paid enrichment.</p></div>
         <figure class="rl-qualification rl-story" aria-label="Qualification checks the audience match, weighs the supporting evidence, and applies your thresholds before enrichment.">
           <div class="rl-story-top"><span>Before enrichment</span><button type="button" class="rl-replay" data-replay aria-label="Replay qualification flow">Replay ${icon('arrow')}</button></div>
@@ -30,7 +30,7 @@ export const sections = () => `
           <figcaption>Gemini evaluates fit. It does not verify an email.</figcaption>
         </figure>
       </article>
-      <article class="rl-feature rl-enrich">
+      <article class="rl-feature rl-enrich" id="tour-panel-enrich" role="tabpanel" aria-labelledby="tour-tab-enrich" hidden>
         <div><h3>Enrich the people you pick.</h3><p>Find emails for your confirmed shortlist within a spending ceiling.</p></div>
         <figure class="rl-enrichment rl-story">
           <fieldset class="rl-selection-demo"><legend>Explore selection</legend><div><label><input type="radio" name="shortlist-example" value="selected" checked><span>${icon('check')} Selected</span></label><label><input type="radio" name="shortlist-example" value="skipped"><span>Not selected</span></label></div></fieldset>
@@ -42,11 +42,11 @@ export const sections = () => `
           <figcaption id="selection-caption" aria-live="polite">Illustration. Live lookup needs confirmation.</figcaption>
         </figure>
       </article>
-      <article class="rl-feature rl-context">
+      <article class="rl-feature rl-context" id="tour-panel-context" role="tabpanel" aria-labelledby="tour-tab-context" hidden>
         <div><h3>Introduce your offer with context.</h3><p>Turn reviewed facts and your offer into an editable draft.</p></div>
         <figure class="rl-letter rl-story"><div class="rl-story-top"><span>From context to introduction</span><button type="button" class="rl-replay" data-replay aria-label="Replay draft composition">Replay ${icon("arrow")}</button></div><div class="rl-draft-sources"><span>${icon("filter")} Your offer</span><span>${icon("check")} Reviewed context</span></div><div class="rl-paper-sheet"><span class="rl-letter-subject">${icon('mail')} Research before the introduction</span><p>Hi there,</p><p class="rl-draft-body">OpenReachOut brings <mark>research and personal drafts together.</mark> Review each introduction, then <mark>send from your own inbox.</mark></p><p>Would you like to see the workflow?</p></div><figcaption>Example introduction. Nothing sent.</figcaption></figure>
       </article>
-    </div>
+    </div></div>
   </div>
 </section>
 <section class="rl-models rl-wrap" aria-labelledby="models-title">
@@ -75,6 +75,13 @@ const providers={
 };
 
 export function connectSections(root) {
+  const tabs=[...root.querySelectorAll('[data-tour]')];
+  const selectTour=tab=>{
+    tabs.forEach(item=>{const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;root.querySelector('#'+item.getAttribute('aria-controls')).hidden=!active;});
+    const panel=root.querySelector('#'+tab.getAttribute('aria-controls')),story=panel.querySelector('.rl-story');
+    if(story){story.classList.remove('rl-playing');void story.offsetWidth;story.classList.add('rl-playing');}
+  };
+  tabs.forEach((tab,index)=>{tab.onclick=()=>selectTour(tab);tab.onkeydown=event=>{let next=index;if(['ArrowDown','ArrowRight'].includes(event.key))next=(index+1)%tabs.length;else if(['ArrowUp','ArrowLeft'].includes(event.key))next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();selectTour(tabs[next]);tabs[next].focus();};});
   const landing=root.querySelector('.reach-landing'),motionButton=root.querySelector('#card-motion');
   let motionEnabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{const saved=localStorage.getItem('openreachout-card-motion');if(saved!==null)motionEnabled=saved==='on';}catch{}
