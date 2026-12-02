@@ -288,15 +288,14 @@ async function createDraftOperation(env: Env, listId: string, mode: string, ids:
   const fingerprint = `${fingerprintBase}:${ai.provider}:${ai.model}`;
   const existing = await first<Json>(env.DB, 'SELECT id FROM operations WHERE fingerprint=?', fingerprint);
   if (existing) return json({ operation_id: existing.id, reused: true });
-  const snapshots = [];
-  for (const lid of ids) {
-    const r = await first<Json>(env.DB, 'SELECT * FROM leads WHERE id=? AND removed=0', lid);
-    if (!r) throw missing();
+  // One query for every lead snapshot and its approved context (Free plan: 50 queries per invocation).
+  const rows = await all<Json>(env.DB, 'SELECT l.*,rc.notes AS approved_notes FROM leads l LEFT JOIN research_context rc ON rc.lead_id=l.id AND rc.approved=1 WHERE l.removed=0 AND l.id IN (SELECT value FROM json_each(?)) ORDER BY l.id', JSON.stringify(ids));
+  if (rows.length !== ids.length) throw missing();
+  const snapshots = rows.map(r => {
     const snapshot: Json = lead(r);
-    const notes = await first<Json>(env.DB, 'SELECT notes FROM research_context WHERE lead_id=? AND approved=1', lid);
-    if (notes) snapshot.approved_context = notes.notes;
-    snapshots.push(snapshot);
-  }
+    if (r.approved_notes != null) snapshot.approved_context = r.approved_notes;
+    return snapshot;
+  });
   const op = id();
   const payload = { leads: snapshots, brief: { product: '', value_proposition: '', tone: '', cta: '', sender: '', ...brief }, target, ai };
   await run(env.DB, "INSERT INTO operations(id,kind,list_id,fingerprint,payload,mode,state,total,created_at,updated_at) VALUES(?1,'drafts',?2,?3,?4,?5,'queued',?6,?7,?7) ON CONFLICT(fingerprint) DO NOTHING", op, listId, fingerprint, JSON.stringify(payload), mode, ids.length, now());

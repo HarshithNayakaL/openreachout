@@ -75,11 +75,15 @@ npm run migrate:local
 npm run dev                       # http://localhost:8787
 ```
 
-## Free plan notes
+## Free plan notes (verified against Cloudflare's docs, December 2026)
 
-- **CPU per request (about 10 ms):** route handlers do little computation; the Rust rules are fast and the password check is a single hash. Waiting on Treg or AI providers does not count as CPU time.
-- **Paid jobs:** run inside the Durable Object's alarm, which allows long waits for providers. If a job is cut off, the next status check marks it `interrupted`, and Resume reuses the same idempotency keys.
-- **Worker size:** the WebAssembly core is about 200 KB compressed.
+- **CPU: 10 ms per request.** Route handlers are thin, the Rust rules are fast, and the password check is a single SHA-256 comparison. Waiting on Treg or AI providers is not CPU time.
+- **50 subrequests per invocation, counting both `fetch` and D1 queries.** Draft snapshots load in one query, and saving research results is one `db.batch()`, which counts as a single query. Paid jobs run in **slices**: each Durable Object alarm handles at most 5 drafts, 3 email lookups, 1 company-context lead or 12 agent polls, records progress, and schedules the next alarm. Saved provider calls are reused, so a slice boundary never repeats a paid request.
+- **Durable Objects on Free are SQLite-backed only.** `JobRunner` is declared with `new_sqlite_classes`. Alarms have a 15-minute wall-clock limit and are retried if they throw, so the runner catches errors and records them on the operation instead.
+- **D1 on Free:** 5 million rows read and 100,000 rows written per day, 500 MB per database.
+- **Worker size:** only the uncompressed bundle counts (64 MiB limit); the WebAssembly core is about 0.4 MB uncompressed.
+- **Static assets** are served without invoking the Worker (only `/api/*` runs Worker code first), so the security headers for pages and files come from `static/_headers`. API responses set the same headers in code.
+- **Secrets:** `wrangler secret put` deploys a new version each time. For local development use `worker/.dev.vars` (copy `.dev.vars.example`); never commit it.
 - **OpenAI-compatible provider:** a Worker cannot reach a model on your own machine, so the hosted version requires an HTTPS endpoint and a key.
 
-Check Cloudflare's current free-plan limits for Workers, D1 and Durable Objects before relying on them for heavier use.
+Check Cloudflare's current limits pages before relying on them for heavier use.

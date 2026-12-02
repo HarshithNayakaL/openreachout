@@ -1,35 +1,143 @@
-# Reachwork
+# OpenReachOut
 
-> **Hosting:** `main` deploys to Cloudflare Workers (free plan) with D1 and a Durable Object, sharing its rules with the local app through the `reachwork-core` Rust crate compiled to WebAssembly. See [Deploying on Cloudflare](docs/CLOUDFLARE.md). The `local` branch keeps the original single-process local server.
+**Lead research → curated lists → personal email drafts → export or open in your own email app.**
 
-A small Rust website for **lead research → curated lists → personal email drafts → export or open in your email app**.
+Describe who you want to reach, review real leads with their evidence, and draft introductions with the AI model you choose. Every paid step needs your confirmation and a spending ceiling. Nothing is sent for you: there is no mailbox connection and no sending engine.
 
-One Axum process, a local SQLite database, a dependency-free browser interface. No mailbox connection or sending engine.
+## Two ways to run it
 
-## Run
+| | **Cloudflare Workers** (`main` branch) | **Local app** (`local` branch) |
+| --- | --- | --- |
+| Where it runs | Cloudflare's network, free plan | Your own machine |
+| Backend | TypeScript Worker + Rust rules compiled to WebAssembly | One Rust process (Axum) |
+| Database | Cloudflare D1 | SQLite file in `data/` |
+| Background jobs | A Durable Object that runs paid work in bounded slices | Tokio tasks behind one lock |
+| Secrets | `wrangler secret put` | `.env` |
+| Setup | [Deploy on Cloudflare](#deploy-on-cloudflare-free-plan) | [Run locally](#run-locally) |
 
-Requires Rust 1.98 or newer. Run from this directory so the web assets and database paths resolve correctly.
+Both use the same React frontend and the same Rust business rules, so behaviour, safety checks and API responses match.
 
-```powershell
-Copy-Item .env.example .env
+## Architecture
+
+```
+Browser (React app, frontend/ → web/client)
+   │  same-origin /api/* calls
+   ▼
+┌──────────────── Cloudflare (main) ────────────────┐   ┌──────── Local (local branch) ────────┐
+│ Worker (worker/src)                                │   │ Axum server (src/)                    │
+│  ├─ static assets: the built frontend              │   │  ├─ serves web/                       │
+│  ├─ /api routes: auth, lists, drafts, settings     │   │  ├─ /api routes                       │
+│  ├─ reachwork-core.wasm (shared Rust rules)        │   │  ├─ reachwork-core (native)           │
+│  ├─ D1: lists, leads, drafts, receipts, sessions   │   │  ├─ SQLite: same schema               │
+│  └─ JobRunner Durable Object: research, enrichment,│   │  └─ Tokio jobs                        │
+│     company context, drafting                      │   │                                       │
+└────────────────────────────────────────────────────┘   └───────────────────────────────────────┘
+                 │ outbound HTTPS, server-side keys only
+                 ▼
+   Treg (people search, email finding) · Gemini Decision 1 (fit scoring)
+   Gemini research agent (company context) · OpenAI / Gemini / Claude / compatible (drafts)
+```
+
+### What lives where
+
+| Path | Purpose |
+| --- | --- |
+| `crates/reachwork-core/` | **Shared Rust rules**: brief interpreter, validation, Treg request bodies, qualification policy and scoring, AI request bodies and response parsing, compose links, CSV safety, agent safety checks, lookup cache keys. Compiled natively for the local app and to WebAssembly for the Worker (`build-wasm.sh`). |
+| `worker/` | **Cloudflare Worker** (TypeScript): routes (`routes.ts`), access and sessions (`auth.ts`), paid jobs and the `JobRunner` Durable Object (`jobs.ts`), D1 migrations, `wrangler.jsonc`. |
+| `src/` | **Local Axum server**: same routes on SQLite, used by the `local` branch and for tests. |
+| `frontend/` | **React app** (Vite, Tailwind v4, shadcn components on Base UI). Builds into `web/client`. |
+| `web/` | Built frontend plus fonts and landing assets, served by both backends. |
+| `migrations/` | SQLite schema for the local server (copied into `worker/migrations` for D1). |
+| `tests/` | Rust integration tests for workflows, access, providers and research. |
+| `docs/` | Architecture, acceptance notes and the [Cloudflare deployment guide](docs/CLOUDFLARE.md). |
+
+### How a search flows
+
+1. You type a brief. `POST /api/requirements/preview` runs the Rust interpreter for free and returns editable criteria.
+2. You review the criteria and confirm a spending ceiling (and the owner password, if set).
+3. `POST /api/lists/{id}/research` reserves budget and queues an operation. The job runner calls Treg `treg.people.search` with the ceiling header and an idempotency key, then optionally Gemini Decision 1.
+4. The page polls `GET /api/operations/{id}` until the job completes; leads and receipts are saved.
+5. Email enrichment and company context are separate confirmed jobs for your shortlist.
+6. Drafting calls the provider you selected. You edit drafts, then copy, export CSV, or open Gmail, Outlook or your mail app.
+
+## Deploy on Cloudflare (free plan)
+
+Requirements: a Cloudflare account, Node 20+, and Rust with the WebAssembly target.
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+cd worker
+npm ci
+npx wrangler login
+npx wrangler d1 create openreachout        # copy the printed database_id into wrangler.jsonc
+```
+
+In `worker/wrangler.jsonc`, set:
+
+- `d1_databases[0].database_id` to the id printed above;
+- `vars.APP_ORIGIN` to the exact URL you will use, for example `https://openreachout.<your-subdomain>.workers.dev`. Writes from any other origin are rejected.
+
+Then create the tables, add secrets and deploy:
+
+```bash
+npm run migrate:remote
+npx wrangler secret put ACCESS_PASSWORD     # 12–128 bytes; required to unlock the hosted workspace
+npx wrangler secret put TREG_TOKEN          # add only the providers you use
+npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put GEMINI_MODEL
+npx wrangler secret put ANTHROPIC_API_KEY
+npm run deploy                               # builds Rust → wasm, the frontend and assets, then deploys
+```
+
+`wrangler secret put` creates and deploys a new version of the Worker each time. Never set `ALLOW_UNAUTHENTICATED_LOCAL` on a deployed Worker; it only works on a localhost origin.
+
+**Develop the Worker locally:**
+
+```bash
+cd worker
+cp .dev.vars.example .dev.vars              # local-only secrets; never commit
+npm run migrate:local
+npm run dev                                  # http://localhost:8787
+```
+
+### Free plan limits this design respects
+
+From Cloudflare's documentation (check the current pages before relying on them):
+
+| Limit (Free) | Value | How OpenReachOut stays inside it |
+| --- | --- | --- |
+| Worker CPU per request | 10 ms | Route handlers are thin; Rust rules are fast; the password check is one SHA-256 comparison. Waiting on providers is not CPU time. |
+| Subrequests per invocation (fetch **and** D1 queries) | 50 | Lead snapshots load in one query; saving research results is one D1 batch (a batch counts as one query). Paid jobs run in slices: each Durable Object alarm handles at most 5 drafts, 3 email lookups, or 12 agent polls, then schedules the next slice. |
+| Requests | 100,000 / day | Ample for a single owner. |
+| D1 | 5M rows read and 100k rows written per day, 500 MB per database | Small, indexed tables; expired cache rows are pruned. |
+| Durable Objects | SQLite-backed classes only; 15 min wall time per alarm | `JobRunner` is declared with `new_sqlite_classes`; slices are short. |
+
+If a slice is cut off, the next status check marks the operation `interrupted`; **Resume** reuses the same idempotency keys, so nothing is charged twice. A Worker cannot reach a model on your own machine, so the OpenAI-compatible provider needs an HTTPS endpoint and a key when hosted.
+
+See [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) for details.
+
+## Run locally
+
+The `local` branch is the single-process app (no Node or Cloudflare needed at runtime). `main` still contains the same server in `src/`, so `cargo run` works there too. Requires Rust 1.97 or newer; run from the repository root so the web assets and database paths resolve.
+
+```bash
+git switch local        # optional: main runs the same server
+cp .env.example .env
 # Edit .env to add your own keys. Leaving them empty is supported.
-# Set ACCESS_PASSWORD (12–128 bytes), or explicitly enable
-# ALLOW_UNAUTHENTICATED_LOCAL=true for loopback-only development.
+# Set ACCESS_PASSWORD (12–128 bytes), or ALLOW_UNAUTHENTICATED_LOCAL=true for loopback-only development.
 cargo run --locked
 ```
 
-Open [Reachwork](http://127.0.0.1:3000). No Docker, Node installation, separate worker, or database service is required.
+Open http://127.0.0.1:3000. For an optimized build: `cargo build --release --locked`, then run `target/release/reachwork`.
 
-For an optimized build:
-
-```powershell
-cargo build --release --locked
-.\target\release\reachwork.exe
-```
-
-The application deliberately binds only to loopback and uses a single owner workspace. A shared-password dialog protects paid actions, saved data, exports, and settings. The requirements form and its stateless review are open before authentication. Public hosting still requires runtime and persistence changes; there are no individual accounts.
+The local app binds only to loopback and uses a single owner workspace. A shared-password dialog protects paid actions, saved data, exports and settings; the requirements form and its free review stay open.
 
 ## Workspace password
+
+On Cloudflare, `ACCESS_PASSWORD` is a Worker secret and sessions are stored hashed in D1; the rules below otherwise apply to both versions.
 
 Set `ACCESS_PASSWORD` in the server environment to a password of 12–128 bytes. Leave it empty until hosting setup if preferred: provider operations and saved-data APIs stay locked. The workspace form stays public. Reviewing requirements uses a stateless local interpreter; no database write or provider call happens at this stage. Clicking **Research leads** asks for the password in a small dialog, then creates the list and starts the authorized research. Cancel keeps the reviewed fields. There is no full-page password screen. The password is hashed at startup and never returned to the browser or saved in SQLite. Do not add it to frontend configuration or commit `.env` / `.dev.vars`.
 
@@ -40,6 +148,8 @@ Sessions use a random opaque HttpOnly, SameSite=Strict cookie, Secure when `APP_
 Restart after changing the password. Sessions are held in memory and every restart requires reauthorization for paid actions and saved work. Run one process; logout or password changes do not cancel provider work already authorized and started. For a future Workers deployment, enter the password and provider keys as server secrets, keep local preview disabled, and use a shared persistent session store with expiry cleanup and platform rate limiting. Workers/Wasm, D1, and task polling still need a separate implementation before deployment. This native SQLite server cannot be uploaded to Workers as-is.
 
 ## Credentials
+
+Locally these go in `.env`; on Cloudflare set each one with `npx wrangler secret put NAME` (and in `worker/.dev.vars` for `wrangler dev`).
 
 | Setting | Purpose |
 | --- | --- |
@@ -100,14 +210,15 @@ Treg supplies routed upstream results and may be unable to apply some filters; t
 
 ## Storage and checks
 
-Data is saved in `data/reachwork-v2.db`. Stop the application before copying this file for backup or restoring it. The earlier prototype's `data/reachwork.db`, if present, is left untouched and is not opened. Removing a lead is a soft removal from lists and exports. Provider receipts, snapshots, and saved model responses remain in the local database for request recovery.
+Locally, data is saved in `data/reachwork-v2.db`; on Cloudflare it lives in the D1 database. Stop the application before copying this file for backup or restoring it. The earlier prototype's `data/reachwork.db`, if present, is left untouched and is not opened. Removing a lead is a soft removal from lists and exports. Provider receipts, snapshots, and saved model responses remain in the local database for request recovery.
 
-```powershell
+```bash
 cargo fmt --all --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
-node --check web/app.js
 cargo build --release --locked
+npm run build --prefix frontend
+npm run typecheck --prefix worker
 ```
 
 JavaScript syntax checking uses Node only as an optional development check. It is not a runtime requirement.

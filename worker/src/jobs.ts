@@ -9,9 +9,14 @@ import { choice, config, configured, providerBase, providerHeaders, type AiChoic
 
 type Json = Record<string, any>;
 interface Receipt { value: Json; cost: number; known: boolean }
-interface Ctx { env: Env; c: Config; db: D1Database; op: string }
+interface Ctx { env: Env; c: Config; db: D1Database; op: string; progress: number }
 
 const LIMIT = 2 * 1024 * 1024;
+
+/** Thrown to end the current alarm slice early; the operation continues in the next alarm.
+ * Workers Free allows 50 subrequests (fetch and D1 calls) per invocation, so each slice is bounded. */
+class Yield extends Error {}
+const SLICE = { drafts: 5, enrich: 3, contextLeads: 1, agentPolls: 12 };
 async function boundedJson(response: Response): Promise<Json> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error('The provider returned an unreadable response. No results were invented.');
@@ -198,7 +203,7 @@ async function agentResearch(x: Ctx, step: string, lead: Json, maxTokens: number
     await run(x.db, 'UPDATE provider_calls SET call_id=?,response=? WHERE request_key=?', interaction, JSON.stringify(v), key);
     value = v;
   }
-  for (let attempt = 0; attempt < 30; attempt++) {
+  for (let attempt = 0; attempt < SLICE.agentPolls; attempt++) {
     if (await isCanceled(x)) {
       await cancelRemote(x.c, interaction);
       throw new Error('Agent research canceled. Partial notes were not approved.');
@@ -226,7 +231,8 @@ async function agentResearch(x: Ctx, step: string, lead: Json, maxTokens: number
     }
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  throw new Error('Agent research is still running. Resume polls the saved interaction ID without resubmitting the task. You can also cancel it.');
+  // Still running: continue polling the saved interaction in the next slice without resubmitting.
+  throw new Yield();
 }
 
 // ---------- Operation lifecycle ----------
@@ -302,18 +308,21 @@ async function runEnrich(x: Ctx, payload: Json) {
   const cap = Number(payload.max_cost_micro ?? 0);
   let cost = 0;
   const snapshots: Json[] = payload.leads ?? [];
-  for (let index = 0; index < snapshots.length; index++) {
+  const start = x.progress, end = Math.min(snapshots.length, start + SLICE.enrich);
+  cost = await scalar(x.db, "SELECT COALESCE(SUM(cost_micro),0) FROM provider_calls WHERE operation_id=? AND provider='treg' AND state='completed'", x.op);
+  for (let index = start; index < end; index++) {
     if (await isCanceled(x)) return;
     const lid = snapshots[index].id;
+    const skip = () => run(x.db, 'UPDATE operations SET progress=? WHERE id=?', index + 1, x.op);
     const row = await first<Json>(x.db, 'SELECT * FROM leads WHERE id=? AND selected=1 AND removed=0', lid);
-    if (!row) continue;
+    if (!row) { await skip(); continue; }
     const current = leadJson(row);
-    if (current.email) continue;
+    if (current.email) { await skip(); continue; }
     const setOutcome = (status: string) => run(x.db, 'UPDATE leads SET enrichment_status=? WHERE id=?', status, lid);
-    if (policy.enabled && current.qualification?.approved !== true) { await setOutcome('blocked_qualification'); continue; }
+    if (policy.enabled && current.qualification?.approved !== true) { await setOutcome('blocked_qualification'); await skip(); continue; }
     const lead = core.leadFromJson(current);
     const domain = core.websiteDomain(lead.website);
-    if (!domain) { await setOutcome('missing_company_domain'); continue; }
+    if (!domain) { await setOutcome('missing_company_domain'); await skip(); continue; }
     try {
       const hit = await cachedEmailFind(x, `email-${index}`, lead, domain, Math.max(0, cap - cost));
       cost += hit.receipt.cost;
@@ -330,11 +339,13 @@ async function runEnrich(x: Ctx, payload: Json) {
     }
     await run(x.db, "UPDATE operations SET progress=?1,cost_micro=(SELECT COALESCE(SUM(cost_micro),0) FROM provider_calls WHERE operation_id=?2 AND provider='treg' AND state='completed') WHERE id=?2", index + 1, x.op);
   }
+  if (end < snapshots.length) throw new Yield();
 }
 
 async function runContext(x: Ctx, payload: Json) {
   const targets: Json[] = payload.leads ?? [];
-  for (let index = 0; index < targets.length; index++) {
+  const start = x.progress, end = Math.min(targets.length, start + SLICE.contextLeads);
+  for (let index = start; index < end; index++) {
     if (await isCanceled(x)) return;
     const v = targets[index];
     const lead = core.leadFromJson(v);
@@ -342,6 +353,7 @@ async function runContext(x: Ctx, payload: Json) {
     await run(x.db, 'INSERT INTO research_context(lead_id,operation_id,interaction_id,notes,sources,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(lead_id) DO UPDATE SET operation_id=excluded.operation_id,interaction_id=excluded.interaction_id,notes=excluded.notes,sources=excluded.sources,approved=0,created_at=excluded.created_at WHERE research_context.operation_id<>excluded.operation_id', v.id, x.op, interaction, notes, JSON.stringify(sources), now());
     await run(x.db, 'UPDATE operations SET progress=? WHERE id=?', index + 1, x.op);
   }
+  if (end < targets.length) throw new Yield();
 }
 
 async function runDrafts(x: Ctx, mode: string, payload: Json) {
@@ -351,7 +363,8 @@ async function runDrafts(x: Ctx, mode: string, payload: Json) {
   const model = mode === 'demo' ? 'template' : ai.model;
   const leads: Json[] = payload.leads ?? [];
   if (!leads.length) throw new Error('No saved leads for drafting');
-  for (let index = 0; index < leads.length; index++) {
+  const start = x.progress, end = Math.min(leads.length, start + SLICE.drafts);
+  for (let index = start; index < end; index++) {
     if (await isCanceled(x)) return;
     const value = leads[index];
     const lead = core.leadFromJson(value);
@@ -363,11 +376,13 @@ async function runDrafts(x: Ctx, mode: string, payload: Json) {
     }
     await run(x.db, 'UPDATE operations SET progress=? WHERE id=?', index + 1, x.op);
   }
+  if (end < leads.length) throw new Yield();
 }
 
 async function runOperation(x: Ctx) {
   const r = await first<Json>(x.db, 'SELECT * FROM operations WHERE id=?', x.op);
   if (!r) throw new Error('Could not load the operation');
+  x.progress = Number(r.progress ?? 0);
   const payload = JSON.parse(r.payload);
   switch (r.kind) {
     case 'research': await runResearch(x, r.list_id, r.mode, payload); break;
@@ -380,19 +395,29 @@ async function runOperation(x: Ctx) {
   await run(x.db, "UPDATE operations SET state='completed',progress=total,reserved_micro=0,updated_at=? WHERE id=? AND state<>'canceled'", now(), x.op);
 }
 
-async function execute(env: Env, op: string) {
-  const x: Ctx = { env, c: config(env), db: env.DB, op };
-  const claimed = await run(env.DB, "UPDATE operations SET state='running',updated_at=? WHERE id=? AND state='queued'", now(), op);
-  if (claimed !== 1) return;
+/** Runs one bounded slice. Returns true when the operation needs another slice. */
+async function executeSlice(env: Env, op: string, resuming: boolean): Promise<boolean> {
+  const x: Ctx = { env, c: config(env), db: env.DB, op, progress: 0 };
+  if (resuming) {
+    const alive = await run(env.DB, "UPDATE operations SET updated_at=? WHERE id=? AND state IN('running','cancel_requested')", now(), op);
+    if (alive !== 1) return false;
+  } else {
+    const claimed = await run(env.DB, "UPDATE operations SET state='running',updated_at=? WHERE id=? AND state='queued'", now(), op);
+    if (claimed !== 1) return false;
+  }
   try {
     await runOperation(x);
+    return false;
   } catch (error) {
-    if (await isCanceled(x)) { await finishCancellation(env.DB, op); return; }
+    if (error instanceof Yield) return true;
+    if (await isCanceled(x)) { await finishCancellation(env.DB, op); return false; }
     await run(env.DB, "UPDATE operations SET state='attention',error=?,updated_at=? WHERE id=?", message(error), now(), op);
+    return false;
   }
 }
 
-/** Single instance: queues operation ids in its own storage and runs them in order from an alarm. */
+/** Single instance. Each alarm runs one bounded slice of one operation, then schedules the next,
+ * so every invocation stays inside the Free plan's per-invocation subrequest and query limits. */
 export class JobRunner extends DurableObject<Env> {
   async enqueue(op: string) {
     const queue = ((await this.ctx.storage.get<string[]>('queue')) ?? []).filter(item => item !== op);
@@ -401,13 +426,25 @@ export class JobRunner extends DurableObject<Env> {
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now());
   }
   async alarm() {
-    for (;;) {
+    let current = await this.ctx.storage.get<string>('current');
+    const resuming = !!current;
+    if (!current) {
       const queue = (await this.ctx.storage.get<string[]>('queue')) ?? [];
-      const op = queue.shift();
-      if (!op) return;
+      current = queue.shift();
       await this.ctx.storage.put('queue', queue);
-      await execute(this.env, op);
+      if (!current) return;
+      await this.ctx.storage.put('current', current);
     }
+    let more = false;
+    try {
+      more = await executeSlice(this.env, current, resuming);
+    } catch (error) {
+      // Never let the alarm throw (it would be retried); the operation stays visible for review.
+      console.error('Job slice failed', error);
+    }
+    if (!more) await this.ctx.storage.delete('current');
+    const queued = ((await this.ctx.storage.get<string[]>('queue')) ?? []).length;
+    if (more || queued) await this.ctx.storage.setAlarm(Date.now() + (more ? 250 : 0));
   }
 }
 

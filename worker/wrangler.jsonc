@@ -3,7 +3,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "openreachout",
   "main": "src/index.ts",
-  "compatibility_date": "2026-11-01",
+  "compatibility_date": "2026-12-02",
   "observability": { "enabled": true },
   // The built React app and landing assets. `npm run assets` copies ../web into ./public.
   "assets": {
