@@ -476,5 +476,8 @@ pub fn email_find_body(full_name: &str, domain: &str) -> Value {
     json!({"full_name": full_name, "domain": domain})
 }
 
+pub mod rules;
+pub use rules::{Policy, lead_from_json, parse_openai};
+
 #[cfg(feature = "wasm")]
 pub mod wasm;

@@ -4,30 +4,11 @@ use crate::{
     providers::{self, Receipt},
     store::now,
 };
-use serde_json::{Value, json};
+use serde_json::Value;
 use sqlx::Row;
 
 pub fn key(lead: &Lead, domain: &str) -> String {
-    let name = lead
-        .name
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase();
-    let profile = lead
-        .sources
-        .iter()
-        .find(|s| s.contains("linkedin.com/in/"))
-        .cloned()
-        .unwrap_or_default();
-    json!([
-        "email-find-v1",
-        "treg",
-        name,
-        domain.to_lowercase().trim_end_matches('.'),
-        profile
-    ])
-    .to_string()
+    crate::domain::rules::lookup_cache_key(lead, domain)
 }
 pub struct CachedLookup {
     pub receipt: Receipt,
@@ -79,7 +60,7 @@ pub async fn find(
         op,
         step,
         "treg.people.email.find",
-        crate::domain::email_find_body(&lead.name, &domain),
+        crate::domain::email_find_body(&lead.name, domain),
         cap,
     )
     .await?;

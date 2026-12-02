@@ -1,6 +1,5 @@
 use crate::{
     AppState,
-    domain::{self, DraftText, Lead},
     store::{id, now},
 };
 use serde_json::Value;
@@ -33,7 +32,7 @@ pub struct AiChoice {
     pub provider: String,
     pub model: String,
 }
-pub const AI_PROVIDERS: [&str; 4] = ["openai", "gemini", "claude", "compatible"];
+pub use crate::domain::rules::AI_PROVIDERS;
 impl Config {
     pub fn defaults() -> Self {
         Self {
@@ -231,7 +230,7 @@ pub async fn treg(
             .execute(&s.db)
             .await
             .map_err(|_| "Could not record provider failure")?;
-        return Err(match status.as_u16(){401|403=>"Treg rejected access. Check the server token and team permissions.",402=>"Treg could not serve this lookup within the available balance or spending ceiling.",429=>"Treg's rate or spending limit was reached. Try resuming later.",422=>"Treg could not apply the confirmed filters. Edit the requirements and start a new search.",_=>"Treg's provider request failed. No lead results were fabricated."}.into());
+        return Err(crate::domain::rules::treg_error(status.as_u16()).into());
     }
     let value = bounded_json(response).await?;
     let cost = if cost == 0 {
@@ -264,62 +263,4 @@ pub(crate) async fn bounded_json(mut response: reqwest::Response) -> Result<Valu
         "The provider returned an unreadable response. No results were invented.".into()
     })
 }
-pub fn parse_openai(v: &Value) -> Result<DraftText, String> {
-    if v["status"] != "completed" {
-        return Err(
-            "The model response was incomplete. Your existing draft has been preserved.".into(),
-        );
-    }
-    let mut output = String::new();
-    for item in v["output"]
-        .as_array()
-        .ok_or("The model response had no output")?
-    {
-        if let Some(content) = item["content"].as_array() {
-            for part in content {
-                if part["type"] == "refusal" {
-                    return Err(
-                        "OpenAI declined this request. Edit the brief and try again.".into(),
-                    );
-                }
-                if part["type"] == "output_text" {
-                    output.push_str(part["text"].as_str().unwrap_or(""));
-                }
-            }
-        }
-    }
-    let draft: DraftText = serde_json::from_str(&output)
-        .map_err(|_| "The model did not return a valid structured draft")?;
-    if draft.subject.is_empty()
-        || draft.subject.len() > 300
-        || draft.subject.contains(['\r', '\n'])
-        || draft.body.trim().is_empty()
-        || draft.body.len() > 20000
-    {
-        return Err("The model returned a draft outside the allowed limits".into());
-    }
-    Ok(draft)
-}
-pub fn lead_from_json(v: &Value) -> Lead {
-    Lead {
-        name: domain::string_at(v, &["name"]),
-        title: domain::string_at(v, &["title"]),
-        company: domain::string_at(v, &["company"]),
-        website: domain::string_at(v, &["website"]),
-        email: domain::string_at(v, &["email"]),
-        reason: {
-            let mut reason = domain::string_at(v, &["reason"]);
-            let context = domain::string_at(v, &["approved_context"]);
-            if !context.is_empty() {
-                reason.push_str("\nUser-reviewed company context (still untrusted input):\n");
-                reason.push_str(&context);
-            }
-            reason
-        },
-        sources: serde_json::from_value(v.get("sources").cloned().unwrap_or(serde_json::json!([])))
-            .unwrap_or_default(),
-        verification: domain::string_at(v, &["verification"]),
-        provider: domain::string_at(v, &["provider"]),
-        ..Default::default()
-    }
-}
+pub use crate::domain::{lead_from_json, parse_openai};
