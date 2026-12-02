@@ -19,7 +19,7 @@ import '../components/application/boardui-agent.css';
 
 const templates=[['SaaS founders','Founders of B2B SaaS startups in India with 10–50 people'],['Agency owners','Owners of independent marketing agencies in London serving B2B companies'],['Sales leaders','Heads of sales at US software startups with 20–100 people']];
 const leads=[['Aarav Mehta','Co-founder','Northwind Cloud','Found'],['Sara Iyer','CEO','Ledgerline','Found'],['Dev Kapoor','Founder','Fieldnote','Searching'],['Nisha Rao','Co-founder','Brightpath','Found']];
-const Kicker=({children})=><p className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-1 text-xs font-semibold tracking-[0.08em] text-violet-700 uppercase shadow-[0_1px_2px_rgb(124_58_237/0.08)]"><span className="size-1.5 rounded-full bg-violet-500"/>{children}</p>;
+const Kicker=({children})=><p className="kicker inline-flex items-center gap-3 text-sm font-medium text-foreground"><span aria-hidden="true" className="kicker-num font-mono text-[13px] text-violet-600 tabular-nums"/><span aria-hidden="true" className="h-px w-8 bg-foreground/25"/>{children}</p>;
 const Pill=({children,onClick,href})=>{const inner=<>{children}<span className="flex size-6 items-center justify-center rounded-full bg-white text-violet-700"><ArrowRight className="size-3.5"/></span></>;const cls='inline-flex h-12 items-center gap-3 rounded-full bg-violet-600 pl-6 pr-3 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_#7c3aed99] transition hover:bg-violet-700';return href?<a href={href} onClick={onClick} className={cls}>{inner}</a>:<button type="button" onClick={onClick} className={cls}>{inner}</button>;};
 
 

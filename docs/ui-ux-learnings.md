@@ -69,7 +69,7 @@ The owner collected the strongest references (footers, heroes, dashboards, cards
 ### Typography and contrast
 - Grey "AI slop" text is the most common complaint. Secondary text stays at or above about oklch(0.41) / #52525b. Never use `text-white/70` on busy backgrounds.
 - Text over dithered or animated backgrounds is solid white and medium weight, with a soft text shadow.
-- Eyebrows are not tiny grey "[ Label ]" text. Use a pill: white background, violet border, a dot, then bold uppercase violet text in `text-xs` with letter spacing.
+- Eyebrows: avoid tiny grey "[ Label ]" text and also the dot + uppercase + letter-spaced violet pill (the owner calls that AI slop). Use an editorial marker instead: a mono section number in the accent colour, a short hairline, then the label in normal-case dark text ("02 ── Agent run"), numbered automatically with a CSS counter.
 - Footer column titles are dark and semibold; the links are dark grey and turn violet on hover.
 - Numbers use the body font with tabular figures. Animated counters must render in the same font and on the same baseline as static numbers.
 
