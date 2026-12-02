@@ -89,7 +89,7 @@ export function ResearchPage({data,navigate,refresh}){
       </div>
       </section>
 
-      <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Overview</h2><span className="text-xs text-muted-foreground">Free to review · password before paid research</span></div>
+      <section className="flex flex-col gap-3"><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><h2 className="text-base font-semibold">Overview</h2><span className="text-xs text-muted-foreground">Free to review · password before paid research</span></div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard icon={FolderOpen} tone="blue" label="Saved lists" value={lists.length} note={`${lists.filter(list=>list.mode==='live').length} live · ${lists.filter(list=>list.mode==='demo').length} demo`} auth={auth}/>
           <StatCard icon={Users} tone="orange" label="Leads kept" value={settings.saved_leads??0} note="Across saved lists" auth={auth}/>
@@ -98,7 +98,7 @@ export function ResearchPage({data,navigate,refresh}){
         </div>
       </section>
 
-      <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Workload</h2><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ListChecks className="size-3.5"/>{lists.length} lists</span></div>
+      <section className="flex flex-col gap-3"><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><h2 className="text-base font-semibold">Workload</h2><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ListChecks className="size-3.5"/>{lists.length} lists</span></div>
         <div className="grid grid-cols-1 overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">{workload.map(([label,items,color],index)=><button key={label} type="button" onClick={()=>items[0]&&navigate('/app/lists/'+items[0].id)} className={cn('flex min-w-0 items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40',index>0&&'border-t sm:border-t-0 sm:border-l',index===2&&'sm:border-l-0 sm:border-t xl:border-t-0 xl:border-l')}>
           <Ring value={lists.length?items.length/lists.length:0} color={color} label={items.length}/>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{label}</span><span className="block truncate text-xs text-muted-foreground">{items.length?`${items.length} list${items.length===1?'':'s'}`:'Nothing here'}</span></span>

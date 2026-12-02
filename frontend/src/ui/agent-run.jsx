@@ -196,9 +196,14 @@ const NODES={
   llm:{x:680,y:380,label:'Draft model',kind:'tool',Icon:Sparkles},
 };
 const EDGES=[['orch','finder'],['orch','qual'],['orch','enrich'],['orch','writer'],['you','finder'],['finder','treg'],['enrich','email'],['qual','gemini'],['writer','web'],['writer','llm'],['orch','db'],['you','orch']];
-const edgePath=([a,b])=>{const p=NODES[a],q=NODES[b];return `M${p.x} ${p.y} C${(p.x+q.x)/2} ${p.y} ${(p.x+q.x)/2} ${q.y} ${q.x} ${q.y}`;};
+// Portrait positions for narrow cards: same graph, stacked so it fits a phone without scrolling.
+const PORTRAIT={you:[55,60],treg:[200,60],gemini:[345,60],finder:[80,195],qual:[320,195],orch:[200,320],enrich:[80,445],writer:[320,445],email:[55,580],db:[155,580],web:[250,580],llm:[345,580]};
+const edgePath=([a,b],nodes,tall)=>{const p=nodes[a],q=nodes[b];return tall?`M${p.x} ${p.y} C${p.x} ${(p.y+q.y)/2} ${q.x} ${(p.y+q.y)/2} ${q.x} ${q.y}`:`M${p.x} ${p.y} C${(p.x+q.x)/2} ${p.y} ${(p.x+q.x)/2} ${q.y} ${q.x} ${q.y}`;};
 export function AgentGraph({example=true,className=''}){
-  const refs=useRef({});
+  const refs=useRef({}),box=useRef(null);
+  const [tall,setTall]=useState(false);
+  useEffect(()=>{const el=box.current;if(!el)return;const ro=new ResizeObserver(()=>setTall(el.clientWidth<520));ro.observe(el);return()=>ro.disconnect();},[]);
+  const nodes=tall?Object.fromEntries(Object.entries(NODES).map(([k,n])=>[k,{...n,x:PORTRAIT[k][0],y:PORTRAIT[k][1]}])):NODES;
   const [pulses,setPulses]=useState([]);
   const [needs,setNeeds]=useState(null);
   const [calls,setCalls]=useState(0);
@@ -222,17 +227,17 @@ export function AgentGraph({example=true,className=''}){
       {example&&<span className="rounded-full bg-muted px-1.5 text-[11px]">Example</span>}
       <span className="ml-auto"><b className="font-medium text-foreground">5</b> agents</span><span><b className="font-medium text-foreground">6</b> tools</span><span className="tabular-nums"><b className="font-medium text-foreground">{calls}</b> calls</span>
     </div>
-    <div ref={el=>{if(el&&!el.dataset.centered){el.dataset.centered="1";el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;}}} className="flex flex-1 items-center overflow-x-auto"><svg viewBox="20 20 760 440" className="block w-full min-w-[520px]" role="img" aria-label="Example: agents and the providers they call, with a pulse for each call and answer">
+    <div ref={box} className="flex flex-1 items-center"><svg viewBox={tall?"0 10 400 640":"20 20 760 440"} className="block w-full" role="img" aria-label="Example: agents and the providers they call, with a pulse for each call and answer">
       <defs><radialGradient id="ag-glow"><stop offset="0" stopColor="#8b5cf6" stopOpacity=".22"/><stop offset="1" stopColor="#8b5cf6" stopOpacity="0"/></radialGradient></defs>
-      <circle cx="400" cy="220" r="130" fill="url(#ag-glow)"/>
-      {EDGES.map((e,i)=><path key={i} ref={el=>refs.current[i]=el} d={edgePath(e)} fill="none" stroke={busy.has(e[0])&&busy.has(e[1])?'#c4b5fd':'#e4e4e7'} strokeWidth="1.5" strokeDasharray={e[0]==='you'?'4 4':undefined}/>)}
+      <circle cx={nodes.orch.x} cy={nodes.orch.y} r="130" fill="url(#ag-glow)"/>
+      {EDGES.map((e,i)=><path key={i} ref={el=>refs.current[i]=el} d={edgePath(e,nodes,tall)} fill="none" stroke={busy.has(e[0])&&busy.has(e[1])?'#c4b5fd':'#e4e4e7'} strokeWidth="1.5" strokeDasharray={e[0]==='you'?'4 4':undefined}/>)}
       {pulses.map(p=><circle key={p.id} cx={p.x} cy={p.y} r="3.5" fill={p.failed?'#f43f5e':p.back?'#10b981':'#7c3aed'} opacity={Math.sin(p.k*Math.PI)}/>)}
-      {Object.entries(NODES).map(([id,n])=>{const s=n.big?58:n.kind==='agent'?48:40,amber=needs===id;
+      {Object.entries(nodes).map(([id,n])=>{const s=n.big?58:n.kind==='agent'?48:40,amber=needs===id;
         return <g key={id} transform={`translate(${n.x},${n.y})`}>
           {amber&&<circle r={s/2+9} fill="#fef3c7"><animate attributeName="r" values={`${s/2+5};${s/2+11};${s/2+5}`} dur="1.4s" repeatCount="indefinite"/></circle>}
           <rect x={-s/2} y={-s/2} width={s} height={s} rx={n.kind==='tool'?10:12} fill={n.kind==='you'?'#18181b':'#fff'} stroke={amber?'#f59e0b':n.kind==='agent'?'#ddd6fe':'#e4e4e7'} strokeWidth={amber?2:1.2}/>
           <foreignObject x={-11} y={-11} width="22" height="22"><n.Icon className={cn('size-[22px]',n.kind==='you'?'text-white':n.kind==='agent'?'text-violet-600':'text-zinc-600')}/></foreignObject>
-          <text y={s/2+18} textAnchor="middle" className="fill-foreground text-[14px] font-medium">{n.label}</text>
+          <text y={s/2+18} textAnchor="middle" className="fill-foreground text-[14px] font-medium">{tall&&{db:"Receipts",email:"Email",web:"Web"}[id]||n.label}</text>
           {n.sub&&<text y={s/2+34} textAnchor="middle" className="fill-muted-foreground text-[12px]">{amber?'Needs you':n.sub}</text>}
         </g>;})}
     </svg></div>
