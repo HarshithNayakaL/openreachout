@@ -61,7 +61,7 @@ export function ResearchPage({data,navigate,refresh}){
   });
   const unlock=async()=>{try{await authorize();refresh();}catch{}};
 
-  return <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  return <div data-dash className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
     <div className="flex min-w-0 flex-col gap-6">
       <section className="relative overflow-hidden rounded-2xl px-5 pt-6 pb-5 sm:px-7">
       <DitherSky cell={5}/>
@@ -170,4 +170,4 @@ function StatCard({icon:Icon,tone,label,value,note,prefix='',decimals=false,auth
     <CardContent className="relative"><p className="text-3xl font-semibold tracking-tight tabular-nums">{auth?(decimals?`${prefix}${value.toFixed(2)}`:<NumberTicker value={value} locale startOnView={false}/>):'—'}</p><p className="mt-1 text-xs text-muted-foreground">{auth?note:'Unlock to view'}</p></CardContent>
   </Card>;
 }
-function Ring({value,color,label}){const r=15,c=2*Math.PI*r;return <span className="relative flex size-10 items-center justify-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r={r} fill="none" stroke="#e5e5e5" strokeWidth="3"/><circle cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${value*c} ${c}`} opacity={value?1:0}/></svg><span className="text-sm font-semibold tabular-nums">{label}</span></span>;}
+function Ring({value,color,label}){const r=15,c=2*Math.PI*r;return <span className="relative flex size-10 items-center justify-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r={r} fill="none" stroke="#e5e5e5" strokeWidth="3"/><circle cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${value*c} ${c}`} opacity={value?1:0} className="ring-draw" style={{"--ring":`${value*c}`}}/></svg><span className="text-sm font-semibold tabular-nums">{label}</span></span>;}

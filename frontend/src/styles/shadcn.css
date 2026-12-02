@@ -103,3 +103,26 @@
 @keyframes ora-dash{to{stroke-dashoffset:-16}}
 .ora-dash{animation:ora-dash 1.2s linear infinite;}
 @media (prefers-reduced-motion:reduce){.ora-sway,.ora-dash{animation:none}}
+
+/* Micro animations: entrance, hover, progress. All switch off with reduced motion. */
+@keyframes dash-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes ring-draw{from{stroke-dasharray:0 200}}
+@keyframes bar-grow{from{transform:scaleX(0)}}
+.dash-rise{animation:dash-rise .5s cubic-bezier(.22,1,.36,1) both}
+[data-dash]>div>*{animation:dash-rise .5s cubic-bezier(.22,1,.36,1) both}
+[data-dash]>div>*:nth-child(2){animation-delay:60ms}
+[data-dash]>div>*:nth-child(3){animation-delay:120ms}
+[data-dash]>div>*:nth-child(4){animation-delay:180ms}
+[data-dash]>div>*:nth-child(5){animation-delay:240ms}
+[data-dash]>div>*:nth-child(n+6){animation-delay:300ms}
+[data-dash]>aside>*{animation:dash-rise .5s cubic-bezier(.22,1,.36,1) .15s both}
+[data-dash]>aside>*:nth-child(2){animation-delay:.22s}
+[data-dash]>aside>*:nth-child(3){animation-delay:.29s}
+[data-dash] [data-slot=card]{transition:box-shadow .25s ease,transform .25s ease}
+[data-dash] [data-slot=card]:hover{box-shadow:0 10px 30px -18px #0003}
+[data-dash] [data-slot=item]{transition:background-color .15s ease,transform .15s ease}
+[data-dash] [data-slot=item]:hover{transform:translateX(2px)}
+[data-dash] button:not([disabled]):active{transform:scale(.98)}
+.ring-draw{animation:ring-draw 1s cubic-bezier(.22,1,.36,1) .2s both}
+[data-slot=progress-indicator]{transform-origin:left;animation:bar-grow .9s cubic-bezier(.22,1,.36,1) .15s both}
+@media (prefers-reduced-motion:reduce){.dash-rise,[data-dash]>div>*,[data-dash]>aside>*,.ring-draw,[data-slot=progress-indicator]{animation:none}[data-dash] [data-slot=item]:hover{transform:none}}
