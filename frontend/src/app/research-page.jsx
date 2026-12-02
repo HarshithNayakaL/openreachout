@@ -22,11 +22,14 @@ import {UserSearch as FinderIcon,PenLine as WriterIcon} from 'lucide-react';
 
 const templates=[['SaaS founders','Find founders of B2B SaaS startups in India with teams of 10–50 people.'],['Agency owners','Find owners of independent marketing agencies in London serving B2B companies.'],['Sales leaders','Find heads of sales at software startups in the United States with teams of 20–100 people.']];
 const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
-const greeting=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening';};
+// Uses the visitor's own clock and time zone, so each person sees the greeting for their local time.
+const greeting=(d=new Date())=>{const h=d.getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':h>=17&&h<22?'Good evening':'Good night';};
+const useNow=()=>{const [now,setNow]=useState(()=>new Date());useEffect(()=>{const t=setInterval(()=>setNow(new Date()),60000);return()=>clearInterval(t);},[]);return now;};
 const ago=value=>{if(!value)return '';const s=Date.now()/1000-value;if(s<3600)return `${Math.max(1,Math.round(s/60))} min ago`;if(s<86400)return `${Math.round(s/3600)} h ago`;return new Date(value*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'});};
 const tones={blue:'bg-blue-50 text-blue-600',orange:'bg-orange-50 text-orange-500',violet:'bg-violet-50 text-violet-600',green:'bg-emerald-50 text-emerald-600'};
 
 export function ResearchPage({data,navigate,refresh}){
+  const now=useNow();
   const [brief,setBrief]=useState(()=>history.state?.landingBrief||''),[count,setCount]=useState('10'),[custom,setCustom]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>{history.replaceState({},'',location.href);},[]);
   const settings=data.settings||{},auth=data.access.authenticated,lists=data.lists||[];
@@ -68,7 +71,7 @@ export function ResearchPage({data,navigate,refresh}){
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/40"/>
       <div className="relative flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4 text-white">
-        <div><p className="text-sm text-white font-medium on-dither">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-4xl font-semibold tracking-tight text-white">{greeting()}</h1><p className="mt-1 text-sm text-white font-medium on-dither">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
+        <div><p className="text-sm text-white font-medium on-dither">{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-4xl font-semibold tracking-tight text-white">{greeting(now)}</h1><p className="mt-1 text-sm text-white font-medium on-dither">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
         <div className="flex items-center gap-2"><span className="flex items-center gap-1.5 text-sm text-white font-medium on-dither"><Clock className="size-4"/>Updated just now</span><Badge variant="outline" className={settings.mode==='demo'?'border-amber-200 bg-amber-50 text-amber-700':'border-emerald-200 bg-emerald-50 text-emerald-700'}><span className={cn('size-1.5 rounded-full',settings.mode==='demo'?'bg-amber-500':'bg-emerald-500')}/>{settings.mode==='demo'?'Demo':'Live'}</Badge></div>
       </div>
 
