@@ -1,0 +1,3 @@
+ALTER TABLE settings ADD COLUMN ai_provider TEXT NOT NULL DEFAULT 'openai';
+ALTER TABLE drafts ADD COLUMN ai_provider TEXT NOT NULL DEFAULT 'openai';
+ALTER TABLE drafts ADD COLUMN ai_model TEXT NOT NULL DEFAULT '';

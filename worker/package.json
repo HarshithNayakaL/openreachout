@@ -1,0 +1,21 @@
+{
+  "name": "openreachout-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "core": "../crates/reachwork-core/build-wasm.sh",
+    "frontend": "npm run build --prefix ../frontend",
+    "build": "npm run core && npm run frontend && npm run assets",
+    "dev": "npm run assets && wrangler dev",
+    "migrate:local": "wrangler d1 migrations apply openreachout --local",
+    "migrate:remote": "wrangler d1 migrations apply openreachout --remote",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "assets": "rm -rf public && mkdir -p public/assets && cp -R ../web/. public/assets/ && rm -f public/assets/index.html && cp ../web/index.html public/index.html && cp static/_headers public/_headers"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.170.0"
+  }
+}

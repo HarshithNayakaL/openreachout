@@ -1,0 +1,9 @@
+# Local secrets for `wrangler dev`. Copy to .dev.vars (never committed).
+# Local preview without a password (localhost only):
+ALLOW_UNAUTHENTICATED_LOCAL=true
+# ACCESS_PASSWORD=
+# TREG_TOKEN=
+# OPENAI_API_KEY=
+# GEMINI_API_KEY=
+# GEMINI_MODEL=
+# ANTHROPIC_API_KEY=

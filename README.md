@@ -1,5 +1,7 @@
 # Reachwork
 
+> **Hosting:** `main` deploys to Cloudflare Workers (free plan) with D1 and a Durable Object, sharing its rules with the local app through the `reachwork-core` Rust crate compiled to WebAssembly. See [Deploying on Cloudflare](docs/CLOUDFLARE.md). The `local` branch keeps the original single-process local server.
+
 A small Rust website for **lead research → curated lists → personal email drafts → export or open in your email app**.
 
 One Axum process, a local SQLite database, a dependency-free browser interface. No mailbox connection or sending engine.

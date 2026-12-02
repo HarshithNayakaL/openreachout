@@ -1,0 +1,41 @@
+{
+  // OpenReachOut on Cloudflare Workers (free plan friendly).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openreachout",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // The built React app and landing assets. `npm run assets` copies ../web into ./public.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openreachout",
+      // Replace with the id printed by `npx wrangler d1 create openreachout`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One Durable Object instance runs paid work one operation at a time.
+  "durable_objects": {
+    "bindings": [{ "name": "JOBS", "class_name": "JobRunner" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobRunner"] }],
+  "vars": {
+    // Set to your deployed URL, e.g. https://openreachout.<account>.workers.dev
+    "APP_ORIGIN": "http://localhost:8787",
+    "OPENAI_MODEL": "gpt-4.1-mini",
+    "CLAUDE_MODEL": "claude-sonnet-4-6",
+    "LOOKUP_CACHE_TTL_SECONDS": "3600",
+    "LOOKUP_CACHE_MISS_TTL_SECONDS": "300"
+  }
+  // Secrets (never commit): ACCESS_PASSWORD, TREG_TOKEN, TREG_ORG, OPENAI_API_KEY,
+  // GEMINI_API_KEY, GEMINI_MODEL, ANTHROPIC_API_KEY, AI_COMPATIBLE_BASE_URL,
+  // AI_COMPATIBLE_MODEL, AI_COMPATIBLE_API_KEY. Set with `npx wrangler secret put NAME`,
+  // and for local dev in worker/.dev.vars.
+}
