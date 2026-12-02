@@ -183,16 +183,29 @@ export function Homepage({navigate}){
           <Accordion>{[['Where do the leads come from?','Treg supplies live search results and whatever evidence the source returns. Coverage varies by provider and region.'],['Can I control the cost?','Yes. You confirm a ceiling before research or enrichment. Treg spending is tracked; AI provider billing is separate.'],['Does it send emails?','No. You review editable drafts and send them from your own email application.'],['Which AI models can draft?','OpenAI, Gemini, Claude, or any OpenAI-compatible endpoint, including a local model.']].map(([question,answer])=><AccordionItem key={question} value={question}><AccordionTrigger className="items-center gap-4 py-4 text-base">{question}</AccordionTrigger><AccordionContent className="text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
         </div></section>
 
-        <section className="px-3 pb-3"><div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-neutral-950 px-6 py-16 text-center text-white">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#7c3aed66,transparent_60%)]"/>
-          <div className="relative"><Kicker className="text-neutral-300">Start free</Kicker><h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold tracking-[-0.035em] text-white">Start with one sentence</h2><p className="mx-auto mt-3 max-w-md text-neutral-400">Describe who you want to reach. Review everything before research begins.</p><div className="mt-8 flex justify-center"><Pill href="/app" onClick={appLink}>Start researching</Pill></div></div>
-        </div></section>
       </main>
 
-      <footer className="border-t px-5 py-12"><div className="mx-auto grid max-w-6xl grid-cols-3 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="col-span-3 md:col-span-1"><a href="/" className="flex items-center gap-2 font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a><p className="mt-3 max-w-xs text-sm text-muted-foreground">Find the people. Make the introduction. Open source and local-first.</p></div>
-        {[['Product',[['How it works','#how'],['Features','#features'],['Compare','#compare']]],['App',[['Research','/app'],['Lists','/app/lists'],['Drafts','/app/drafts']]],['Project',[['GitHub','https://github.com/HarshithNayakaL/openreachout'],['FAQ','#faq']]]].map(([title,links])=><div key={title}><p className="text-sm font-semibold">{title}</p><ul className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">{links.map(([label,href])=><li key={label}><a href={href} className="hover:text-foreground" {...(href.startsWith('/app')?{onClick:event=>{event.preventDefault();navigate(href);}}:{})}>{label}</a></li>)}</ul></div>)}
-      </div><div className="mx-auto mt-10 flex max-w-6xl justify-between border-t pt-6 text-xs text-muted-foreground"><span>© {new Date().getFullYear()} openreachout</span><span>MIT licensed</span></div></footer>
+      <footer className="relative isolate overflow-hidden bg-[#07060d] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <span className="absolute -top-24 right-[8%] h-80 w-[36rem] rotate-[-18deg] rounded-full bg-violet-600/45 blur-[90px]"/>
+          <span className="absolute top-40 right-[28%] h-64 w-[28rem] rotate-[24deg] rounded-full bg-sky-500/25 blur-[100px]"/>
+          <span className="absolute top-72 -right-20 h-72 w-[30rem] rounded-full bg-fuchsia-500/20 blur-[110px]"/>
+          <span className="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:4px_4px] opacity-60"/>
+        </div>
+        <div className="px-5 pt-20 pb-16 sm:pt-24"><div className="mx-auto max-w-6xl">
+          <p className="text-sm text-white/70">Start free · no card, no mailbox access</p>
+          <h2 className="mt-3 max-w-xl text-[clamp(2.2rem,5vw,3.75rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-white">Ready to reach the right people?</h2>
+          <div className="mt-8 flex flex-wrap items-center gap-3"><Pill href="/app" onClick={appLink}>Start researching</Pill><a href="https://github.com/HarshithNayakaL/openreachout" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/10"><GitBranch className="size-4"/>View on GitHub</a></div>
+        </div></div>
+        <div className="border-t border-white/10 px-5">
+          <div className="mx-auto grid max-w-6xl grid-cols-3 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div className="col-span-3 md:col-span-1"><a href="/" className="flex items-center gap-2 font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-violet-600 text-white [&_svg]:size-4"><ProductMark/></span>openreachout</a><p className="mt-4 max-w-xs text-sm leading-6 text-white/60">Find the people. Make the introduction. Open source, local-first, and you press send.</p></div>
+        {[['Product',[['How it works','#how'],['Features','#features'],['Compare','#compare']]],['App',[['Research','/app'],['Lists','/app/lists'],['Drafts','/app/drafts']]],['Project',[['GitHub','https://github.com/HarshithNayakaL/openreachout'],['FAQ','#faq']]]].map(([title,links])=><div key={title}><p className="text-sm text-white/50">{title}</p><ul className="mt-3 flex flex-col gap-2 text-sm text-white/85">{links.map(([label,href])=><li key={label}><a href={href} className="transition-colors hover:text-white" {...(href.startsWith('/app')?{onClick:event=>{event.preventDefault();navigate(href);}}:{})}>{label}</a></li>)}</ul></div>)}
+          </div>
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 border-t border-white/10 py-6 text-xs text-white/55"><span>© {new Date().getFullYear()} openreachout</span><span>MIT licensed · Hosted on Cloudflare</span></div>
+        </div>
+        <div className="relative h-28 sm:h-40"><DitherSky cell={5} palette={['#07060d','#120d2a','#25104f','#3f1a85','#5b21b6','#7c3aed']}/><div className="absolute inset-0 bg-gradient-to-b from-[#07060d] to-transparent"/></div>
+      </footer>
     </div>
   </div>;
 }

@@ -118,8 +118,6 @@
 [data-dash]>aside>*{animation:dash-rise .5s cubic-bezier(.22,1,.36,1) .15s both}
 [data-dash]>aside>*:nth-child(2){animation-delay:.22s}
 [data-dash]>aside>*:nth-child(3){animation-delay:.29s}
-[data-dash] [data-slot=card]{transition:box-shadow .25s ease,transform .25s ease}
-[data-dash] [data-slot=card]:hover{box-shadow:0 10px 30px -18px #0003}
 [data-dash] [data-slot=item]{transition:background-color .15s ease,transform .15s ease}
 [data-dash] [data-slot=item]:hover{transform:translateX(2px)}
 [data-dash] button:not([disabled]):active{transform:scale(.98)}
@@ -129,3 +127,8 @@
 
 /* Text sitting on the pixel-sky banners: solid white with a soft shadow so it never melts into the dither. */
 .on-dither{text-shadow:0 1px 2px rgb(15 23 42/.5),0 0 16px rgb(23 37 84/.6)}
+
+/* Depth for app cards: a soft resting shadow, lifted a little on hover. */
+[data-slot=sidebar-inset] :is([data-slot=card],.rounded-2xl.border.bg-card,.rounded-xl.border.bg-card){box-shadow:0 1px 2px rgb(15 23 42/.04),0 6px 20px -10px rgb(15 23 42/.14);transition:box-shadow .25s ease,transform .25s ease}
+[data-dash] [data-slot=card]:hover,[data-slot=sidebar-inset] .dash-rise.rounded-2xl.border.bg-card:hover{box-shadow:0 2px 4px rgb(15 23 42/.05),0 16px 36px -14px rgb(15 23 42/.22);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){[data-dash] [data-slot=card]:hover{transform:none}}

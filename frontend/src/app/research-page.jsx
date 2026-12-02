@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {ArrowUp,ArrowRight,FolderOpen,Users,Mail,Coins,UserSearch,Target,BadgeCheck,Sparkles,PenLine,ShieldCheck,Lock,Clock,MoreHorizontal,ListChecks,Wand2,CircleCheck,CircleDashed} from 'lucide-react';
+import {Minus,Plus,ArrowUp,ArrowRight,FolderOpen,Users,Mail,Coins,UserSearch,Target,BadgeCheck,Sparkles,PenLine,ShieldCheck,Lock,Clock,MoreHorizontal,ListChecks,Wand2,CircleCheck,CircleDashed} from 'lucide-react';
 import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer} from 'recharts';
 import {Card,CardAction,CardContent,CardDescription,CardHeader,CardTitle} from '@/components/ui/card';
 import {Button} from '@/components/ui/button';
@@ -26,7 +26,7 @@ const ago=value=>{if(!value)return '';const s=Date.now()/1000-value;if(s<3600)re
 const tones={blue:'bg-blue-50 text-blue-600',orange:'bg-orange-50 text-orange-500',violet:'bg-violet-50 text-violet-600',green:'bg-emerald-50 text-emerald-600'};
 
 export function ResearchPage({data,navigate,refresh}){
-  const [brief,setBrief]=useState(()=>history.state?.landingBrief||''),[count,setCount]=useState('10'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [brief,setBrief]=useState(()=>history.state?.landingBrief||''),[count,setCount]=useState('10'),[custom,setCustom]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>{history.replaceState({},'',location.href);},[]);
   const settings=data.settings||{},auth=data.access.authenticated,lists=data.lists||[];
   const budget=settings.budget_micro||0,spent=settings.spent_micro||0,reserved=settings.reserved_micro||0,free=Math.max(0,budget-spent-reserved);
@@ -35,7 +35,7 @@ export function ResearchPage({data,navigate,refresh}){
     event?.preventDefault();if(busy)return;
     if(brief.trim().length<10){setError('Describe your audience in at least 10 characters.');return;}
     setBusy(true);setError('');
-    try{const result=await request('/requirements/preview',{requirements:brief,desired_count:Number(count)});stageRequirements({...result,request_id:crypto.randomUUID()});navigate('/app/review');}catch(problem){setError(problem.message);}finally{setBusy(false);}
+    try{const result=await request('/requirements/preview',{requirements:brief,desired_count:Math.min(50,Math.max(1,Number(count)||10))});stageRequirements({...result,request_id:crypto.randomUUID()});navigate('/app/review');}catch(problem){setError(problem.message);}finally{setBusy(false);}
   };
   const workload=useMemo(()=>{
     const review=lists.filter(list=>list.state==='review'),researching=lists.filter(list=>['running','researching','queued'].includes(list.state)),ready=lists.filter(list=>list.state==='ready'&&list.draft_count<list.count),drafted=lists.filter(list=>list.count>0&&list.draft_count>=list.count);
@@ -76,7 +76,12 @@ export function ResearchPage({data,navigate,refresh}){
         <textarea id="audience-brief" value={brief} onChange={event=>{setBrief(event.target.value);setError('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))submit();}} rows={3} maxLength={4000} placeholder="Who do you want to reach? e.g. Founders of B2B SaaS startups in India with 10–50 people" className="w-full resize-none bg-transparent px-3 pt-2 text-base outline-none sm:h-16 placeholder:text-muted-foreground/70" aria-invalid={!!error}/>
         <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
           {templates.map(([title,text])=><Button key={title} type="button" variant="outline" size="sm" className="rounded-full" onClick={()=>{setBrief(text);setError('');}}><Wand2/>{title}</Button>)}
-          <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-muted-foreground sm:inline">Leads</span><ToggleGroup value={[count]} onValueChange={value=>value[0]&&setCount(value[0])} variant="outline" size="sm" spacing={0} aria-label="Leads to find">{['5','10','25','50'].map(value=><ToggleGroupItem key={value} value={value} className="px-2.5">{value}</ToggleGroupItem>)}</ToggleGroup>
+          <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-muted-foreground sm:inline">Leads</span><ToggleGroup value={[custom?'custom':count]} onValueChange={value=>{if(!value[0])return;if(value[0]==='custom'){setCustom(true);}else{setCustom(false);setCount(value[0]);}}} variant="outline" size="sm" spacing={0} aria-label="Leads to find">{['5','10','25','50'].map(value=><ToggleGroupItem key={value} value={value} className="px-2.5">{value}</ToggleGroupItem>)}<ToggleGroupItem value="custom" className="px-2.5">Custom</ToggleGroupItem></ToggleGroup>
+            {custom&&<div className="animate-in fade-in zoom-in-95 flex h-7 items-center rounded-lg border bg-background duration-150" role="group" aria-label="Custom lead count">
+              <button type="button" onClick={()=>setCount(c=>String(Math.max(1,Number(c)-1)))} disabled={Number(count)<=1} className="flex size-7 items-center justify-center rounded-l-lg text-muted-foreground hover:bg-muted disabled:opacity-40" aria-label="Fewer leads"><Minus className="size-3.5"/></button>
+              <input value={count} inputMode="numeric" onChange={e=>{const v=e.target.value.replace(/\D/g,'');setCount(v===''?'':String(Math.min(50,Number(v))));}} onBlur={()=>setCount(c=>String(Math.min(50,Math.max(1,Number(c)||1))))} aria-label="Number of leads, 1 to 50" className="h-full w-9 border-x bg-transparent text-center text-sm tabular-nums outline-none"/>
+              <button type="button" onClick={()=>setCount(c=>String(Math.min(50,Number(c)+1)))} disabled={Number(count)>=50} className="flex size-7 items-center justify-center rounded-r-lg text-muted-foreground hover:bg-muted disabled:opacity-40" aria-label="More leads"><Plus className="size-3.5"/></button>
+            </div>}
             <Button type="submit" size="icon-lg" className="rounded-full bg-violet-600 text-white hover:bg-violet-700" disabled={busy} aria-label="Review requirements">{busy?<Spinner/>:<ArrowUp/>}</Button></div>
         </div>
         {(busy||error)&&<div className="border-t px-3 pt-2 pb-1 text-sm">{busy?<ThinkingLoader variant="plain" size="sm" phases={['Reading your brief','Finding roles','Finding locations','Building criteria']} interval={450}/>:<span className="text-destructive">{error}</span>}</div>}
