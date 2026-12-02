@@ -76,7 +76,17 @@ function EditingDoc({text,edits,onDone}){
   </div>;
 }
 
+// Stretch the email + issues row to the bottom of the window on wide screens, so there is no empty page below.
+function useFillHeight(){
+  const ref=useRef(null);
+  useEffect(()=>{const el=ref.current;if(!el)return;
+    const fit=()=>{if(innerWidth<1024){el.style.height='';return;}const top=el.getBoundingClientRect().top+scrollY;el.style.height=Math.max(360,innerHeight-top-24)+'px';};
+    fit();const ro=new ResizeObserver(fit);ro.observe(document.body);addEventListener('resize',fit);return()=>{ro.disconnect();removeEventListener('resize',fit);};},[]);
+  return ref;
+}
+
 export function SpamCheckPage(){
+  const row=useFillHeight();
   const [text,setText]=useState(''),[report,setReport]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[animDone,setAnimDone]=useState(false),[view,setView]=useState('edits'),[copied,setCopied]=useState(false);
   const check=async()=>{if(busy)return;if(text.trim().length<20){setError('Paste an email of at least 20 characters.');return;}
     setBusy(true);setError('');setReport(null);setAnimDone(false);setView('edits');
@@ -92,7 +102,7 @@ export function SpamCheckPage(){
       <div className="flex gap-2">{Object.entries(AGENTS).map(([k,a])=><div key={k} className="rounded-lg bg-muted/60 px-2.5 py-2"><span className="block text-lg leading-6 font-semibold tabular-nums">{counts[k]}</span><span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full" style={{background:a.color}}/>{a.name}</span></div>)}</div>
       <div className="flex w-full flex-col gap-1 sm:w-auto sm:items-end"><Button onClick={copy} disabled={!report.improved}>{copied?<Check/>:<Copy/>}{copied?'Copied':'Copy improved email'}</Button><span className="text-[11px] text-muted-foreground">Checked with {report.model}{report.fallback?' (fallback)':''}</span></div>
     </section>}
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div ref={row} className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
       <section className="dash-rise flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card">
         <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3 sm:px-5">
           <MailCheck className="size-4 text-violet-600"/><span className="text-sm font-medium">{report?'Reviewed email':'Your email'}</span>
@@ -104,15 +114,15 @@ export function SpamCheckPage(){
         </div>
         {!report?<>
           <label htmlFor="spam-text" className="sr-only">Paste your email</label>
-          <textarea id="spam-text" value={text} onChange={e=>{setText(e.target.value);setError('');}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))check();}} maxLength={8000} rows={14} disabled={busy} placeholder={'Paste your email or template here, subject line included.\n\nSubject: Quick idea for {{company}}\n\nHi {{first_name}}, …'} className="block min-h-72 w-full resize-y bg-transparent p-5 text-[15px] leading-7 outline-none placeholder:text-muted-foreground/80 sm:p-6"/>
+          <textarea id="spam-text" value={text} onChange={e=>{setText(e.target.value);setError('');}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))check();}} maxLength={8000} rows={14} disabled={busy} placeholder={'Paste your email or template here, subject line included.\n\nSubject: Quick idea for {{company}}\n\nHi {{first_name}}, …'} className="block min-h-72 w-full flex-1 resize-y bg-transparent lg:resize-none p-5 text-[15px] leading-7 outline-none placeholder:text-muted-foreground/80 sm:p-6"/>
           <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 sm:px-5">
             <span className="text-xs text-muted-foreground tabular-nums">{text.length.toLocaleString()} / 8,000</span>
             <span className="hidden text-xs text-muted-foreground sm:inline">· Ctrl + Enter to check</span>
             <Button className="ml-auto bg-violet-600 text-white hover:bg-violet-700" onClick={check} disabled={busy}>{busy?<Loader2 className="animate-spin"/>:<ShieldCheck/>}{busy?'Checking…':'Check for spam'}</Button>
           </div>
-        </>:view==='clean'&&animDone?<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.improved}</div>
-        :report.edits.length?<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto"><EditingDoc key={report.source} text={report.source} edits={report.edits} onDone={()=>setAnimDone(true)}/></div>
-        :<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.source}</div>}
+        </>:view==='clean'&&animDone?<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto lg:max-h-none p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.improved}</div>
+        :report.edits.length?<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto lg:max-h-none"><EditingDoc key={report.source} text={report.source} edits={report.edits} onDone={()=>setAnimDone(true)}/></div>
+        :<div className="max-h-[65svh] min-h-0 flex-1 overflow-y-auto lg:max-h-none p-5 text-[15px] leading-7 whitespace-pre-wrap sm:p-6">{report.source}</div>}
         {error&&<p className="mx-4 mb-4 flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 sm:mx-5" role="alert"><AlertTriangle className="mt-0.5 size-4 shrink-0"/>{error}</p>}
       </section>
       {report?<aside className="dash-rise flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card" style={{animationDelay:'80ms'}}>
@@ -124,7 +134,7 @@ export function SpamCheckPage(){
           </li>):<li className="px-2 py-6 text-center text-sm text-muted-foreground">No issues found.</li>}</ul>
         </div>
       </aside>
-      :<aside className="dash-rise rounded-2xl border bg-card p-5 lg:self-start" style={{animationDelay:'80ms'}}>
+      :<aside className="dash-rise overflow-y-auto rounded-2xl border bg-card p-5" style={{animationDelay:'80ms'}}>
         {busy?<div className="flex items-center gap-3 py-2"><span className="flex size-10 items-center justify-center rounded-xl bg-violet-50"><Sparkles className="size-5 animate-pulse text-violet-600"/></span><span><span className="block text-sm font-medium">Gemini is reviewing</span><span className="block text-xs text-muted-foreground">Trigger words, links, claims, tone</span></span></div>
         
         :<><p className="text-sm font-semibold">What gets checked</p><ul className="mt-3 flex flex-col gap-2.5 text-sm">{[['deliverability','Spam words, caps, links, “Re:” tricks'],['tone','Hype, unverifiable claims, pushy urgency'],['clarity','Length, one clear ask, placeholders, grammar']].map(([k,t])=><li key={k} className="flex gap-2.5"><span className="mt-1.5 size-2 shrink-0 rounded-full" style={{background:AGENTS[k].color}}/><span><b className="font-medium">{AGENTS[k].name}</b><span className="block text-muted-foreground">{t}</span></span></li>)}</ul><p className="mt-4 text-xs text-muted-foreground">Your email is sent to Gemini for review and is not saved.</p></>}
