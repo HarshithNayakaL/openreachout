@@ -27,9 +27,13 @@ Budget reservations, idempotency keys, saved provider receipts, no automatic ret
 
 ## One-time setup
 
-Build toolchain: Node 26.14.0 LTS and npm 12.2.3 (pinned in the project), Rust with
-the `wasm32-unknown-unknown` target, and `wasm-bindgen-cli` 0.2.130. Cloudflare
-Workers Builds reads `worker/.node-version` and the `packageManager` field.
+Build toolchain: Cloudflare's preinstalled, security-patched Node 24.22.1 and npm
+12.2.3 (selected through `packageManager`), Rust with the
+`wasm32-unknown-unknown` target, and `wasm-bindgen-cli` 0.2.130. Local Node 26.14.0
+is also supported. Do not force Node 26 installation in Workers Builds: that
+tool-installation step failed before dependencies or the application build ran.
+The repository intentionally has no Node version override file. Remove a
+dashboard `NODE_VERSION` build override too, if one was added.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -181,8 +185,10 @@ The frontend uses TanStack Table 9's native `useTable` API. The unused Geist npm
 package was removed because the licensed font files are already self-hosted;
 the site does not need Geist's Next.js dependency chain. The React version is
 19.3.1 and the deployed app uses a browser-side React bundle, not React Server
-Components. Both npm projects use Node 26.14.0 LTS / npm 12.2.3. Keep the Node
-version pin updated alongside dependency reviews.
+Components. Both npm projects support patched Node 24.22.1 and 26.14.0 with npm
+12.2.3. Workers Builds uses its documented preinstalled Node 24.22.1, which
+already includes the October 2026 security fixes, instead of the failing custom
+Node 26 installer. Application and tool dependency patch levels are unchanged.
 
 Rust dependencies and the Cargo lockfile were refreshed, including Reqwest 0.13.5,
 SQLx 0.9.1, Tower HTTP 0.7.1, Tokio 1.54.1, and serde_json 1.0.154. SQLx query
