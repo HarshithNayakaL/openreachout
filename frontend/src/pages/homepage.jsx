@@ -10,6 +10,7 @@ import {AgentThinking} from '../components/application/agent-thinking/agent-thin
 import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {ModelOrbit} from '../components/affect/model-orbit';
 import {AgentCursors} from '../ui/agent-cursors';
+import {AgentFlameGraph,AgentGraph,AgentFleet} from '../ui/agent-run';
 import {ProductMark} from '../ui/brand';
 import {DitherSky,HangingLeads,AgentFlow} from '../ui/showcase';
 import {cn} from '@/lib/utils';
@@ -111,6 +112,12 @@ export function Homepage({navigate}){
         <section className="border-t bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Agent run</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Watch the crew work.<br/><span className="text-muted-foreground">Approve every hand-off.</span></h2></div>
           <div className="mt-12"><AgentFlow/></div>
+        </div></section>
+
+        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+          <div className="text-center"><Kicker>Mission control</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">See every call.<br/><span className="text-muted-foreground">Know what each one cost.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Agents and providers as a live network, and each run as a flame graph you can zoom into by time or by cost.</p></div>
+          <div className="mt-12 grid gap-4 lg:grid-cols-2"><AgentGraph/><AgentFlameGraph/></div>
+          <AgentFleet className="mt-4"/>
         </div></section>
 
         <section className="border-t px-5 py-20"><div className="mx-auto max-w-5xl">

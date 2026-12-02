@@ -15,6 +15,8 @@ import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {request,stageRequirements,authorize} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
 import {DitherSky,AgentFlow} from '../ui/showcase';
+import {AgentFleet} from '../ui/agent-run';
+import {UserSearch as FinderIcon,PenLine as WriterIcon} from 'lucide-react';
 
 const templates=[['SaaS founders','Find founders of B2B SaaS startups in India with teams of 10–50 people.'],['Agency owners','Find owners of independent marketing agencies in London serving B2B companies.'],['Sales leaders','Find heads of sales at software startups in the United States with teams of 20–100 people.']];
 const money=value=>`$${((value||0)/1e6).toFixed(2)}`;
@@ -47,6 +49,14 @@ export function ResearchPage({data,navigate,refresh}){
     enricher:{Icon:BadgeCheck,title:'Enricher',task:'Email lookup for your shortlist',state:settings.treg_configured?'Ready':'Not set',meta:`${money(spent)} spent so far`},
     writer:{Icon:PenLine,title:'Writer',task:`Drafts with ${provider?.name||'your AI provider'}`,state:(settings.saved_drafts||0)>0?'Done':provider?.configured||settings.mode==='demo'?'Ready':'Not set',meta:`${settings.saved_drafts||0} drafts saved`},
   };
+  const fleet=lists.slice(0,6).map(list=>{
+    const st=list.state==='review'?'needs':['running','researching','queued'].includes(list.state)?'running':list.state==='failed'||list.state==='interrupted'?'failed':'done';
+    const drafted=list.count>0&&list.draft_count>=list.count;
+    return {id:String(list.id),name:list.name,goal:`${list.count} leads · ${list.draft_count} drafts`,status:st==='done'&&!drafted?'needs':st,cost:(list.spent_micro||0)/1e6,mins:0,subs:[
+      {name:'Finder',Icon:FinderIcon,task:'Treg people search',status:st==='running'?'running':st==='failed'?'failed':'done',cost:(list.spent_micro||0)/1e6,count:`${list.count} leads`},
+      {name:'Writer',Icon:WriterIcon,task:'Draft introductions',status:drafted?'done':st==='running'?'queued':'needs',cost:0,count:`${list.draft_count} of ${list.count}`},
+    ]};
+  });
   const unlock=async()=>{try{await authorize();refresh();}catch{}};
 
   return <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -94,6 +104,7 @@ export function ResearchPage({data,navigate,refresh}){
         <CardHeader className="border-b py-4"><CardTitle>Research crew</CardTitle><CardDescription>Each agent is one step you approve. Status comes from your setup and saved lists.</CardDescription><CardAction><Button variant="outline" size="sm" onClick={()=>navigate('/app/settings')}>Configure</Button></CardAction></CardHeader>
         <CardContent className="bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] py-8"><AgentFlow label="Research crew status" data={crewData} footer={<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>{money(spent+reserved)} of {money(budget)}</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Users className="size-3.5"/>{settings.saved_leads||0} leads</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>{settings.saved_drafts||0} drafts</span></>}/></CardContent>
       </Card>
+      {fleet.length>0&&<AgentFleet runs={fleet} example={false}/>}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card className="gap-4">
