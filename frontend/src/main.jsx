@@ -1,7 +1,8 @@
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Lock,TriangleAlert,ListChecks,Download} from 'lucide-react';
-import {configureLegacy,request,guardedNavigate,authorize,renderLegacy,disposeLegacy,clearLegacyDirty,notify} from './legacy/controllers';
+import {configureLegacy,request,guardedNavigate,authorize,renderLegacy,disposeLegacy,clearLegacyDirty,notify,configureViews} from './legacy/controllers';
+import {ReviewView,ProgressView,RunPanel} from './app/run-views';
 import {Homepage} from './pages/homepage';
 import {AppShell,PageHeader} from './app/app-shell';
 import {ResearchPage} from './app/research-page';
@@ -75,5 +76,8 @@ function LegacyPage({path,data,epoch}){
   useEffect(()=>{let active=true;setError('');renderLegacy(root.current,path,data.settings,data.lists).catch(problem=>{if(active)setError(problem.message);});return()=>{active=false;disposeLegacy();};},[path,data,epoch]);
   return <>{error&&<Empty className="rounded-xl border"><EmptyHeader><EmptyTitle>Couldn’t load this screen</EmptyTitle><EmptyDescription>{error}</EmptyDescription></EmptyHeader><EmptyContent><Button onClick={()=>location.reload()}>Try again</Button></EmptyContent></Empty>}<div ref={root} data-legacy-root className="legacy-page"/></>;
 }
+
+const VIEWS={review:ReviewView,progress:ProgressView,run:RunPanel};
+configureViews((el,name,props)=>{const root=createRoot(el);const View=VIEWS[name];root.render(<View request={request} {...props}/>);return root;});
 
 createRoot(document.getElementById('app')).render(<App/>);
