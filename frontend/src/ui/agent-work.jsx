@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Check,X,Loader2,Clock,AlertTriangle,Search,GripVertical,Plus,Play,Coins,ShieldCheck,UserSearch,Target,BadgeCheck,PenLine,Globe,ChevronDown,Sparkles,Mail,Square} from 'lucide-react';
 import {cn} from '@/lib/utils';
+import {Checkbox} from '@/components/ui/checkbox';
 
 // Original agent-work components for openreachout. Inspired by the patterns in Affect UI's agent
 // catalogue; written from scratch. Defaults are labelled example data.
@@ -24,7 +25,7 @@ export function ResearchProgress({className=''}){
     <div className="flex items-center gap-2 border-b px-4 py-3 text-sm"><Search className="size-4 text-violet-600"/><span className="font-medium">Finder</span><Tag>Example</Tag>
       <span className="ml-auto text-xs text-muted-foreground tabular-nums">0:{String(10+step*3).padStart(2,'0')}</span>
       <span className={cn('flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium',done&&'text-muted-foreground')}>{done?<><Check className="size-3.5 text-emerald-600"/>Done</>:<><Square className="size-3 fill-current"/>Stop</>}</span></div>
-    <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div><div className="mb-2 flex items-center text-xs text-muted-foreground">Sources{!done&&<span className="ml-auto rounded-full bg-blue-50 px-1.5 text-[11px] text-blue-700">Reading</span>}</div>
         <ul ref={srcRef} className="flex flex-col gap-0.5">{SOURCES.map(([name,host],i)=><li key={name} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors',i===read-1&&!done&&'bg-blue-50/70',i>=read&&'opacity-45')}>
           <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted"><Globe className="size-3.5 text-muted-foreground"/></span>
@@ -54,9 +55,9 @@ export function FanOutGrid({total=96,className=''}){
   const done=count('done'),miss=count('miss'),charged=done*0.04;
   const color={idle:'bg-muted',running:'bg-blue-300 animate-pulse',retry:'bg-amber-300',done:'bg-emerald-400',miss:'bg-zinc-300'};
   return <div className={cn('rounded-2xl border bg-card p-4 text-left',className)}>
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"><BadgeCheck className="size-4 text-violet-600"/><span className="font-medium">Enricher</span><span className="text-muted-foreground">Email lookup for {total} leads</span><Tag>Example</Tag>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"><BadgeCheck className="size-4 text-violet-600"/><span className="font-medium">Enricher</span><span className="hidden text-muted-foreground sm:inline">Email lookup for {total} leads</span><Tag>Example</Tag>
       <span className="ml-auto text-xs tabular-nums"><b className="font-medium">{done+miss}</b><span className="text-muted-foreground"> / {total}</span></span><span className="text-xs font-medium tabular-nums">${charged.toFixed(2)}</span></div>
-    <div className="mt-3 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-1 rounded-xl bg-muted/40 p-2" role="img" aria-label={`${done} emails found, ${miss} not found, ${total-done-miss} left`}>
+    <div className="mt-3 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1 rounded-xl bg-muted/40 p-2 sm:grid-cols-[repeat(24,minmax(0,1fr))]" role="img" aria-label={`${done} emails found, ${miss} not found, ${total-done-miss} left`}>
       {cells.map((c,i)=><span key={i} className={cn('aspect-square rounded-[3px] transition-colors duration-300',color[c])}/>)}</div>
     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
       {[['done','Found',done],['running','Looking up',count('running')],['retry','Retrying',count('retry')],['miss','Not found · not charged',miss]].map(([k,l,n])=><span key={k} className="flex items-center gap-1.5"><span className={cn('size-2 rounded-sm',color[k].split(' ')[0])}/><b className="font-medium text-foreground">{n}</b> {l}</span>)}
@@ -85,7 +86,7 @@ export function ApprovalCard({className=''}){
       <dt className="text-muted-foreground">Criteria</dt><dd className="flex flex-wrap gap-1">{['Founder, Co-founder','India','11–50 people','SaaS'].map(c=><span key={c} className="rounded-md bg-muted px-1.5 py-0.5">{c}</span>)}</dd>
     </dl>
     <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={always} onChange={e=>setAlways(e.target.checked)} disabled className="size-3.5"/>Always allow <span className="text-[11px]">(paid steps always ask)</span></label>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={always} onCheckedChange={v=>setAlways(!!v)} disabled/>Always allow <span className="text-[11px]">(paid steps always ask)</span></label>
       <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">{hover?'Paused':`Expires in ${left}s`}</span>
       <button onClick={()=>setState('denied')} className="h-8 rounded-lg px-3 text-xs font-medium hover:bg-muted">Deny</button>
       <button onClick={()=>setState('approved')} className="h-8 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground">Approve $0.30</button>
@@ -134,14 +135,14 @@ export function AgentPlan({className=''}){
         <s.Icon className="size-4 text-muted-foreground"/>
         <span className="min-w-0 flex-1">{edit===s.id?<input autoFocus defaultValue={s.title} onBlur={e=>{const v=e.target.value.trim();setSteps(x=>x.map(y=>y.id===s.id?{...y,title:v||y.title}:y));setEdit(null);}} onKeyDown={e=>e.key==='Enter'&&e.currentTarget.blur()} className="w-full rounded bg-background px-1 text-sm outline-none ring-1 ring-violet-300"/>
           :<span onDoubleClick={()=>!running&&setEdit(s.id)} className="block truncate text-sm">{s.title}</span>}
-          <span className="flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">{s.detail}<code className="rounded bg-muted px-1 font-mono text-[10px]">{s.tool}</code></span></span>
+          <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground"><span className="truncate">{s.detail}</span><code className="hidden shrink-0 rounded bg-muted px-1 font-mono text-[10px] sm:inline">{s.tool}</code></span></span>
         <span className="text-xs tabular-nums text-muted-foreground">${s.cost.toFixed(2)}</span>
         {!running&&<><button onClick={()=>setSteps(x=>x.filter(y=>y.id!==s.id))} aria-label={`Remove ${s.title}`} className="rounded p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100"><X className="size-3.5"/></button><GripVertical className="size-4 cursor-grab text-muted-foreground/60"/></>}
       </li>;})}</ol>
     <div className="flex items-center gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
-      {running?<span>{run>=steps.length?'Plan finished. Every paid step asked first.':`Running step ${run+1} of ${steps.length}`}</span>:<span>Drag to reorder · double-click to rename</span>}
+      {running?<span className="min-w-0 truncate">{run>=steps.length?'Plan finished. Every paid step asked first.':`Running step ${run+1} of ${steps.length}`}</span>:<span className="hidden sm:inline">Drag to reorder · double-click to rename</span>}
       <span className="ml-auto flex gap-1.5">{running?<button onClick={()=>{setRun(-1);setSteps(PLAN);}} className="h-7 rounded-lg border px-2.5 font-medium text-foreground hover:bg-muted">Reset</button>
-        :<><button onClick={()=>setSteps(PLAN)} className="h-7 rounded-lg px-2.5 font-medium text-foreground hover:bg-muted">Reset</button><button disabled={!steps.length} onClick={()=>setRun(0)} className="flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 font-medium text-primary-foreground disabled:opacity-40">Run plan<Play className="size-3 fill-current"/></button></>}</span>
+        :<><button onClick={()=>setSteps(PLAN)} className="h-7 rounded-lg px-2.5 font-medium text-foreground hover:bg-muted">Reset</button><button disabled={!steps.length} onClick={()=>setRun(0)} className="flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 font-medium whitespace-nowrap text-primary-foreground disabled:opacity-40">Run plan<Play className="size-3 fill-current"/></button></>}</span>
     </div>
   </div>;
 }
@@ -153,7 +154,7 @@ export function RunningNow({items=[],onOpen}){
   const running=items.filter(i=>i.status==='running').length,needs=items.filter(i=>i.status==='needs').length;
   if(!items.length)return null;
   return <div ref={ref} className="relative">
-    <button onClick={()=>setOpen(o=>!o)} aria-expanded={open} className="flex h-7 items-center gap-2 rounded-full border bg-background px-2.5 text-xs font-medium hover:bg-muted">
+    <button onClick={()=>setOpen(o=>!o)} aria-expanded={open} className="flex h-8 items-center gap-2 rounded-full border bg-background px-3 text-xs font-medium hover:bg-muted">
       {running>0&&<span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin text-blue-600"/>{running} running</span>}
       {running>0&&needs>0&&<span className="h-3 w-px bg-border"/>}
       {needs>0&&<span className="flex items-center gap-1 text-amber-700"><span className="size-1.5 rounded-full bg-amber-500"/>{needs} need{needs===1?'s':''} you</span>}

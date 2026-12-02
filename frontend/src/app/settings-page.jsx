@@ -6,7 +6,7 @@ import {Item,ItemActions,ItemContent,ItemDescription,ItemGroup,ItemMedia,ItemSep
 import {Field,FieldDescription,FieldGroup,FieldLabel,FieldSet,FieldLegend} from '@/components/ui/field';
 import {Input} from '@/components/ui/input';
 import {Textarea} from '@/components/ui/textarea';
-import {NativeSelect} from '@/components/ui/native-select';
+import {Dropdown} from '../ui/dropdown';
 import {Switch} from '@/components/ui/switch';
 import {Badge} from '@/components/ui/badge';
 import {Button} from '@/components/ui/button';
@@ -38,7 +38,7 @@ export function SettingsPage({settings,refresh,notify}){
   return <Card className="gap-0 py-0">
     <CardHeader className="gap-1 border-b py-5"><CardTitle className="text-base font-medium">Workspace settings</CardTitle><CardDescription>Provider connections, your research budget and the offer you introduce.</CardDescription></CardHeader>
     <CardContent className="py-6"><Tabs defaultValue="connections">
-      <TabsList className="mb-6 max-w-full justify-start overflow-x-auto"><TabsTrigger value="connections">Connections</TabsTrigger><TabsTrigger value="budget">Budget &amp; usage</TabsTrigger><TabsTrigger value="drafting">Drafting</TabsTrigger><TabsTrigger value="workspace">Workspace</TabsTrigger></TabsList>
+      <TabsList className="mb-6 w-full sm:w-fit"><TabsTrigger value="connections" className="flex-1 px-1.5 text-xs sm:flex-none sm:px-2 sm:text-sm">Connections</TabsTrigger><TabsTrigger value="budget" className="flex-1 px-1.5 text-xs sm:flex-none sm:px-2 sm:text-sm">Budget<span className="hidden sm:inline">&nbsp;&amp; usage</span></TabsTrigger><TabsTrigger value="drafting" className="flex-1 px-1.5 text-xs sm:flex-none sm:px-2 sm:text-sm">Drafting</TabsTrigger><TabsTrigger value="workspace" className="flex-1 px-1.5 text-xs sm:flex-none sm:px-2 sm:text-sm">Workspace</TabsTrigger></TabsList>
 
       <TabsContent value="connections" className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">Keys are read from the server environment on startup and are never shown here. Add them to <code className="rounded bg-muted px-1 font-mono text-xs">.env</code> and restart.</p>
@@ -53,25 +53,25 @@ export function SettingsPage({settings,refresh,notify}){
 
       <TabsContent value="budget" className="flex flex-col gap-6">
         <Card className="flex flex-col gap-2 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">Treg research spending</p><span className="text-sm tabular-nums text-muted-foreground">{money(used)} / {money(budget)}</span></div><Progress value={budget?Math.min(100,used/budget*100):0} className="h-1.5"/><p className="text-xs text-muted-foreground">Includes {money(settings.reserved_micro)} reserved for requests with an uncertain outcome.</p></Card>
-        <div className="grid gap-4 sm:grid-cols-3">{[['Spent',money(settings.spent_micro)],['AI input tokens',(settings.input_tokens||0).toLocaleString()],['AI output tokens',(settings.output_tokens||0).toLocaleString()]].map(([label,value])=><Card key={label} className="gap-1 p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-xl font-semibold tabular-nums">{value}</p></Card>)}</div>
-        <Field className="max-w-xs"><FieldLabel htmlFor="budget">Total research budget (USD)</FieldLabel><Input id="budget" type="number" min="0" step="0.01" value={form.budget} onChange={event=>set({budget:event.target.value})}/><FieldDescription>A lifetime ceiling for this local database. AI provider billing is separate.</FieldDescription></Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">{[['Spent',money(settings.spent_micro)],['AI input tokens',(settings.input_tokens||0).toLocaleString()],['AI output tokens',(settings.output_tokens||0).toLocaleString()]].map(([label,value])=><Card key={label} className="gap-1 p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-xl font-semibold tabular-nums">{value}</p></Card>)}</div>
+        <Field className="max-w-sm"><FieldLabel htmlFor="budget">Total research budget (USD)</FieldLabel><Input id="budget" type="number" min="0" step="0.01" value={form.budget} onChange={event=>set({budget:event.target.value})}/><FieldDescription>A lifetime ceiling for this local database. AI provider billing is separate.</FieldDescription></Field>
       </TabsContent>
 
       <TabsContent value="drafting"><FieldGroup>
-        <Field className="max-w-sm"><FieldLabel htmlFor="provider">AI provider for drafts</FieldLabel><NativeSelect id="provider" value={form.ai_provider} onChange={event=>set({ai_provider:event.target.value})}>{(settings.ai_providers||[]).map(provider=><option key={provider.id} value={provider.id}>{provider.name}{provider.configured?'':' (setup required)'}</option>)}</NativeSelect><FieldDescription>Only the selected provider is called. Existing drafts keep their original model.</FieldDescription></Field>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2"><Field><FieldLabel htmlFor="provider">AI provider for drafts</FieldLabel><Dropdown id="provider" className="w-full" value={form.ai_provider} onChange={value=>set({ai_provider:value})} options={(settings.ai_providers||[]).map(provider=>({value:provider.id,label:`${provider.name}${provider.configured?'':' (setup required)'}`}))}/><FieldDescription>Only the selected provider is called. Existing drafts keep their original model.</FieldDescription></Field></div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field><FieldLabel htmlFor="product">Product or service</FieldLabel><Input id="product" value={form.brief.product||''} onChange={event=>setBrief('product',event.target.value)}/></Field>
           <Field><FieldLabel htmlFor="sender">Your name / sign-off</FieldLabel><Input id="sender" value={form.brief.sender||''} onChange={event=>setBrief('sender',event.target.value)}/></Field>
         </div>
         <Field><FieldLabel htmlFor="value">Value proposition</FieldLabel><Textarea id="value" value={form.brief.value_proposition||''} onChange={event=>setBrief('value_proposition',event.target.value)}/><FieldDescription>Describe what you actually offer. Avoid unsupported performance claims.</FieldDescription></Field>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field><FieldLabel htmlFor="tone">Tone</FieldLabel><NativeSelect id="tone" value={form.brief.tone||'Professional'} onChange={event=>setBrief('tone',event.target.value)}>{['Professional','Friendly','Direct','Warm','Concise'].map(tone=><option key={tone}>{tone}</option>)}</NativeSelect></Field>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Field><FieldLabel htmlFor="tone">Tone</FieldLabel><Dropdown id="tone" className="w-full" value={form.brief.tone||'Professional'} onChange={value=>setBrief('tone',value)} options={['Professional','Friendly','Direct','Warm','Concise']}/></Field>
           <Field><FieldLabel htmlFor="cta">Call to action</FieldLabel><Input id="cta" value={form.brief.cta||''} placeholder="Would a 15-minute conversation be useful?" onChange={event=>setBrief('cta',event.target.value)}/></Field>
         </div>
-        <FieldSet className="rounded-lg border p-4"><FieldLegend variant="label">Gemini Decision 1 qualification</FieldLegend>
+        <div className="rounded-lg border p-4"><FieldSet><FieldLegend variant="label" className="mb-3">Gemini Decision 1 qualification</FieldLegend>
           <Field orientation="horizontal"><Switch id="qualify" checked={!!form.policy.enabled} onCheckedChange={value=>setPolicy('enabled',value)}/><FieldLabel htmlFor="qualify" className="font-normal">Score audience fit before paid email enrichment</FieldLabel></Field>
-          <div className="grid gap-4 sm:grid-cols-3">{[['min_match_probability','Min. match probability'],['min_fit_score','Min. fit score (0–3)'],['min_confidence','Min. confidence']].map(([key,label])=><Field key={key}><FieldLabel htmlFor={key}>{label}</FieldLabel><Input id={key} type="number" step="0.05" value={form.policy[key]??''} onChange={event=>setPolicy(key,event.target.value)} disabled={!form.policy.enabled}/></Field>)}</div>
-        </FieldSet>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">{[['min_match_probability','Min. match probability'],['min_fit_score','Min. fit score (0–3)'],['min_confidence','Min. confidence']].map(([key,label])=><Field key={key}><FieldLabel htmlFor={key}>{label}</FieldLabel><Input id={key} type="number" step="0.05" value={form.policy[key]??''} onChange={event=>setPolicy(key,event.target.value)} disabled={!form.policy.enabled}/></Field>)}</div>
+        </FieldSet></div>
       </FieldGroup></TabsContent>
 
       <TabsContent value="workspace" className="flex flex-col gap-4">

@@ -450,3 +450,32 @@ svg{flex-shrink:0;}[hidden]{display:none!important;}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.ora-beam-line,.legacy-page .progress-fill{animation:none;}.legacy-page .progress-fill{transform:none;}}
 .ora-composer textarea{background:var(--ora-white)!important;box-shadow:0 0 0 1px var(--ora-line) inset!important;border-radius:10px!important;}
 .ora-composer textarea:focus{box-shadow:0 0 0 1px var(--ora-ink) inset,0 0 0 3px #0A0A0A14!important;}
+
+/* Dialogs opened from the list page: sized like the app's own inputs and buttons. */
+#modal-root .overlay{background:rgb(0 0 0/.32);backdrop-filter:blur(2px);padding:16px;animation:ora-fade .15s ease-out}
+#modal-root .dialog{border-radius:14px;width:min(560px,100%);box-shadow:0 24px 64px -24px rgb(0 0 0/.35);animation:ora-pop .18s cubic-bezier(.22,1,.36,1)}
+#modal-root .dialog-head{align-items:center;gap:16px;padding:16px 20px}
+#modal-root h2{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.4}
+#modal-root .dialog-head p{font-size:13px;margin-top:2px;line-height:1.5}
+#modal-root .dialog-head .icon-only{min-width:32px;min-height:32px;width:32px;height:32px;padding:0;border-color:transparent}
+#modal-root .dialog-head .icon-only:hover{background:var(--ora-paper)}
+#modal-root .dialog-head .icon-only svg{width:16px;height:16px}
+#modal-root .dialog-body{padding:20px}
+#modal-root .field{gap:6px;margin-bottom:16px}
+#modal-root .field label{font-size:13px;font-weight:500}
+#modal-root .field small{font-size:12px;color:var(--ora-muted);line-height:1.5}
+#modal-root input:not([type=checkbox]),#modal-root select{height:36px;padding:0 10px;font-size:14px;line-height:1.4;border-radius:8px}
+#modal-root textarea{padding:8px 10px;font-size:14px;line-height:1.55;min-height:88px;border-radius:8px}
+#modal-root input:focus,#modal-root textarea:focus{outline:none;border-color:var(--ora-ink);box-shadow:0 0 0 3px rgb(0 0 0/.08)}
+#modal-root .two-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){#modal-root .two-cols{grid-template-columns:1fr}}
+#modal-root .check-label{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.5;margin-block:12px}
+#modal-root .check-label input{width:16px;height:16px;margin-top:2px;accent-color:var(--ora-ink)}
+#modal-root .form-actions{margin-top:20px;gap:8px}
+#modal-root .btn{min-height:32px;height:32px;padding:0 12px;font-size:13px}
+#modal-root .btn svg{width:14px;height:14px}
+#modal-root .btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+#modal-root .muted{font-size:14px;color:var(--ora-muted)}
+@keyframes ora-fade{from{opacity:0}}
+@keyframes ora-pop{from{opacity:0;transform:translateY(6px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){#modal-root .overlay,#modal-root .dialog{animation:none}}

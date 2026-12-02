@@ -4,13 +4,12 @@ import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer} from
 import {Card,CardAction,CardContent,CardDescription,CardHeader,CardTitle} from '@/components/ui/card';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
-import {Avatar,AvatarFallback} from '@/components/ui/avatar';
 import {Progress} from '@/components/ui/progress';
 import {Spinner} from '@/components/ui/spinner';
 import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group';
 import {Empty,EmptyContent,EmptyDescription,EmptyHeader,EmptyMedia,EmptyTitle} from '@/components/ui/empty';
 import {Item,ItemActions,ItemContent,ItemDescription,ItemGroup,ItemMedia,ItemTitle} from '@/components/ui/item';
-import {NumberTicker} from '../components/spectrum/number-ticker';
+import {CountUp} from '../ui/count-up';
 import {ThinkingLoader} from '../components/affect/thinking-loader';
 import {request,stageRequirements,authorize} from '../legacy/controllers';
 import {cn} from '@/lib/utils';
@@ -46,7 +45,7 @@ export function ResearchPage({data,navigate,refresh}){
   const pipeline=[[UserSearch,'Find',settings.treg_configured],[Target,'Score',settings.decisions_configured],[BadgeCheck,'Enrich',settings.treg_configured],[Sparkles,'Context',settings.agent_configured],[PenLine,'Draft',provider?.configured]];
   const leadsWithEmail=lists.reduce((sum,list)=>sum+(list.count||0),0);
   const crewData={
-    finder:{Icon:UserSearch,title:'Finder',task:settings.treg_configured?'Treg people search':'Add TREG_TOKEN to search',state:busy?'Running':lists.length?'Done':settings.treg_configured?'Ready':settings.mode==='demo'?'Ready':'Not set',meta:`${lists.length} lists · ${settings.saved_leads||0} leads kept`},
+    finder:{Icon:UserSearch,title:'Finder',task:settings.mode==='demo'?'Demo records':settings.treg_configured?'Treg people search':'Add TREG_TOKEN to search',state:busy?'Running':lists.length?'Done':settings.treg_configured?'Ready':settings.mode==='demo'?'Ready':'Not set',meta:`${lists.length} lists · ${settings.saved_leads||0} leads kept`},
     qualifier:{Icon:Target,title:'Qualifier',task:'Gemini Decision 1 fit scoring',state:settings.decisions_configured?(settings.qualification_policy?.enabled?'Ready':'Off'):'Not set',meta:settings.qualification_policy?.enabled?`Min. fit ${settings.qualification_policy.min_fit_score}`:'Optional step'},
     enricher:{Icon:BadgeCheck,title:'Enricher',task:'Email lookup for your shortlist',state:settings.treg_configured?'Ready':'Not set',meta:`${money(spent)} spent so far`},
     writer:{Icon:PenLine,title:'Writer',task:`Drafts with ${provider?.name||'your AI provider'}`,state:(settings.saved_drafts||0)>0?'Done':provider?.configured||settings.mode==='demo'?'Ready':'Not set',meta:`${settings.saved_drafts||0} drafts saved`},
@@ -61,20 +60,20 @@ export function ResearchPage({data,navigate,refresh}){
   });
   const unlock=async()=>{try{await authorize();refresh();}catch{}};
 
-  return <div data-dash className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  return <div data-dash className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
     <div className="flex min-w-0 flex-col gap-6">
       <section className="relative overflow-hidden rounded-2xl px-5 pt-6 pb-5 sm:px-7">
       <DitherSky cell={5}/>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/40"/>
       <div className="relative flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4 text-white">
-        <div><p className="text-sm text-white/75">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-4xl font-semibold tracking-tight text-white">{greeting()}</h1><p className="mt-1 text-sm text-white/80">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
-        <div className="flex items-center gap-2"><span className="flex items-center gap-1.5 text-sm text-white/80"><Clock className="size-4"/>Updated just now</span><Badge variant="outline" className={settings.mode==='demo'?'border-amber-200 bg-amber-50 text-amber-700':'border-emerald-200 bg-emerald-50 text-emerald-700'}><span className={cn('size-1.5 rounded-full',settings.mode==='demo'?'bg-amber-500':'bg-emerald-500')}/>{settings.mode==='demo'?'Demo':'Live'}</Badge></div>
+        <div><p className="text-sm text-white font-medium on-dither">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1 className="mt-1 text-4xl font-semibold tracking-tight text-white">{greeting()}</h1><p className="mt-1 text-sm text-white font-medium on-dither">{auth?`${lists.length} lists · ${settings.saved_drafts||0} drafts ready · ${money(free)} research budget left`:'Describe an audience to get started. Saved work unlocks with the owner password.'}</p></div>
+        <div className="flex items-center gap-2"><span className="flex items-center gap-1.5 text-sm text-white font-medium on-dither"><Clock className="size-4"/>Updated just now</span><Badge variant="outline" className={settings.mode==='demo'?'border-amber-200 bg-amber-50 text-amber-700':'border-emerald-200 bg-emerald-50 text-emerald-700'}><span className={cn('size-1.5 rounded-full',settings.mode==='demo'?'bg-amber-500':'bg-emerald-500')}/>{settings.mode==='demo'?'Demo':'Live'}</Badge></div>
       </div>
 
       <form onSubmit={submit} className="rounded-2xl border border-white/60 bg-card p-2 shadow-[0_20px_50px_-24px_#1e3a8a99]">
         <label htmlFor="audience-brief" className="sr-only">Who do you want to reach?</label>
-        <textarea id="audience-brief" value={brief} onChange={event=>{setBrief(event.target.value);setError('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))submit();}} rows={2} maxLength={4000} placeholder="Who do you want to reach? e.g. Founders of B2B SaaS startups in India with 10–50 people" className="w-full resize-none bg-transparent px-3 pt-2 text-base outline-none placeholder:text-muted-foreground/70" aria-invalid={!!error}/>
+        <textarea id="audience-brief" value={brief} onChange={event=>{setBrief(event.target.value);setError('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))submit();}} rows={3} maxLength={4000} placeholder="Who do you want to reach? e.g. Founders of B2B SaaS startups in India with 10–50 people" className="w-full resize-none bg-transparent px-3 pt-2 text-base outline-none sm:h-16 placeholder:text-muted-foreground/70" aria-invalid={!!error}/>
         <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
           {templates.map(([title,text])=><Button key={title} type="button" variant="outline" size="sm" className="rounded-full" onClick={()=>{setBrief(text);setError('');}}><Wand2/>{title}</Button>)}
           <div className="ml-auto flex items-center gap-2"><span className="hidden text-xs text-muted-foreground sm:inline">Leads</span><ToggleGroup value={[count]} onValueChange={value=>value[0]&&setCount(value[0])} variant="outline" size="sm" spacing={0} aria-label="Leads to find">{['5','10','25','50'].map(value=><ToggleGroupItem key={value} value={value} className="px-2.5">{value}</ToggleGroupItem>)}</ToggleGroup>
@@ -86,8 +85,8 @@ export function ResearchPage({data,navigate,refresh}){
       </section>
 
       <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Overview</h2><span className="text-xs text-muted-foreground">Free to review · password before paid research</span></div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard icon={FolderOpen} tone="blue" label="Saved lists" value={settings.saved_lists??lists.length} note={`${lists.filter(list=>list.mode==='live').length} live · ${lists.filter(list=>list.mode==='demo').length} demo`} auth={auth}/>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <StatCard icon={FolderOpen} tone="blue" label="Saved lists" value={lists.length} note={`${lists.filter(list=>list.mode==='live').length} live · ${lists.filter(list=>list.mode==='demo').length} demo`} auth={auth}/>
           <StatCard icon={Users} tone="orange" label="Leads kept" value={settings.saved_leads??0} note="Across saved lists" auth={auth}/>
           <StatCard icon={Mail} tone="violet" label="Drafts ready" value={settings.saved_drafts??0} note="Edit, then send yourself" auth={auth}/>
           <StatCard icon={Coins} tone="green" label="Budget left" value={free/1e6} prefix="$" decimals note={`of ${money(budget)} ceiling`} auth={auth}/>
@@ -95,21 +94,20 @@ export function ResearchPage({data,navigate,refresh}){
       </section>
 
       <section className="flex flex-col gap-3"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Workload</h2><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ListChecks className="size-3.5"/>{lists.length} lists</span></div>
-        <div className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">{workload.map(([label,items,color],index)=><button key={label} type="button" onClick={()=>items[0]&&navigate('/app/lists/'+items[0].id)} className={cn('flex min-w-0 items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40',index>0&&'border-t sm:border-t-0 sm:border-l',index===2&&'sm:border-l-0 sm:border-t xl:border-t-0 xl:border-l')}>
+        <div className="grid grid-cols-1 overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">{workload.map(([label,items,color],index)=><button key={label} type="button" onClick={()=>items[0]&&navigate('/app/lists/'+items[0].id)} className={cn('flex min-w-0 items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40',index>0&&'border-t sm:border-t-0 sm:border-l',index===2&&'sm:border-l-0 sm:border-t xl:border-t-0 xl:border-l')}>
           <Ring value={lists.length?items.length/lists.length:0} color={color} label={items.length}/>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{label}</span><span className="block truncate text-xs text-muted-foreground">{items[0]?.name||'Nothing here'}</span></span>
-          <span className="flex -space-x-1.5">{items.slice(0,2).map(list=><Avatar key={list.id} className="size-6 border-2 border-card"><AvatarFallback className="text-[10px]">{list.name.slice(0,1)}</AvatarFallback></Avatar>)}</span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{label}</span><span className="block truncate text-xs text-muted-foreground">{items.length?`${items.length} list${items.length===1?'':'s'}`:'Nothing here'}</span></span>
         </button>)}</div>
       </section>
 
       <Card className="gap-0 overflow-hidden py-0">
         <CardHeader className="border-b py-4"><CardTitle>Research crew</CardTitle><CardDescription>Each agent is one step you approve. Status comes from your setup and saved lists.</CardDescription><CardAction><Button variant="outline" size="sm" onClick={()=>navigate('/app/settings')}>Configure</Button></CardAction></CardHeader>
-        <CardContent className="bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] py-8"><AgentFlow label="Research crew status" data={crewData} footer={<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>{money(spent+reserved)} of {money(budget)}</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Users className="size-3.5"/>{settings.saved_leads||0} leads</span><span className="h-3 w-px bg-border"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>{settings.saved_drafts||0} drafts</span></>}/></CardContent>
+        <CardContent className="bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] py-8"><AgentFlow label="Research crew status" data={crewData} footer={<><span className="flex items-center gap-1.5"><Coins className="size-3.5"/>{money(spent+reserved)} of {money(budget)}</span><span className="hidden h-3 w-px bg-border sm:block"/><span className="flex items-center gap-1.5"><Users className="size-3.5"/>{settings.saved_leads||0} leads</span><span className="hidden h-3 w-px bg-border sm:block"/><span className="flex items-center gap-1.5"><Mail className="size-3.5"/>{settings.saved_drafts||0} drafts</span></>}/></CardContent>
       </Card>
       <AwaySummary items={listItems(lists)} onOpen={item=>navigate(`/app/lists/${item.id}`)}/>
       {fleet.length>0&&<AgentFleet runs={fleet} example={false}/>}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card className="gap-4">
           <CardHeader><CardTitle>Research budget</CardTitle><CardDescription>Treg spending against your ceiling</CardDescription><CardAction><Badge variant="outline"><Clock/>Lifetime</Badge></CardAction></CardHeader>
           <CardContent className="flex flex-col gap-5">
@@ -133,8 +131,8 @@ export function ResearchPage({data,navigate,refresh}){
         <CardHeader className="border-b py-4"><CardTitle>Recent activity</CardTitle><CardAction><Button variant="ghost" size="sm" onClick={()=>navigate('/app/lists')}>View all<ArrowRight/></Button></CardAction></CardHeader>
         <CardContent className="px-0">{!auth?<Empty className="py-10"><EmptyHeader><EmptyMedia variant="icon"><Lock/></EmptyMedia><EmptyTitle>Saved work is private</EmptyTitle><EmptyDescription>Enter the owner password to see your lists and drafts.</EmptyDescription></EmptyHeader><EmptyContent><Button variant="outline" onClick={unlock}>Unlock</Button></EmptyContent></Empty>
           :lists.length?<ul className="divide-y">{lists.slice(0,6).flatMap(list=>[list.draft_count>0&&{list,key:list.id+'d',text:<>Generated <b className="font-medium">{list.draft_count} drafts</b> for <b className="font-medium">{list.name}</b></>,pill:['Drafted','bg-violet-50 text-violet-700'],icon:PenLine},{list,key:list.id+'r',text:<>Researched <b className="font-medium">{list.count} leads</b> for <b className="font-medium">{list.name}</b></>,pill:list.mode==='demo'?['Demo','bg-amber-50 text-amber-700']:list.state==='ready'?['Ready','bg-emerald-50 text-emerald-700']:['Review','bg-blue-50 text-blue-700'],icon:UserSearch}]).filter(Boolean).slice(0,6).map(({list,key,text,pill,icon:Icon})=><li key={key} className="flex items-center gap-3 px-5 py-3">
-            <span className="flex size-8 items-center justify-center rounded-full bg-muted"><Icon className="size-4 text-muted-foreground"/></span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm">{text}</span><span className="text-xs text-muted-foreground">{ago(list.created_at)} · {list.mode==='demo'?'Labelled demo':'Live research'}</span></span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted"><Icon className="size-4 text-muted-foreground"/></span>
+            <span className="min-w-0 flex-1"><span className="line-clamp-2 block text-sm leading-5">{text}</span><span className="text-xs text-muted-foreground">{ago(list.created_at)} · {list.mode==='demo'?'Labelled demo':'Live research'}</span></span>
             <span className={cn('hidden items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium sm:inline-flex',pill[1])}><span className="size-1.5 rounded-full bg-current"/>{pill[0]}</span>
             <Button variant="ghost" size="icon-sm" aria-label={`Open ${list.name}`} onClick={()=>navigate('/app/lists/'+list.id)}><MoreHorizontal/></Button>
           </li>)}</ul>
@@ -167,7 +165,7 @@ function StatCard({icon:Icon,tone,label,value,note,prefix='',decimals=false,auth
   return <Card className="relative gap-3 overflow-hidden bg-[radial-gradient(#e5e5e5_1px,transparent_1px)] [background-size:10px_10px] [background-position:right_top]">
     <div className="absolute inset-0 bg-gradient-to-r from-card via-card/95 to-card/60"/>
     <CardHeader className="relative"><CardDescription className="text-sm">{label}</CardDescription><CardAction><span className={cn('flex size-8 items-center justify-center rounded-lg',tones[tone])}><Icon className="size-4"/></span></CardAction></CardHeader>
-    <CardContent className="relative"><p className="text-3xl font-semibold tracking-tight tabular-nums">{auth?(decimals?`${prefix}${value.toFixed(2)}`:<NumberTicker value={value} locale startOnView={false}/>):'—'}</p><p className="mt-1 text-xs text-muted-foreground">{auth?note:'Unlock to view'}</p></CardContent>
+    <CardContent className="relative"><p className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{auth?<CountUp value={value} decimals={decimals?2:0} prefix={prefix}/>:'—'}</p><p className="mt-1 text-xs text-muted-foreground">{auth?note:'Unlock to view'}</p></CardContent>
   </Card>;
 }
 function Ring({value,color,label}){const r=15,c=2*Math.PI*r;return <span className="relative flex size-10 items-center justify-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r={r} fill="none" stroke="#e5e5e5" strokeWidth="3"/><circle cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${value*c} ${c}`} opacity={value?1:0} className="ring-draw" style={{"--ring":`${value*c}`}}/></svg><span className="text-sm font-semibold tabular-nums">{label}</span></span>;}

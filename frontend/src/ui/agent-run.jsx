@@ -95,7 +95,7 @@ export function AgentFlameGraph({run=EXAMPLE_RUN,title='Founders · India',examp
           const running=metric==='time'&&shownNow<item.x+item.w;
           const label=`${node.name} · ${fmtTime(node.dur)}${totalCost(node)?` · ${fmtCost(totalCost(node))}`:''}${node.note?` · ${node.note}`:''}`;
           return <button key={i} title={label} aria-label={label} onClick={()=>node.children&&setFocus(node===f.node?(f.path[f.path.length-2]===run?null:f.path[f.path.length-2]):node)}
-            className={cn('absolute flex h-6 items-center gap-1 overflow-hidden rounded-[5px] px-1.5 text-[11px] whitespace-nowrap transition-[left,width,opacity] duration-300',k.bar,dim&&'opacity-30',running&&'bg-[linear-gradient(90deg,transparent,#ffffff80)]',!node.children&&'cursor-default')}
+            className={cn('absolute flex h-6 items-center gap-1 overflow-hidden rounded-[5px] px-1.5 text-[11px] whitespace-nowrap duration-300',live?'transition-opacity':'transition-[left,width,opacity]',k.bar,dim&&'opacity-30',running&&'bg-[linear-gradient(90deg,transparent,#ffffff80)]',!node.children&&'cursor-default')}
             style={{left:`calc(${Math.max(0,left)*100}% + 1px)`,width:`calc(${Math.min(width,1-Math.max(0,left))*100}% - 2px)`,top:item.depth*26}}>
             <span className={cn('size-1.5 shrink-0 rounded-full',k.dot)}/>{width*100>6&&<span className="truncate">{node.name}</span>}{width*100>18&&<span className="ml-auto pl-2 tabular-nums opacity-70">{metric==='time'?fmtTime(node.dur):fmtCost(totalCost(node))}</span>}
           </button>;
@@ -148,25 +148,25 @@ export function AgentFleet({runs=EXAMPLE_FLEET,example=true,onOpen,className=''}
   const run=runs.find(r=>r.id===open);
   const counts=runs.reduce((a,r)=>({subs:a.subs+r.subs.length,running:a.running+r.subs.filter(s=>s.status==='running').length,needs:a.needs+r.subs.filter(s=>s.status==='needs').length,cost:a.cost+r.cost}),{subs:0,running:0,needs:0,cost:0});
   const live=s=>s==='running'?tick*0.001:0;
-  return <div className={cn('rounded-2xl border bg-card p-4 text-left',className)}>
+  return <div className={cn('@container/fleet rounded-2xl border bg-card p-4 text-left',className)}>
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-3 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5 text-sm font-medium text-foreground"><Workflow className="size-4 text-violet-600"/>Research fleet</span>
       {example&&<span className="rounded-full bg-muted px-1.5 text-[11px]">Example</span>}
-      <span className="ml-auto tabular-nums"><b className="font-medium text-foreground">{runs.length}</b> runs / {counts.subs} agents</span>
-      <span className="tabular-nums"><b className="font-medium text-foreground">{counts.running}</b> running</span>
-      <span className="tabular-nums"><b className="font-medium text-amber-700">{counts.needs}</b> need you</span>
-      <span className="font-medium text-foreground tabular-nums">{fmtCost(counts.cost+live('running'))}</span>
+      <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums"><span><b className="font-medium text-foreground">{runs.length}</b> runs · {counts.subs} agents</span>
+      <span><b className="font-medium text-foreground">{counts.running}</b> running</span>
+      <span><b className="font-medium text-amber-700">{counts.needs}</b> need you</span>
+      <span className="font-medium text-foreground">{fmtCost(counts.cost+live('running'))}</span></span>
     </div>
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 @2xl/fleet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">{runs.map(r=>{const active=r.id===open;const needs=r.subs.filter(s=>s.status==='needs').length;
         return <button key={r.id} onClick={()=>{setOpen(r.id);onOpen?.(r);}} aria-expanded={active} className={cn('rounded-xl border p-3 text-left transition-all',active?'border-violet-300 bg-background shadow-[0_0_0_3px_#ede9fe]':'bg-background/60 hover:bg-background hover:shadow-sm',!active&&open&&'opacity-75')}>
           <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><Sparkles className="size-3.5"/></span><span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}</span><Status s={r.status}/></div>
           <p className="mt-1.5 truncate text-xs text-muted-foreground">{r.goal}</p>
           <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums"><span>{needs?`${needs} needs you`:`${r.subs.filter(s=>s.status==='done').length}/${r.subs.length} agents done`}</span><span className="ml-auto font-medium text-foreground">{fmtCost(r.cost+(r.status==='running'?live('running'):0))}</span><span>· {r.mins+(r.status==='running'?Math.floor(tick/60):0)}m</span></div>
         </button>;})}</div>
-      {run&&<div key={run.id} className="animate-in fade-in slide-in-from-left-2 relative flex flex-col gap-2 duration-300">
+      {run&&<div key={run.id} className="animate-in fade-in slide-in-from-left-2 relative flex flex-col gap-2 self-start duration-300">
         {run.subs.map((s,i)=>{const nested=s.parent!=null;return <div key={i} className={cn('relative',nested&&'ml-8')}>
-          <span aria-hidden="true" className={cn('absolute top-1/2 h-px bg-violet-200',nested?'-left-4 w-4':'-left-4 hidden w-4 md:block')}/>
+          <span aria-hidden="true" className={cn('absolute top-1/2 h-px bg-violet-200',nested?'-left-4 w-4':'-left-4 hidden w-4 @2xl/fleet:block')}/>
           {nested&&<span aria-hidden="true" className="absolute -top-2 -left-4 h-[calc(50%+8px)] w-px bg-violet-200"/>}
           <div className="rounded-xl border bg-background p-3">
             <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-muted"><s.Icon className="size-3.5"/></span><span className="flex-1 text-sm font-medium">{s.name}</span><Status s={s.status}/></div>
@@ -174,7 +174,7 @@ export function AgentFleet({runs=EXAMPLE_FLEET,example=true,onOpen,className=''}
             <div className="mt-1.5 flex items-center text-[11px] text-muted-foreground tabular-nums"><span className="font-medium text-foreground">{fmtCost(s.cost+live(s.status))}</span><span className="ml-auto">{s.count}</span>{s.status==='needs'&&<span className="ml-2 rounded-md border bg-card px-2 py-0.5 font-medium text-foreground">Review</span>}</div>
           </div>
         </div>;})}
-        <span aria-hidden="true" className="absolute top-6 bottom-6 -left-4 hidden w-px bg-violet-200 md:block"/>
+        <span aria-hidden="true" className="absolute top-6 bottom-6 -left-4 hidden w-px bg-violet-200 @2xl/fleet:block"/>
       </div>}
     </div>
   </div>;
@@ -222,7 +222,7 @@ export function AgentGraph({example=true,className=''}){
       {example&&<span className="rounded-full bg-muted px-1.5 text-[11px]">Example</span>}
       <span className="ml-auto"><b className="font-medium text-foreground">5</b> agents</span><span><b className="font-medium text-foreground">6</b> tools</span><span className="tabular-nums"><b className="font-medium text-foreground">{calls}</b> calls</span>
     </div>
-    <div className="flex flex-1 items-center overflow-x-auto"><svg viewBox="20 20 760 440" className="block w-full min-w-[560px]" role="img" aria-label="Example: agents and the providers they call, with a pulse for each call and answer">
+    <div ref={el=>{if(el&&!el.dataset.centered){el.dataset.centered="1";el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;}}} className="flex flex-1 items-center overflow-x-auto"><svg viewBox="20 20 760 440" className="block w-full min-w-[520px]" role="img" aria-label="Example: agents and the providers they call, with a pulse for each call and answer">
       <defs><radialGradient id="ag-glow"><stop offset="0" stopColor="#8b5cf6" stopOpacity=".22"/><stop offset="1" stopColor="#8b5cf6" stopOpacity="0"/></radialGradient></defs>
       <circle cx="400" cy="220" r="130" fill="url(#ag-glow)"/>
       {EDGES.map((e,i)=><path key={i} ref={el=>refs.current[i]=el} d={edgePath(e)} fill="none" stroke={busy.has(e[0])&&busy.has(e[1])?'#c4b5fd':'#e4e4e7'} strokeWidth="1.5" strokeDasharray={e[0]==='you'?'4 4':undefined}/>)}

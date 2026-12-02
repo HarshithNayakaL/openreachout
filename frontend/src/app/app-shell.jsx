@@ -53,24 +53,24 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
         </div>:<div className="flex gap-2 rounded-lg border bg-background p-3 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0"/>Saved work unlocks with the owner password.</div>}
       </SidebarFooter>
     </Sidebar>
-    <SidebarInset className="min-w-0 overflow-x-clip">
+    <SidebarInset className="@container/main min-w-0 overflow-x-clip">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
         <SidebarTrigger className="-ml-1"/>
-        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4"/>
-        <span className="truncate text-sm font-medium sm:hidden">{crumbs[crumbs.length-1][0]}</span>
-        <Breadcrumb className="hidden sm:block"><BreadcrumbList>
+        <Separator orientation="vertical" className="mr-2 h-4! self-center!"/>
+        <span className="min-w-0 truncate text-sm font-medium @lg/main:hidden">{crumbs[crumbs.length-1][0]}</span>
+        <Breadcrumb className="hidden min-w-0 @lg/main:block"><BreadcrumbList className="flex-nowrap">
           {crumbs.map(([label,url],index)=><React.Fragment key={label}>
             {index>0&&<BreadcrumbSeparator/>}
-            <BreadcrumbItem>{url?<BreadcrumbLink render={<a href={url} onClick={link(url)}/>}>{label}</BreadcrumbLink>:<BreadcrumbPage>{label}</BreadcrumbPage>}</BreadcrumbItem>
+            <BreadcrumbItem className="min-w-0 last:truncate">{url?<BreadcrumbLink render={<a href={url} onClick={link(url)}/>}>{label}</BreadcrumbLink>:<BreadcrumbPage>{label}</BreadcrumbPage>}</BreadcrumbItem>
           </React.Fragment>)}
         </BreadcrumbList></Breadcrumb>
-        <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" className="hidden w-44 justify-start gap-2 text-muted-foreground md:inline-flex lg:w-64" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
-          <Button variant="outline" size="icon" className="md:hidden" aria-label="Search" onClick={onSearch}><Search/></Button>
-          {data?.access?.local_preview&&<Badge variant="outline" className="hidden lg:inline-flex">Local preview</Badge>}
-          {data?.lists?.length>0&&<span className="hidden md:block"><RunningNow items={listItems(data.lists)} onOpen={item=>go(`/app/lists/${item.id}`)}/></span>}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Button variant="outline" className="hidden w-52 justify-start gap-2 text-muted-foreground @3xl/main:inline-flex @5xl/main:w-64" onClick={onSearch}><Search/><span className="flex-1 text-left font-normal">Search or jump to…</span><Kbd>Ctrl K</Kbd></Button>
+          <Button variant="outline" size="icon" className="@3xl/main:hidden" aria-label="Search" onClick={onSearch}><Search/></Button>
+          {data?.access?.local_preview&&<Badge variant="outline" className="hidden @5xl/main:inline-flex">Local preview</Badge>}
+          {data?.lists?.length>0&&<span className="hidden @2xl/main:block"><RunningNow items={listItems(data.lists)} onOpen={item=>go(`/app/lists/${item.id}`)}/></span>}
           {data&&<Badge variant={settings.mode==='demo'?'secondary':'outline'} className={settings.mode==='demo'?'bg-amber-50 text-amber-700 border-amber-200':'text-emerald-700 border-emerald-200 bg-emerald-50'}>{settings.mode==='demo'?'Demo mode':'Live mode'}</Badge>}
-          <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden xl:inline-flex">Website<ExternalLink/></Button>
+          <Button variant="ghost" size="sm" render={<a href="/" onClick={link('/')}/>} className="hidden @6xl/main:inline-flex">Website<ExternalLink/></Button>
         </div>
       </header>
       <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>
@@ -79,5 +79,5 @@ export function AppShell({active,crumbs,data,go,onSearch,children}){
 }
 
 export function PageHeader({title,description,actions}){
-  return <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>{actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>;
+  return <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3"><div className="min-w-0"><h1 className="text-2xl leading-8 font-semibold tracking-tight">{title}</h1>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>{actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>;
 }

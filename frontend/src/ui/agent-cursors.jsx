@@ -119,7 +119,7 @@ export function AgentCursors({className=''}){
         :<button type="button" disabled={!done} onClick={()=>{setAccepted(true);setCursors({});}} className="flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-40"><Check className="size-3.5"/>Accept all</button>}
       </div>
     </div>
-    <div className="grid gap-6 px-5 pt-6 pb-12 sm:px-8 md:grid-cols-[minmax(0,1fr)_200px]">
+    <div className="grid grid-cols-1 gap-6 px-5 pt-6 pb-12 sm:px-8 md:grid-cols-[minmax(0,1fr)_200px]">
       <div className="min-w-0 space-y-3 text-[15px] leading-7">
         {DOC.map((block,index)=>block.type==='subject'
           ?<h4 key={index} className="text-lg font-semibold tracking-tight">{block.parts.map((part,i)=>renderPart(part,i))}</h4>

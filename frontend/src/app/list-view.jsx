@@ -4,6 +4,8 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {cn} from '@/lib/utils';
 import {RunPanel} from './run-views';
+import {Dropdown} from '../ui/dropdown';
+import {Checkbox} from '@/components/ui/checkbox';
 
 // The list page: who was found, the evidence behind each lead, and the next step.
 const LABELS={provider_supplied:'From provider',awaiting_approval:'Awaiting approval',not_requested:'Not looked up',found:'Found',not_found:'Not found',enriched:'Found',cached:'Cached',blocked:'Blocked by fit rules',failed:'Lookup failed',evaluated:'Scored',skipped:'Skipped'};
@@ -15,7 +17,7 @@ const host=url=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{re
 function Stat({icon:Icon,value,label,i}){
   return <div className="dash-rise flex items-center gap-3 rounded-2xl border bg-card px-4 py-3.5 transition-shadow hover:shadow-sm" style={{animationDelay:`${i*60}ms`}}>
     <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-muted sm:flex"><Icon className="size-4 text-muted-foreground"/></span>
-    <span><span className="block text-xl font-semibold tabular-nums">{value}</span><span className="block text-xs text-muted-foreground">{label}</span></span>
+    <span className="min-w-0"><span className="block text-xl leading-7 font-semibold tabular-nums">{value}</span><span className="block truncate text-xs text-muted-foreground">{label}</span></span>
   </div>;
 }
 
@@ -31,17 +33,17 @@ function Fit({q}){
   return <span className={cn('inline-flex h-6 items-center rounded-full px-2 text-xs font-medium tabular-nums',s>=2.5?'bg-emerald-50 text-emerald-700':s>=1.5?'bg-amber-50 text-amber-700':'bg-rose-50 text-rose-700')}>{s.toFixed(1)} / 3</span>;
 }
 
-function Details({lead,live,onContext}){
+function Details({lead,live,onContext,onEdit,onRemove}){
   const q=lead.qualification||{};
-  return <div className="grid gap-6 px-4 pt-1 pb-5 pl-[4.25rem] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-    <div><p className="text-xs font-medium text-muted-foreground">Why this lead</p><p className="mt-1.5 max-w-prose text-sm leading-6">{lead.reason||'No match context was supplied.'}</p>
-      {q.state==='evaluated'&&<p className="mt-3 text-sm text-muted-foreground">Gemini: {Math.round(q.match_probability*100)}% match · fit {q.fit_score}/3 · {Math.round(q.confidence*100)}% confidence · <span className={q.approved?'text-emerald-700':'text-amber-700'}>{q.approved?'meets your thresholds':'below your thresholds'}</span>{q.reason&&<span className="mt-1 block">{q.reason}</span>}</p>}
-    </div>
-    <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-      <dt className="text-muted-foreground">Email lookup</dt><dd>{human(lead.enrichment_status||'not_requested')}{lead.cache_hit&&<span className="text-muted-foreground"> · cached</span>}</dd>
-      <dt className="text-muted-foreground">Sources</dt><dd className="flex flex-wrap gap-x-3 gap-y-1">{lead.sources?.length?lead.sources.slice(0,3).map((s,i)=><a key={i} href={s} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-violet-700 hover:underline">{host(s)||`Source ${i+1}`}<ArrowUpRight className="size-3"/></a>):<span className="text-muted-foreground">None supplied</span>}</dd>
-      {live&&<><dt className="text-muted-foreground">Company</dt><dd><button onClick={()=>onContext(lead.id)} className="inline-flex items-center gap-1 text-violet-700 hover:underline"><Globe className="size-3.5"/>Review research notes</button></dd></>}
+  return <div className="flex max-w-3xl flex-col gap-3 px-4 pt-1 pb-5 sm:pl-11">
+    <p className="text-sm leading-6">{lead.reason||'No match context was supplied.'}</p>
+    {q.state==='evaluated'&&<p className="text-sm text-muted-foreground">Gemini: {Math.round(q.match_probability*100)}% match · fit {q.fit_score}/3 · {Math.round(q.confidence*100)}% confidence · <span className={q.approved?'text-emerald-700':'text-amber-700'}>{q.approved?'meets your thresholds':'below your thresholds'}</span>{q.reason&&<span className="mt-1 block">{q.reason}</span>}</p>}
+    <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
+      <div className="flex gap-1.5"><dt className="text-muted-foreground">Email lookup</dt><dd>{human(lead.enrichment_status||'not_requested')}{lead.cache_hit&&<span className="text-muted-foreground"> · cached</span>}</dd></div>
+      <div className="flex gap-1.5"><dt className="text-muted-foreground">Sources</dt><dd className="flex flex-wrap gap-x-3">{lead.sources?.length?lead.sources.slice(0,3).map((s,i)=><a key={i} href={s} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-violet-700 hover:underline">{host(s)||`Source ${i+1}`}<ArrowUpRight className="size-3"/></a>):<span>None supplied</span>}</dd></div>
+      {live&&<div className="flex gap-1.5"><dt className="text-muted-foreground">Company</dt><dd><button onClick={()=>onContext(lead.id)} className="inline-flex items-center gap-1 text-violet-700 hover:underline"><Globe className="size-3.5"/>Research notes</button></dd></div>}
     </dl>
+    <div className="flex gap-2 pt-1"><Button variant="outline" size="sm" onClick={onEdit}><PencilLine/>Edit lead</Button><Button variant="ghost" size="sm" className="text-rose-700 hover:bg-rose-50 hover:text-rose-700" onClick={onRemove}><Trash2/>Remove</Button></div>
   </div>;
 }
 
@@ -57,17 +59,17 @@ export function ListView({request,data,h}){
   const withEmail=leads.filter(x=>x.email).length;
 
   return <div className="flex flex-col gap-6">
-    <div className="dash-rise flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="truncate text-2xl font-semibold tracking-tight">{l.name}</h1><span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium',live?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700')}>{live?'Treg results':'Demo data'}</span></div>
+    <div className="dash-rise flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="truncate text-2xl leading-8 font-semibold tracking-tight">{l.name}</h1><span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium',live?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700')}>{live?'Treg results':'Demo data'}</span></div>
         <p className="mt-1 text-sm text-muted-foreground">Keep the right people, check the evidence, then draft.</p></div>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={h.rename}><PencilLine/>Rename</Button><Button variant="outline" size="sm" onClick={h.exportCsv}><Download/>Export CSV</Button>
-        <Button size="sm" variant={l.saved?'outline':'default'} onClick={h.save} disabled={l.saved}>{l.saved?<FolderCheck/>:<FolderPlus/>}{l.saved?'Saved':'Save list'}</Button></div>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={h.rename}><PencilLine/>Rename</Button><Button variant="outline" onClick={h.exportCsv}><Download/>Export CSV</Button>
+        <Button variant={l.saved?'outline':'default'} onClick={h.save} disabled={l.saved}>{l.saved?<FolderCheck/>:<FolderPlus/>}{l.saved?'Saved':'Save list'}</Button></div>
     </div>
 
     {attention&&<div className="dash-rise flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><AlertTriangle className="size-4"/><span className="flex-1">{op.error||'The last run stopped before it finished.'}</span><Button size="sm" variant="outline" onClick={()=>h.resume(op)}><RotateCcw/>Resume</Button></div>}
 
     <div className="grid grid-cols-3 gap-3">
-      <Stat i={0} icon={Users} value={leads.length} label={`of ${l.desired_count} requested`}/>
+      <Stat i={0} icon={Users} value={<>{leads.length}<span className="text-sm font-normal text-muted-foreground">/{l.desired_count}</span></>} label="leads found"/>
       <Stat i={1} icon={Mail} value={withEmail} label="with an email"/>
       <Stat i={2} icon={PencilLine} value={data.drafts.length} label="drafts saved"/>
     </div>
@@ -76,17 +78,17 @@ export function ListView({request,data,h}){
     {data.operation_id&&<div className="dash-rise empty:hidden"><RunPanel request={request} opId={data.operation_id}/></div>}
 
     <section className="dash-rise overflow-hidden rounded-2xl border bg-card" style={{animationDelay:'120ms'}}>
-      <div className="flex flex-wrap items-center gap-3 border-b p-3">
-        <label className="relative min-w-48 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"/><Input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Search name, company or role" className="pl-9" aria-label="Search leads"/></label>
-        <div className="flex rounded-lg bg-muted p-0.5 text-xs" role="tablist" aria-label="Email filter">{[['all','All'],['email','With email'],['missing','No email']].map(([v,t])=><button key={v} role="tab" aria-selected={filter===v} onClick={()=>setFilter(v)} className={cn('h-7 rounded-md px-3 font-medium transition-all',filter===v?'bg-background shadow-sm':'text-muted-foreground hover:text-foreground')}>{t}</button>)}</div>
-        <select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort leads" className="h-8 rounded-lg border bg-background px-2 text-xs"><option value="provider">Provider order</option><option value="fit">Best fit first</option></select>
+      <div className="flex flex-wrap items-center gap-2 border-b p-3">
+        <label className="relative min-w-0 flex-1 basis-40"><Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"/><Input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Search name, company or role" className="pl-8" aria-label="Search leads"/></label>
+        <Dropdown value={sort} onChange={setSort} label="Sort leads" className="w-36 shrink-0" options={[{value:'provider',label:'Provider order'},{value:'fit',label:'Best fit first'}]}/>
+        <div className="flex h-8 w-full rounded-lg bg-muted p-0.5 text-xs sm:w-auto" role="tablist" aria-label="Email filter">{[['all','All'],['email','With email'],['missing','No email']].map(([v,t])=><button key={v} role="tab" aria-selected={filter===v} onClick={()=>setFilter(v)} className={cn('h-7 flex-1 rounded-md px-3 font-medium whitespace-nowrap transition-all sm:flex-none',filter===v?'bg-background shadow-sm':'text-muted-foreground hover:text-foreground')}>{t}</button>)}</div>
       </div>
 
       {shown.length?<div className="overflow-x-auto"><table className="w-full md:min-w-[760px] text-left">
-        <thead><tr className="border-b text-xs text-muted-foreground"><th className="w-10 py-2.5 pl-4 sm:w-12"><input type="checkbox" checked={allShown} disabled={busy} onChange={e=>select(shown.map(x=>x.id),e.target.checked)} aria-label="Select all shown leads" className="size-4 accent-violet-600"/></th><th className="py-2.5 font-medium">Person</th><th className="hidden py-2.5 font-medium md:table-cell">Company</th><th className="py-2.5 font-medium">Email</th><th className="hidden py-2.5 font-medium sm:table-cell">Fit</th><th className="w-28 py-2.5"/></tr></thead>
+        <thead><tr className="border-b text-xs text-muted-foreground"><th className="w-11 min-w-11 py-3 pr-0 pl-4 align-middle"><span className="flex h-5 items-center"><Checkbox checked={allShown} disabled={busy} onCheckedChange={v=>select(shown.map(x=>x.id),!!v)} aria-label="Select all shown leads"/></span></th><th className="py-3 pr-4 font-medium">Person</th><th className="hidden py-3 pr-4 font-medium md:table-cell">Company</th><th className="py-3 pr-4 font-medium">Email</th><th className="hidden py-3 pr-4 font-medium sm:table-cell">Fit</th><th className="w-12 py-3 sm:w-28"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{shown.map((x,i)=>{const isOpen=open===x.id;return <React.Fragment key={x.id}>
           <tr className={cn('dash-rise group border-b transition-colors last:border-b-0 hover:bg-muted/40',isOpen&&'bg-muted/40')} style={{animationDelay:`${Math.min(i,10)*35}ms`}}>
-            <td className="py-3 pl-4"><input type="checkbox" checked={!!x.selected} disabled={busy} onChange={e=>select([x.id],e.target.checked)} aria-label={`Select ${x.name}`} className="size-4 accent-violet-600"/></td>
+            <td className="w-11 min-w-11 py-3 pr-0 pl-4 align-middle"><span className="flex h-5 items-center"><Checkbox checked={!!x.selected} disabled={busy} onCheckedChange={v=>select([x.id],!!v)} aria-label={`Select ${x.name}`}/></span></td>
             <td className="py-3 pr-4"><button onClick={()=>setOpen(isOpen?null:x.id)} aria-expanded={isOpen} className="flex min-w-0 items-center gap-3 text-left">
               <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',TINTS[i%TINTS.length])}>{initials(x.name)}</span>
               <span className="min-w-0"><span className="block truncate text-sm font-medium">{x.name}</span><span className="block truncate text-xs text-muted-foreground">{x.title||'Role not provided'}</span></span></button></td>
@@ -94,16 +96,16 @@ export function ListView({request,data,h}){
             <td className="max-w-[9.5rem] py-3 pr-4 sm:max-w-60"><EmailCell lead={x}/></td>
             <td className="hidden py-3 pr-4 sm:table-cell"><Fit q={x.qualification}/></td>
             <td className="py-3 pr-3"><span className="flex items-center justify-end gap-0.5">
-              <span className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+              <span className="hidden opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 sm:flex">
                 <Button variant="ghost" size="icon-sm" onClick={()=>h.edit(x)} aria-label={`Edit ${x.name}`}><PencilLine/></Button>
                 <Button variant="ghost" size="icon-sm" onClick={()=>h.remove(x)} aria-label={`Remove ${x.name}`}><Trash2/></Button></span>
               <Button variant="ghost" size="icon-sm" onClick={()=>setOpen(isOpen?null:x.id)} aria-label={isOpen?'Hide details':'Show details'}><ChevronDown className={cn('transition-transform duration-200',isOpen&&'rotate-180')}/></Button></span></td>
           </tr>
-          {isOpen&&<tr className="border-b bg-muted/40"><td colSpan={6} className="animate-in fade-in slide-in-from-top-1 duration-200"><Details lead={x} live={live} onContext={h.context}/></td></tr>}
+          {isOpen&&<tr className="border-b bg-muted/40"><td colSpan={6} className="animate-in fade-in slide-in-from-top-1 duration-200"><Details lead={x} live={live} onContext={h.context} onEdit={()=>h.edit(x)} onRemove={()=>h.remove(x)}/></td></tr>}
         </React.Fragment>;})}</tbody></table></div>
       :<div className="flex flex-col items-center gap-2 px-6 py-16 text-center"><Users className="size-6 text-muted-foreground"/><p className="font-medium">{leads.length?'No leads match':'No matching leads were returned'}</p><p className="max-w-sm text-sm text-muted-foreground">{leads.length?'Try a different search or filter.':'Try a more specific brief. No contacts are ever invented.'}</p>{!leads.length&&<Button variant="outline" size="sm" className="mt-2" onClick={()=>h.go('/app')}>Start another search</Button>}</div>}
 
-      <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 text-xs text-muted-foreground"><span>Showing {shown.length} of {leads.length}</span><span className="h-3 w-px bg-border"/><span className="tabular-nums">{selected} selected</span>{busy&&<Loader2 className="size-3.5 animate-spin"/>}<span className="ml-auto">Verification is reported by the provider.</span></div>
+      <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 text-xs text-muted-foreground"><span>Showing {shown.length} of {leads.length}</span><span className="h-3 w-px bg-border"/><span className="tabular-nums">{selected} selected</span>{busy&&<Loader2 className="size-3.5 animate-spin"/>}<span className="w-full sm:ml-auto sm:w-auto">Verification is reported by the provider.</span></div>
     </section>
 
     <div className="dash-rise flex flex-wrap items-center gap-2" style={{animationDelay:'180ms'}}>

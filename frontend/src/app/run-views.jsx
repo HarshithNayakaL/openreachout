@@ -5,6 +5,7 @@ import {Input} from '@/components/ui/input';
 import {Textarea} from '@/components/ui/textarea';
 import {Label} from '@/components/ui/label';
 import {Switch} from '@/components/ui/switch';
+import {Checkbox} from '@/components/ui/checkbox';
 import {cn} from '@/lib/utils';
 
 // Real-data views for the review → research → results flow: the approval card that starts paid
@@ -72,7 +73,7 @@ export function RunPanel({request,opId}){
         <ChevronDown className={cn('size-4 text-muted-foreground transition-transform',open&&'rotate-180')}/>
       </span>
     </button>
-    {open&&<div className="grid gap-8 border-t px-5 py-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    {open&&<div className="grid grid-cols-1 gap-8 border-t px-5 py-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div><h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Call timeline</h3><CallTimeline receipts={r}/></div>
       <div><h3 className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">Where the money went</h3>{r.length?<CostBreakdown receipts={r}/>:<p className="text-sm text-muted-foreground">Nothing was charged.</p>}</div>
     </div>}
@@ -113,7 +114,7 @@ export function ProgressView({request,opId,lid,kind,onDone,onOpenList,notify}){
         <div className="flex items-center justify-between text-sm"><span className="font-medium">{job?`${job.progress} of ${job.total||'?'} steps`:'Starting…'}</span><span className="tabular-nums text-muted-foreground">{money(job?.cost_micro)}{job?.reserved_micro>0&&` of ${money(job.reserved_micro)}`}</span></div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className={cn('h-full rounded-full transition-[width] duration-700',stopped?'bg-amber-500':'bg-violet-600')} style={{width:`${pct}%`}}/></div>
       </div>
-      <ol className="grid gap-4 px-5 py-6 sm:grid-cols-4">{shown.map(([label],i)=>{const s=job?.state==='completed'||i<current?'done':stopped&&i===current?'failed':i===current?'running':'queued';
+      <ol className="grid grid-cols-1 gap-4 px-5 py-6 sm:grid-cols-4">{shown.map(([label],i)=>{const s=job?.state==='completed'||i<current?'done':stopped&&i===current?'failed':i===current?'running':'queued';
         return <li key={label} className="flex items-center gap-2.5 text-sm"><span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border',s==='done'&&'border-emerald-200 bg-emerald-50',s==='running'&&'border-blue-200 bg-blue-50',s==='failed'&&'border-amber-200 bg-amber-50')}><StateIcon s={s==='failed'?'failed':s}/></span><span className={cn(s==='queued'&&'text-muted-foreground')}>{label}</span></li>;})}</ol>
       {(error||stopped)&&<div className="mx-5 mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><AlertTriangle className="mt-0.5 size-4 shrink-0"/><span>{error||job?.error||'This run stopped.'}</span></div>}
       <div className="flex flex-wrap items-center gap-2 border-t px-5 py-3">
@@ -150,33 +151,32 @@ export function ReviewView({request,data,config,onStarted,onBack}){
     try{let listId=l.id;if(!listId){const saved=await request('/requirements',{requirements:l.requirements,desired_count:l.desired_count,request_id:data.request_id});listId=saved.id;}
       const result=await request('/lists/'+listId+'/research',{criteria:{industry:form.industry,geography:form.geography,company_type:form.company_type,roles:form.roles,additional:form.additional},desired_count:count,max_cost_micro:cap,confirmed:true,qualification:q});
       onStarted(listId,result.operation_id);}catch(err){setError(err.message);setBusy(false);}};
-  return <form onSubmit={submit} className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+  return <form onSubmit={submit} className="grid grid-cols-1 mx-auto w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
     <div className="flex min-w-0 flex-col gap-6">
       <div><p className="text-sm text-muted-foreground">Step 1 of 3</p><h1 className="text-2xl font-semibold tracking-tight">Check the criteria</h1><p className="mt-1 text-sm text-muted-foreground">These were read from your wording. Fix anything before you approve the search.</p></div>
       <section className="rounded-2xl border bg-card p-5">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Your brief</p>
+        <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Your brief</p><Button type="button" variant="outline" size="sm" onClick={onBack}>Edit brief</Button></div>
         <p className="mt-2 text-sm leading-6">{l.requirements}</p>
       </section>
       <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field id="r-roles" label="Target roles"><Input id="r-roles" value={form.roles} onChange={set('roles')}/></Field>
           <Field id="r-geo" label="Geography"><Input id="r-geo" value={form.geography} onChange={set('geography')}/></Field>
           <Field id="r-ind" label="Industry"><Input id="r-ind" value={form.industry} onChange={set('industry')}/></Field>
           <Field id="r-type" label="Company type"><Input id="r-type" value={form.company_type} onChange={set('company_type')}/></Field>
         </div>
         <Field id="r-add" label="Full brief and extra criteria" hint="The whole brief goes to Treg. Filters are best-effort, so check the evidence on every result."><Textarea id="r-add" rows={4} value={form.additional} onChange={set('additional')} required/></Field>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field id="r-count" label="Leads to find" hint="1 to 50. You may get fewer; nothing is invented."><Input id="r-count" type="number" min="1" max="50" value={form.desired_count} onChange={set('desired_count')} required/></Field>
           <Field id="r-cap" label="Spending ceiling (USD)" hint="Covers this search only. Email lookups are approved separately."><Input id="r-cap" type="number" min="0.01" max="10" step="0.01" value={form.max_cost} onChange={set('max_cost')} disabled={demo} required/></Field>
         </div>
       </section>
       <section className="rounded-2xl border bg-card p-5">
         <div className="flex items-start gap-4"><div className="flex-1"><Label htmlFor="r-q">Score fit with Gemini first</Label><p className="mt-1 text-xs text-muted-foreground">Rates each lead before you pay to find emails. Needs GEMINI_API_KEY. A score doesn’t verify an email.</p></div><Switch id="r-q" checked={q.enabled} onCheckedChange={v=>setQ(x=>({...x,enabled:v}))}/></div>
-        {q.enabled&&<div className="mt-5 grid gap-5 sm:grid-cols-3">
+        {q.enabled&&<div className="grid grid-cols-1 mt-5 gap-5 sm:grid-cols-3">
           {[['min_match_probability','Match probability',0,1,0.05],['min_fit_score','Fit score (0–3)',0,3,0.5],['min_confidence','Confidence',0,1,0.05]].map(([k,label,min,max,step])=><Field key={k} id={'q-'+k} label={`Minimum ${label.toLowerCase()}`}><Input id={'q-'+k} type="number" min={min} max={max} step={step} value={q[k]} onChange={e=>setQ(x=>({...x,[k]:Number(e.target.value)}))}/></Field>)}
         </div>}
       </section>
-      <Button type="button" variant="ghost" className="self-start" onClick={onBack}>Edit the original brief</Button>
     </div>
     <aside className="lg:sticky lg:top-20 lg:self-start">
       <section className="overflow-hidden rounded-2xl border bg-card shadow-[0_20px_50px_-30px_#0003]">
@@ -194,7 +194,7 @@ export function ReviewView({request,data,config,onStarted,onBack}){
         </dl>
         <div className="flex flex-col gap-4 p-5">
           <p className="text-xs leading-5 text-muted-foreground">{demo?'Demo research returns up to six fictional records. They don’t match your brief.':'Nothing runs until you approve. Calls stop at the ceiling, and unclear paid calls are never retried automatically.'}</p>
-          <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} className="mt-0.5 size-4 accent-violet-600"/>I confirm these criteria{demo?'':' and approve spending up to this ceiling'}.</label>
+          <label className="flex items-start gap-2.5 text-sm leading-5"><Checkbox checked={confirmed} onCheckedChange={v=>setConfirmed(!!v)} className="mt-0.5"/>I confirm these criteria{demo?'':' and approve spending up to this ceiling'}.</label>
           {(error||(confirmed&&invalid))&&<p className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert"><AlertTriangle className="mt-0.5 size-4 shrink-0"/>{error||invalid}</p>}
           {blocked?<Button type="button" onClick={()=>location.assign('/app/settings')}>Connect Treg first<ArrowRight/></Button>
           :<Button type="submit" size="lg" disabled={busy||!confirmed||!!invalid} className="w-full bg-violet-600 text-white hover:bg-violet-700">{busy?<Loader2 className="animate-spin"/>:<ShieldCheck/>}{demo?'Run demo research':`Approve ${money(cap)} and search`}</Button>}
