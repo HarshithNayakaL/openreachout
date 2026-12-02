@@ -27,7 +27,9 @@ Budget reservations, idempotency keys, saved provider receipts, no automatic ret
 
 ## One-time setup
 
-Requirements: Node 20+, Rust with the `wasm32-unknown-unknown` target, and `wasm-bindgen-cli` 0.2.130.
+Build toolchain: Node 26.14.0 LTS and npm 12.2.3 (pinned in the project), Rust with
+the `wasm32-unknown-unknown` target, and `wasm-bindgen-cli` 0.2.130. Cloudflare
+Workers Builds reads `worker/.node-version` and the `packageManager` field.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -127,12 +129,12 @@ For the first launch from those exact artifacts, the Cloudflare Git settings are
 - Repository: `HarshithNayakaL/openreachout`.
 - Production branch: `main` (keep the original Rust app on `local`).
 - Root directory: `worker`.
-- Build command: `npm run assets`.
+- Build command: `npm run check:security && npm run assets`.
 - Deploy command: `npx wrangler deploy`.
 - Do not enable automatic deployments from the other branches for this Worker.
 
 For later UI-source builds, use
-`npm ci --prefix ../frontend && npm run frontend && npm run assets` as the build
+`npm ci --prefix ../frontend && npm run check:security && npm run frontend && npm run assets` as the build
 command. If shared Rust rules change, rebuild and commit `worker/src/core` using
 the pinned Rust/Wasm toolchain before deploying; these artifact-based build
 commands deliberately do not rebuild Rust.
@@ -165,6 +167,37 @@ Official references: [Workers Builds settings](https://developers.cloudflare.com
 [runtime secrets](https://developers.cloudflare.com/workers/configuration/secrets/),
 [D1 setup](https://developers.cloudflare.com/d1/get-started/), and
 [static asset bindings](https://developers.cloudflare.com/workers/static-assets/binding/).
+
+## Dependency maintenance — 2 December 2026
+
+The three high npm audit entries were one `ws` advisory propagated through
+Miniflare and Wrangler: [CVE-2026-140009](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+Wrangler 4.170.0 was the current stable release at verification time. The Worker
+pins `ws` 8.23.1 through an override rather than accepting npm audit's suggested
+Wrangler 3 downgrade. Direct npm dependencies are pinned to the registry's latest
+stable releases; transitive versions are recorded in the lockfiles.
+
+The frontend uses TanStack Table 9's native `useTable` API. The unused Geist npm
+package was removed because the licensed font files are already self-hosted;
+the site does not need Geist's Next.js dependency chain. The React version is
+19.3.1 and the deployed app uses a browser-side React bundle, not React Server
+Components. Both npm projects use Node 26.14.0 LTS / npm 12.2.3. Keep the Node
+version pin updated alongside dependency reviews.
+
+Rust dependencies and the Cargo lockfile were refreshed, including Reqwest 0.13.5,
+SQLx 0.9.1, Tower HTTP 0.7.1, Tokio 1.54.1, and serde_json 1.0.154. SQLx query
+composition uses its safe query builder. The checked-in Wasm was rebuilt with
+this lockfile and wasm-bindgen 0.2.130.
+
+Validation: 0 known vulnerabilities in both npm audits and RustSec; 28 Rust
+tests passed; production frontend build passed; Table 9 server-render check
+passed for descending sorting, 10-row pagination and the 5-row compact view;
+Worker typecheck and deployment dry run passed. These are point-in-time checks,
+not a guarantee that future advisories cannot affect a dependency.
+
+Before deployment, run `npm run check:security` from `worker`. It audits both
+lockfiles and fails for high/critical advisories. Review upstream patches instead
+of running `npm audit fix --force`, which can downgrade or break the toolchain.
 
 ## Free plan notes (verified against Cloudflare's docs, December 2026)
 

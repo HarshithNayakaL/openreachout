@@ -17,7 +17,7 @@
       "binding": "DB",
       "database_name": "openreachout",
       // Replace with the id printed by `npx wrangler d1 create openreachout`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "93fb1a4e-ce6b-456f-a928-9b2b1a81a594",
       "migrations_dir": "migrations"
     }
   ],
@@ -28,7 +28,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobRunner"] }],
   "vars": {
     // Set to your deployed URL, e.g. https://openreachout.<account>.workers.dev
-    "APP_ORIGIN": "http://localhost:8787",
+    "APP_ORIGIN": "https://openreachout.harshith29124.workers.dev",
     "OPENAI_MODEL": "gpt-4.1-mini",
     "CLAUDE_MODEL": "claude-sonnet-4-6",
     "LOOKUP_CACHE_TTL_SECONDS": "3600",
