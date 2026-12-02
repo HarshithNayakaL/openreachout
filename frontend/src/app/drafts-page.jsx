@@ -48,7 +48,7 @@ export function DraftsPage({lists,listId,navigate,notify}){
     </nav></ScrollArea>
   </div>;
   const listPanel=<div className="flex h-full flex-col">
-    <div className="flex h-14 items-center gap-2 border-b px-4"><span className="truncate text-sm font-semibold">{folder==='all'?'All drafts':folders.find(item=>item.id===folder)?.name}</span><Badge variant="secondary" className="ml-auto">{visible.length}</Badge></div>
+    <div className="flex h-14 items-center gap-2 border-b px-4"><span className="truncate text-sm font-semibold">{folder==='all'?'All drafts':folders.find(item=>item.id===folder)?.name||lists.find(item=>item.id===folder)?.name||'This list'}</span><Badge variant="secondary" className="ml-auto">{visible.length}</Badge></div>
     <div className="flex flex-col gap-2 border-b p-3">
       <InputGroup><InputGroupAddon><Search/></InputGroupAddon><InputGroupInput placeholder="Search drafts…" value={query} onChange={event=>setQuery(event.target.value)} aria-label="Search drafts"/></InputGroup>
       <ToggleGroup value={[filter]} onValueChange={value=>value[0]&&setFilter(value[0])} variant="outline" size="sm" spacing={0} className="w-full">{[['all','All'],['new','Unedited'],['edited','Edited']].map(([value,label])=><ToggleGroupItem key={value} value={value} className="flex-1">{label}</ToggleGroupItem>)}</ToggleGroup>
@@ -59,11 +59,11 @@ export function DraftsPage({lists,listId,navigate,notify}){
         <span className="flex min-w-0 flex-1 flex-col"><span className="flex items-center gap-2"><span className="truncate text-sm font-medium">To: {draft.name}</span><span className="ml-auto shrink-0 text-xs text-muted-foreground">{when(draft.updated_at)}</span></span><span className="truncate text-sm text-muted-foreground">{draft.subject||'(No subject)'}</span></span></span>
       <span className="line-clamp-2 text-xs text-muted-foreground">{(draft.body||'').replace(/\s+/g,' ')}</span>
       <span className="flex flex-wrap gap-1.5">{draft.company&&<Badge variant="outline">{draft.company}</Badge>}{draft.mode==='demo'&&<Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Demo</Badge>}{draft.version>1&&<Badge variant="outline">Edited</Badge>}</span>
-    </button>;}):<p className="p-6 text-center text-sm text-muted-foreground">No drafts match.</p>}</div></ScrollArea>
+    </button>;}):<p className="p-6 text-center text-sm text-muted-foreground">{query||filter!=='all'?'No drafts match.':folder!=='all'?'No drafts for this list yet. Generate them above.':'No drafts match.'}</p>}</div></ScrollArea>
   </div>;
   const reader=selected?<DraftReader key={selected.id+':'+selected.version} draft={selected} position={visible.findIndex(draft=>draft.id===selected.id)+1} total={visible.length} onPrev={()=>step(-1)} onNext={()=>step(1)} onBack={desktop?null:()=>setSelectedId(null)} onSaved={patch=>update(selected.id,patch)} onRegenerated={load} notify={notify}/>:<Empty className="h-full"><EmptyHeader><EmptyMedia variant="icon"><Mail/></EmptyMedia><EmptyTitle>Select a draft</EmptyTitle><EmptyDescription>Choose a draft to review, edit and open in your email app.</EmptyDescription></EmptyHeader></Empty>;
 
-  return <div className="h-[calc(100vh-11rem)] min-h-[560px] overflow-hidden rounded-xl border bg-background shadow-xs">
+  return <div className="h-[calc(100vh-11rem)] min-h-[440px] overflow-hidden rounded-xl border bg-background shadow-xs">
     {desktop?<ResizablePanelGroup orientation="horizontal">
       <ResizablePanel defaultSize="20%" minSize="14%" maxSize="28%">{folderPanel}</ResizablePanel><ResizableHandle withHandle/>
       <ResizablePanel defaultSize="34%" minSize="24%">{listPanel}</ResizablePanel><ResizableHandle withHandle/>

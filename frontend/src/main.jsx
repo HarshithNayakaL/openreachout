@@ -1,7 +1,10 @@
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Lock,TriangleAlert,ListChecks,Download} from 'lucide-react';
-import {configureLegacy,request,guardedNavigate,authorize,renderLegacy,disposeLegacy,clearLegacyDirty,notify} from './legacy/controllers';
+import {configureLegacy,request,guardedNavigate,authorize,renderLegacy,disposeLegacy,clearLegacyDirty,notify,configureViews} from './legacy/controllers';
+import {ReviewView,ProgressView,RunPanel} from './app/run-views';
+import {ListView} from './app/list-view';
+import {DraftComposer} from './app/draft-composer';
 import {Homepage} from './pages/homepage';
 import {AppShell,PageHeader} from './app/app-shell';
 import {ResearchPage} from './app/research-page';
@@ -52,7 +55,7 @@ function App(){
   else if(path==='/app')page=<ResearchPage data={data} navigate={go} refresh={refresh}/>;
   else if(!data.access.authenticated&&path!=='/app/review')page=<PrivateWork refresh={refresh}/>;
   else if(path==='/app/lists')page=<><PageHeader title="Lists" description="Every audience you’ve researched, with leads and drafts." actions={<Button onClick={()=>go('/app')}><ListChecks/>New research</Button>}/><Card className="gap-0 py-0"><CardContent className="px-0">{data.lists.length?<ListsTable lists={data.lists} navigate={go}/>:<Empty className="py-16"><EmptyHeader><EmptyMedia variant="icon"><ListChecks/></EmptyMedia><EmptyTitle>No lists yet</EmptyTitle><EmptyDescription>Research an audience to create your first list.</EmptyDescription></EmptyHeader><EmptyContent><Button onClick={()=>go('/app')}>Start researching</Button></EmptyContent></Empty>}</CardContent></Card></>;
-  else if(active==='/app/drafts')page=<><PageHeader title={list?`Drafts · ${list.name}`:'Drafts'} description="Review, edit and open each introduction in your own email app. Nothing is sent for you." actions={list&&<Button variant="outline" render={<a href={`/api/lists/${list.id}/export?all=true`}/>}><Download/>Export CSV</Button>}/><DraftsPage lists={data.lists} listId={listMatch?.[1]} navigate={go} notify={toast}/></>;
+  else if(active==='/app/drafts')page=<><PageHeader title={list?list.name:'Drafts'} description={list?'Drafts for this list. Review, edit and open each one in your own email app.':'Review, edit and open each introduction in your own email app. Nothing is sent for you.'} actions={list&&<Button variant="outline" render={<a href={`/api/lists/${list.id}/export?all=true`}/>}><Download/>Export CSV</Button>}/><div className="flex flex-col gap-4">{listMatch&&<DraftComposer key={listMatch[1]+epoch} listId={listMatch[1]} defaultBrief={data.settings.brief} providerName={(data.settings.ai_providers||[]).find(p=>p.id===data.settings.ai_provider)?.name} navigate={go} onGenerated={refresh}/>}<DraftsPage key={'d'+epoch} lists={data.lists} listId={listMatch?.[1]} navigate={go} notify={toast}/></div></>;
   else if(path==='/app/settings')page=<><PageHeader title="Settings" description="Connections, budget, drafting defaults and workspace mode."/><SettingsPage key={epoch} settings={data.settings} refresh={refresh} notify={toast}/></>;
   else page=<LegacyPage path={path} data={data} epoch={epoch}/>;
 
@@ -75,5 +78,8 @@ function LegacyPage({path,data,epoch}){
   useEffect(()=>{let active=true;setError('');renderLegacy(root.current,path,data.settings,data.lists).catch(problem=>{if(active)setError(problem.message);});return()=>{active=false;disposeLegacy();};},[path,data,epoch]);
   return <>{error&&<Empty className="rounded-xl border"><EmptyHeader><EmptyTitle>Couldn’t load this screen</EmptyTitle><EmptyDescription>{error}</EmptyDescription></EmptyHeader><EmptyContent><Button onClick={()=>location.reload()}>Try again</Button></EmptyContent></Empty>}<div ref={root} data-legacy-root className="legacy-page"/></>;
 }
+
+const VIEWS={review:ReviewView,progress:ProgressView,run:RunPanel,list:ListView};
+configureViews((el,name,props)=>{const root=createRoot(el);const View=VIEWS[name];root.render(<View request={request} {...props}/>);return root;});
 
 createRoot(document.getElementById('app')).render(<App/>);

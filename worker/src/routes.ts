@@ -219,9 +219,9 @@ export async function operation(env: Env, op: string) {
   await markInterrupted(env.DB);
   const r = await first<Json>(env.DB, 'SELECT * FROM operations WHERE id=?', op);
   if (!r) throw missing();
-  const rows = await all<Json>(env.DB, 'SELECT provider,state,call_id,cost_micro,cost_known,input_tokens,output_tokens,created_at FROM provider_calls WHERE operation_id=? ORDER BY created_at,id', op);
+  const rows = await all<Json>(env.DB, 'SELECT step,provider,state,call_id,cost_micro,cost_known,input_tokens,output_tokens,created_at FROM provider_calls WHERE operation_id=? ORDER BY created_at,id', op);
   return json({
-    receipts: rows.map(x => ({ provider: x.provider, state: x.state, call_id: x.call_id, cost_micro: Number(x.cost_micro), cost_known: Number(x.cost_known) === 1, input_tokens: Number(x.input_tokens), output_tokens: Number(x.output_tokens), created_at: Number(x.created_at) })),
+    receipts: rows.map(x => ({ step: x.step, provider: x.provider, state: x.state, call_id: x.call_id, cost_micro: Number(x.cost_micro), cost_known: Number(x.cost_known) === 1, input_tokens: Number(x.input_tokens), output_tokens: Number(x.output_tokens), created_at: Number(x.created_at) })),
     id: r.id, kind: r.kind, list_id: r.list_id, state: r.state, progress: Number(r.progress), total: Number(r.total), error: r.error, mode: r.mode,
     cost_micro: Number(r.cost_micro), cost_known: Number(r.cost_known) === 1, reserved_micro: Number(r.reserved_micro),
   });

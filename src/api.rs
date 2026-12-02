@@ -431,8 +431,8 @@ pub async fn operation(State(s): State<AppState>, Path(op): Path<String>) -> Res
         .fetch_optional(&s.db)
         .await?
         .ok_or_else(missing)?;
-    let rows=sqlx::query("SELECT provider,state,call_id,cost_micro,cost_known,input_tokens,output_tokens,created_at FROM provider_calls WHERE operation_id=$1 ORDER BY created_at,id").bind(&op).fetch_all(&s.db).await?;
-    let receipts=rows.iter().map(|r|json!({"provider":r.get::<String,_>("provider"),"state":r.get::<String,_>("state"),"call_id":r.get::<String,_>("call_id"),"cost_micro":r.get::<i64,_>("cost_micro"),"cost_known":r.get::<i64,_>("cost_known")==1,"input_tokens":r.get::<i64,_>("input_tokens"),"output_tokens":r.get::<i64,_>("output_tokens"),"created_at":r.get::<i64,_>("created_at")})).collect::<Vec<_>>();
+    let rows=sqlx::query("SELECT step,provider,state,call_id,cost_micro,cost_known,input_tokens,output_tokens,created_at FROM provider_calls WHERE operation_id=$1 ORDER BY created_at,id").bind(&op).fetch_all(&s.db).await?;
+    let receipts=rows.iter().map(|r|json!({"step":r.get::<String,_>("step"),"provider":r.get::<String,_>("provider"),"state":r.get::<String,_>("state"),"call_id":r.get::<String,_>("call_id"),"cost_micro":r.get::<i64,_>("cost_micro"),"cost_known":r.get::<i64,_>("cost_known")==1,"input_tokens":r.get::<i64,_>("input_tokens"),"output_tokens":r.get::<i64,_>("output_tokens"),"created_at":r.get::<i64,_>("created_at")})).collect::<Vec<_>>();
     Ok(Json(
         json!({"receipts":receipts,"id":r.get::<String,_>("id"),"kind":r.get::<String,_>("kind"),"list_id":r.get::<String,_>("list_id"),"state":r.get::<String,_>("state"),"progress":r.get::<i64,_>("progress"),"total":r.get::<i64,_>("total"),"error":r.get::<String,_>("error"),"mode":r.get::<String,_>("mode"),"cost_micro":r.get::<i64,_>("cost_micro"),"cost_known":r.get::<i64,_>("cost_known")==1,"reserved_micro":r.get::<i64,_>("reserved_micro")}),
     ))
