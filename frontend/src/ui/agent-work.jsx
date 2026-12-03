@@ -91,7 +91,6 @@ export function ApprovalCard({className=''}){
       <button onClick={()=>setState('denied')} className="h-8 rounded-lg px-3 text-xs font-medium hover:bg-muted">Deny</button>
       <button onClick={()=>setState('approved')} className="h-8 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground">Approve $0.30</button>
     </div>
-    <div className="h-0.5 bg-muted"><div className="h-full bg-violet-500 transition-[width] duration-1000 ease-linear" style={{width:`${left/60*100}%`}}/></div>
   </div>;
 }
 
