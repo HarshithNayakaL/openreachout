@@ -5,7 +5,7 @@
 @font-face{font-family:'Geist Mono';src:url('/assets/landing/fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-display:swap;}
 :root{
   --font-display:'Geist',system-ui,sans-serif;--font-inter:'Geist';--font-sans:'Geist',system-ui,sans-serif;--font-mono:'Geist Mono',ui-monospace,monospace;
-  --ora-ink:#0A0A0A;--ora-ink-2:#262626;--ora-muted:#52525b;--ora-faint:#8a8a93;
+  --ora-ink:#0A0A0A;--ora-ink-2:#262626;--ora-muted:#45454d;--ora-faint:#71717a;
   --ora-bg:#FAFAFA;--ora-paper:#FAFAFA;--ora-white:#FFFFFF;--ora-hover:#F5F5F5;--ora-line:#E5E5E5;--ora-line-strong:#D4D4D4;
   --ora-accent:#171717;--ora-accent-deep:#0A0A0A;--ora-accent-soft:#F5F5F5;--ora-accent-line:#E5E5E5;
   --ora-positive:#16A34A;--ora-positive-soft:#F0FDF4;--ora-warn:#B45309;--ora-warn-soft:#FFFBEB;

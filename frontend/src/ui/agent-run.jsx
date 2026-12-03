@@ -159,7 +159,7 @@ export function AgentFleet({runs=EXAMPLE_FLEET,example=true,onOpen,className=''}
     </div>
     <div className="grid grid-cols-1 gap-4 @2xl/fleet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">{runs.map(r=>{const active=r.id===open;const needs=r.subs.filter(s=>s.status==='needs').length;
-        return <button key={r.id} onClick={()=>{setOpen(r.id);onOpen?.(r);}} aria-expanded={active} className={cn('rounded-xl border p-3 text-left transition-all',active?'border-violet-300 bg-background shadow-[0_0_0_3px_#ede9fe]':'bg-background/60 hover:bg-background hover:shadow-sm',!active&&open&&'opacity-75')}>
+        return <button key={r.id} onClick={()=>{setOpen(r.id);onOpen?.(r);}} aria-expanded={active} className={cn('rounded-xl border p-3 text-left transition-all',active?'border-violet-300 bg-background shadow-[0_0_0_3px_#ede9fe]':'bg-background shadow-xs hover:shadow-sm',!active&&open&&'opacity-90')}>
           <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><Sparkles className="size-3.5"/></span><span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}</span><Status s={r.status}/></div>
           <p className="mt-1.5 truncate text-xs text-muted-foreground">{r.goal}</p>
           <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums"><span>{needs?`${needs} needs you`:`${r.subs.filter(s=>s.status==='done').length}/${r.subs.length} agents done`}</span><span className="ml-auto font-medium text-foreground">{fmtCost(r.cost+(r.status==='running'?live('running'):0))}</span><span>· {r.mins+(r.status==='running'?Math.floor(tick/60):0)}m</span></div>
@@ -168,7 +168,7 @@ export function AgentFleet({runs=EXAMPLE_FLEET,example=true,onOpen,className=''}
         {run.subs.map((s,i)=>{const nested=s.parent!=null;return <div key={i} className={cn('relative',nested&&'ml-8')}>
           <span aria-hidden="true" className={cn('absolute top-1/2 h-px bg-violet-200',nested?'-left-4 w-4':'-left-4 hidden w-4 @2xl/fleet:block')}/>
           {nested&&<span aria-hidden="true" className="absolute -top-2 -left-4 h-[calc(50%+8px)] w-px bg-violet-200"/>}
-          <div className="rounded-xl border bg-background p-3">
+          <div className="rounded-xl border bg-background p-3 shadow-xs">
             <div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-lg bg-muted"><s.Icon className="size-3.5"/></span><span className="flex-1 text-sm font-medium">{s.name}</span><Status s={s.status}/></div>
             <p className="mt-1.5 text-xs text-muted-foreground">{s.task}</p>
             <div className="mt-1.5 flex items-center text-[11px] text-muted-foreground tabular-nums"><span className="font-medium text-foreground">{fmtCost(s.cost+live(s.status))}</span><span className="ml-auto">{s.count}</span>{s.status==='needs'&&<span className="ml-2 rounded-md border bg-card px-2 py-0.5 font-medium text-foreground">Review</span>}</div>
