@@ -120,7 +120,7 @@ export function Homepage({navigate}){
           <div className="mt-12"><AgentFlow/></div>
         </div></section>
 
-        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
+        <section className="border-t bg-[linear-gradient(180deg,#f5f3ff_0%,#faf7ff_55%,#f3f0ff_100%)] px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Agent workflow</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">Plan it. Approve it.<br/><span className="text-muted-foreground">Watch it happen.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Edit the plan before anything runs, say yes to every paid step, then watch leads and emails arrive.</p></div>
           <ol className="relative mx-auto mt-16 flex max-w-5xl flex-col gap-16 sm:gap-20">
             <span aria-hidden="true" className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-violet-300 via-violet-200 to-transparent lg:left-1/2"/>
@@ -129,14 +129,14 @@ export function Homepage({navigate}){
               ['Leads arrive with evidence','Sources are read first. Each lead keeps where it came from and how well it fits.',<ResearchProgress/>],
               ['Emails, found in parallel','Lookups run side by side. Misses are never charged.',<FanOutGrid/>],
               ['Accept edits one by one','Suggested changes show as edits. Keep what sounds like you.',<InlineDiff/>]].map(([title,text,demo],i)=><li key={title} className="relative grid grid-cols-1 gap-6 pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0">
-              <span className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white ring-4 ring-white lg:left-1/2 lg:-translate-x-1/2">{i+1}</span>
+              <span className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white ring-4 ring-[#f7f4ff] lg:left-1/2 lg:-translate-x-1/2">{i+1}</span>
               <div className={cn('lg:pt-1',i%2?'lg:order-2 lg:pl-6':'lg:pr-6 lg:text-right')}><h3 className="text-xl font-semibold tracking-tight">{title}</h3><p className={cn('mt-2 max-w-sm text-muted-foreground',i%2?'':'lg:ml-auto')}>{text}</p></div>
-              <div className={cn('min-w-0',i%2?'lg:order-1':'')}>{demo}</div>
+              <div className={cn('min-w-0 [&>*]:border-violet-100 [&>*]:shadow-[0_1px_2px_rgb(76_29_149/.06),0_18px_40px_-20px_rgb(76_29_149/.28)]',i%2?'lg:order-1':'')}>{demo}</div>
             </li>)}
           </ol>
         </div></section>
 
-        <section className="border-t bg-sky-50/60 px-5 py-20"><div className="mx-auto max-w-6xl">
+        <section className="border-t px-5 py-20"><div className="mx-auto max-w-6xl">
           <div className="text-center"><Kicker>Mission control</Kicker><h2 className="mx-auto mt-3 max-w-2xl text-[clamp(1.9rem,4vw,3rem)] leading-tight font-semibold tracking-[-0.035em]">See every call.<br/><span className="text-muted-foreground">Know what each one cost.</span></h2><p className="mx-auto mt-3 max-w-xl text-muted-foreground">Agents and providers as a live network, and each run as a flame graph you can zoom into by time or by cost.</p></div>
           <div className="grid grid-cols-1 mt-12 gap-4 lg:grid-cols-2"><AgentGraph/><AgentFlameGraph/></div>
           <AgentFleet className="mt-4"/>
